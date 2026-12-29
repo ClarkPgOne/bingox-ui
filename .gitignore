@@ -1,0 +1,15 @@
+node_modules
+.DS_Store
+dist
+generated
+lib
+public/*.tgz
+public/components.json
+*.log
+
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+test-results/

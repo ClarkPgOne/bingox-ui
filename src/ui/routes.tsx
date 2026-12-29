@@ -1,0 +1,330 @@
+import { useText } from './config'
+import { derived, effect, onCleanup, type Child } from 'bingox'
+import { Icon, type IconName } from './icon'
+import { Button } from './basic'
+import { Dialog } from './feedback'
+import type { Option, Model } from './forms'
+
+export function Segmented(
+  p: Model<string> & {
+    options: (Option & { icon?: IconName })[]
+    label: string
+    block?: boolean
+    disabled?: boolean
+  },
+) {
+  let current = p.defaultValue ?? p.options.find((o) => !o.disabled)?.value
+  const name = 'bx-segment-' + ++serial
+  return (
+    <div
+      class="bx-segmented"
+      role="radiogroup"
+      aria-label={p.label}
+      data-block={p.block ? '' : undefined}
+    >
+      {p.options.map((o) => (
+        <label>
+          <input
+            type="radio"
+            checked={(p.value ?? current) === o.value}
+            name={name}
+            value={o.value}
+            disabled={p.disabled || o.disabled}
+            onChange={() => {
+              current = o.value
+              p.onUpdateValue?.(o.value)
+            }}
+          />
+          {o.icon && <Icon name={o.icon} size={15} />}
+          {o.label}
+        </label>
+      ))}
+    </div>
+  )
+}
+let serial = 0
+export function Steps(
+  p: Model<number> & {
+    items: string[]
+    vertical?: boolean
+    interactive?: boolean
+    label?: string
+    status?: 'active' | 'error' | 'success'
+    dots?: boolean
+  },
+) {
+  let current = p.defaultValue ?? 0
+  const index = derived(() => p.value ?? current)
+  return (
+    <ol
+      class="bx-steps"
+      data-status={p.status}
+      data-dots={p.dots ? '' : undefined}
+      data-vertical={p.vertical ? '' : undefined}
+      aria-label={p.label}
+    >
+      {p.items.map((item, i) => (
+        <li data-done={i < index ? '' : undefined} aria-current={index === i ? 'step' : undefined}>
+          <span>
+            {p.dots ? null : i === index && p.status === 'error' ? (
+              <Icon name="close" size={14} />
+            ) : i < index || (i === index && p.status === 'success') ? (
+              <Icon name="check" size={14} />
+            ) : (
+              i + 1
+            )}
+          </span>
+          {p.interactive ? (
+            <button
+              type="button"
+              onClick={() => {
+                current = i
+                p.onUpdateValue?.(i)
+              }}
+            >
+              {item}
+            </button>
+          ) : (
+            item
+          )}
+        </li>
+      ))}
+    </ol>
+  )
+}
+export function Anchor(p: {
+  items: { id: string; label: string }[]
+  label?: string
+  horizontal?: boolean
+  target?: string
+  offset?: number
+  onChange?: (id: string) => void
+}) {
+  let active = p.items[0]?.id
+  function activate(id: string) {
+    if (active === id) return
+    active = id
+    if (id) p.onChange?.(id)
+  }
+  const container = () => (p.target ? document.getElementById(p.target) : null)
+  function track() {
+    const top = container()?.getBoundingClientRect().top ?? 0
+    let next = p.items[0]?.id
+    for (const entry of p.items) {
+      const el = document.getElementById(entry.id)
+      if (el && el.getBoundingClientRect().top <= top + (p.offset ?? 0) + 2) next = entry.id
+    }
+    activate(next)
+  }
+  effect(() => {
+    void p.offset
+    void p.items
+    void p.target
+    const frame = requestAnimationFrame(track)
+    const handle = (e: Event) => {
+      if (p.target ? e.target === container() : e.target === document) track()
+    }
+    document.addEventListener('scroll', handle, { passive: true, capture: true })
+    onCleanup(() => {
+      cancelAnimationFrame(frame)
+      document.removeEventListener('scroll', handle, true)
+    })
+  })
+  return (
+    <nav class="bx-anchor" data-horizontal={p.horizontal ? '' : undefined} aria-label={p.label}>
+      {p.items.map((o) => (
+        <a
+          href={'#' + o.id}
+          aria-current={active === o.id ? 'location' : undefined}
+          onClick={(e) => {
+            const el = document.getElementById(o.id)
+            e.preventDefault()
+            if (!el) return
+            const box = container()
+            if (box?.contains(el)) {
+              box.scrollTop +=
+                el.getBoundingClientRect().top - box.getBoundingClientRect().top - (p.offset ?? 0)
+            } else if (!p.target) {
+              el.scrollIntoView({ block: 'start' })
+              if (p.offset) window.scrollBy(0, -p.offset)
+            } else return
+            activate(o.id)
+          }}
+        >
+          {o.label}
+        </a>
+      ))}
+    </nav>
+  )
+}
+export function BackTop(p: {
+  label?: string
+  target?: string
+  threshold?: number
+  fixed?: boolean
+  smooth?: boolean
+}) {
+  const local = useText()
+  let visible = !p.threshold
+  function get() {
+    return p.target ? document.getElementById(p.target) : window
+  }
+  effect(() => {
+    const limit = p.threshold ?? 0
+    function check() {
+      const el = get()
+      visible = !!el && (el instanceof HTMLElement ? el.scrollTop : window.scrollY) >= limit
+    }
+    const timer = requestAnimationFrame(check)
+    document.addEventListener('scroll', check, true)
+    onCleanup(() => {
+      cancelAnimationFrame(timer)
+      document.removeEventListener('scroll', check, true)
+    })
+  })
+  return (
+    <button
+      type="button"
+      class="bx-backtop"
+      disabled={!visible}
+      aria-label={p.label ?? local('回到顶部', 'Back to top')}
+      data-fixed={p.fixed ? '' : undefined}
+      onClick={() =>
+        get()?.scrollTo({
+          top: 0,
+          behavior:
+            p.smooth === false || matchMedia('(prefers-reduced-motion:reduce)').matches
+              ? 'instant'
+              : 'smooth',
+        })
+      }
+    >
+      <Icon name="up" size={17} />
+      {p.label}
+    </button>
+  )
+}
+export function Command(p: {
+  label: string
+  items: string[]
+  onSelect: (item: string) => void
+  placeholder?: string
+  emptyText?: string
+  keywords?: Record<string, string[]>
+  limit?: number
+}) {
+  const local = useText()
+  let open = false
+  let text = ''
+  let active = 0
+  const list = derived(() =>
+    p.items
+      .filter((item) =>
+        [item, ...(p.keywords?.[item] ?? [])].some((v) =>
+          v.toLowerCase().includes(text.trim().toLowerCase()),
+        ),
+      )
+      .slice(0, p.limit),
+  )
+  const ref = {} as { input: HTMLInputElement }
+  const id = 'bx-command-' + ++serial
+  function choose(i: number) {
+    const s = list[i]
+    if (s == null) return
+    open = false
+    p.onSelect(s)
+  }
+  function keys(e: KeyboardEvent) {
+    if (e.isComposing || !list.length) return
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      choose(active)
+    } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      e.preventDefault()
+      active = (active + list.length + (e.key === 'ArrowUp' ? -1 : 1)) % list.length
+      document.getElementById(id + '-' + active)?.scrollIntoView({ block: 'nearest' })
+    }
+  }
+  return (
+    <div class="bx-command">
+      <Button
+        variant="default"
+        icon="search"
+        onClick={() => {
+          text = ''
+          active = 0
+          open = true
+          requestAnimationFrame(() => {
+            if (open) ref.input.focus()
+          })
+        }}
+      >
+        {p.label}
+      </Button>
+      <Dialog title={p.label} bind:open={open}>
+        <span class="bx-input">
+          <Icon name="search" size={16} />
+          <input
+            ref={(el) => {
+              ref.input = el
+            }}
+            role="combobox"
+            aria-controls={id}
+            aria-expanded={open}
+            aria-label={p.label}
+            aria-activedescendant={list.length ? id + '-' + active : undefined}
+            placeholder={p.placeholder ?? p.label}
+            value={text}
+            onInput={(e) => {
+              text = e.currentTarget.value
+              active = 0
+            }}
+            onKeyDown={keys}
+          />
+        </span>
+        <div class="bx-command-list" role="listbox" id={id}>
+          {list.map((s, i) => (
+            <button
+              type="button"
+              tabindex="-1"
+              id={id + '-' + i}
+              role="option"
+              aria-selected={active === i}
+              onPointerMove={() => (active = i)}
+              onClick={() => choose(i)}
+            >
+              {s}
+              <Icon name="arrow" size={14} />
+            </button>
+          ))}
+          {!list.length && (
+            <span role="status">{p.emptyText ?? local('暂无匹配项', 'No results')}</span>
+          )}
+        </div>
+      </Dialog>
+    </div>
+  )
+}
+export function PageHeader(p: {
+  title: string
+  subtitle?: string
+  onBack?: () => void
+  backLabel?: string
+  children?: Child
+}) {
+  const local = useText()
+  return (
+    <header class="bx-page-head">
+      {p.onBack && (
+        <button type="button" aria-label={p.backLabel ?? local('返回', 'Back')} onClick={p.onBack}>
+          <Icon name="left" />
+        </button>
+      )}
+      <div>
+        <strong>{p.title}</strong>
+        {p.subtitle && <small>{p.subtitle}</small>}
+      </div>
+      {p.children}
+    </header>
+  )
+}

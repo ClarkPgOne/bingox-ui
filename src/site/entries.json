@@ -1,0 +1,857 @@
+[
+  {
+    "name": "Button",
+    "zh": "按钮",
+    "category": "basic",
+    "desc": "触发提交、创建或取消等操作。",
+    "en": "Trigger an action such as create, submit or cancel.",
+    "a11y": "使用 Enter 或空格触发。只有图标时请提供 label。",
+    "keyboard": "Activate with Enter or Space. Set label on icon-only buttons."
+  },
+  {
+    "name": "Icon",
+    "zh": "图标",
+    "category": "basic",
+    "desc": "用同一套线性图标表达操作和状态。",
+    "en": "Use a consistent set of line icons for actions and states.",
+    "a11y": "装饰图标默认对读屏隐藏，独立传达含义时传入 label。",
+    "keyboard": "Decorative icons are hidden from screen readers. Provide a label for meaningful icons."
+  },
+  {
+    "name": "Typography",
+    "zh": "排版",
+    "category": "basic",
+    "desc": "区分标题、正文、辅助信息与行内代码。",
+    "en": "Style headings, body text, secondary text and inline code.",
+    "a11y": "heading 对应二级标题。限制行数时，可提供按钮展开或收起完整段落。",
+    "keyboard": "The heading variant renders an h2. Offer a button to expand and collapse truncated text."
+  },
+  {
+    "name": "Divider",
+    "zh": "分割线",
+    "category": "basic",
+    "desc": "在同一平面上划分内容区域。",
+    "en": "Separate adjacent groups of content.",
+    "a11y": "分隔符会标明水平或垂直方向，不参与键盘焦点顺序。",
+    "keyboard": "The separator exposes its orientation and is skipped in the tab order."
+  },
+  {
+    "category": "basic",
+    "name": "ButtonGroup",
+    "zh": "按钮组",
+    "desc": "把相关操作连接成一组。",
+    "en": "Join related button actions.",
+    "a11y": "通过 Tab 依次聚焦，用组名说明操作范围。",
+    "keyboard": "Tab through the actions and label the group."
+  },
+  {
+    "category": "basic",
+    "name": "Link",
+    "zh": "链接",
+    "desc": "导航至站内页面或外部资源。",
+    "en": "Link to another page or resource.",
+    "a11y": "Enter 打开链接，禁用时移除跳转地址。",
+    "keyboard": "Use Enter to follow an enabled link."
+  },
+  {
+    "category": "basic",
+    "name": "Highlight",
+    "zh": "高亮文本",
+    "desc": "标出段落中的关键词。",
+    "en": "Emphasize matching search terms.",
+    "a11y": "保留上下文，使用 mark 标记匹配片段。",
+    "keyboard": "Matches use semantic mark elements."
+  },
+  {
+    "category": "basic",
+    "name": "Kbd",
+    "zh": "快捷键",
+    "desc": "展示按键和组合键。",
+    "en": "Show keys and shortcuts.",
+    "a11y": "组件只展示按键，快捷操作需要在应用中绑定。",
+    "keyboard": "The component displays keys. Bind shortcuts in your app."
+  },
+  {
+    "category": "basic",
+    "name": "CopyButton",
+    "zh": "复制按钮",
+    "desc": "将文本复制到剪贴板并反馈结果。",
+    "en": "Copy text with success and error feedback.",
+    "a11y": "需要浏览器允许访问剪贴板。图标按钮请提供名称。",
+    "keyboard": "Requires clipboard access. Name icon-only actions."
+  },
+  {
+    "name": "ConfigProvider",
+    "zh": "全局配置",
+    "category": "basic",
+    "desc": "为组件子树配置语言、主题、主色、圆角和密度。",
+    "en": "Set locale, theme, accent, radius and density for a subtree.",
+    "a11y": "配置容器不拦截键盘事件。自定义颜色时请保持文本和焦点环可辨识。",
+    "keyboard": "The provider does not intercept keyboard input. Keep text and focus rings legible with custom colors."
+  },
+  {
+    "name": "Grid",
+    "zh": "栅格",
+    "category": "layout",
+    "desc": "用等宽列对齐多个区域。",
+    "en": "Align content in equal-width columns.",
+    "a11y": "按阅读顺序传入子元素。窄屏时减少列数。",
+    "keyboard": "Keep children in reading order. Reduce columns on narrow screens."
+  },
+  {
+    "name": "Flex",
+    "zh": "弹性布局",
+    "category": "layout",
+    "desc": "控制一行内容的对齐方式和换行。",
+    "en": "Control alignment and wrapping along a row.",
+    "a11y": "空间有限时开启 wrap，确保放大后仍能读到全部内容。",
+    "keyboard": "Enable wrap to keep content accessible when zooming."
+  },
+  {
+    "name": "Space",
+    "zh": "间距",
+    "category": "layout",
+    "desc": "为相邻组件提供一致的水平或垂直间距。",
+    "en": "Set a consistent horizontal or vertical gap between elements.",
+    "a11y": "为相邻的点击目标预留间距，避免误触。",
+    "keyboard": "Leave enough space between adjacent pointer targets."
+  },
+  {
+    "name": "Layout",
+    "zh": "布局",
+    "category": "layout",
+    "desc": "组合页头、侧栏、主体和页尾。",
+    "en": "Compose a header, sidebar, content and footer.",
+    "a11y": "正文区域使用普通容器，页面只需一个 main 地标。",
+    "keyboard": "The content uses a plain container. Keep a single main landmark per page."
+  },
+  {
+    "category": "layout",
+    "name": "AspectRatio",
+    "zh": "宽高比",
+    "desc": "为封面与媒体保留固定比例。",
+    "en": "Reserve a proportional frame for media.",
+    "a11y": "为内部图片提供替代文本。",
+    "keyboard": "Give images alternative text."
+  },
+  {
+    "category": "layout",
+    "name": "ScrollArea",
+    "zh": "滚动区域",
+    "desc": "在有限空间中浏览长列表。",
+    "en": "Scroll a bounded content region.",
+    "a11y": "聚焦区域后用方向键或翻页键滚动。",
+    "keyboard": "Focus the region and use arrow or page keys."
+  },
+  {
+    "category": "layout",
+    "name": "Splitter",
+    "zh": "分割面板",
+    "desc": "拖动分隔条分配两个面板的空间。",
+    "en": "Resize two panes with a divider.",
+    "a11y": "聚焦分隔条，方向键调整比例，Home 和 End 移至边界。",
+    "keyboard": "Focus the divider. Use arrows, Home and End to resize."
+  },
+  {
+    "category": "layout",
+    "name": "Affix",
+    "zh": "固钉",
+    "desc": "让操作区随滚动停靠在容器边缘。",
+    "en": "Keep actions against a scroll boundary.",
+    "a11y": "放在滚动容器内，避免遮挡可聚焦控件。",
+    "keyboard": "Use within a scroller and keep focus targets visible."
+  },
+  {
+    "category": "layout",
+    "name": "Watermark",
+    "zh": "水印",
+    "desc": "用重复文本标识预览内容。",
+    "en": "Overlay a repeating text watermark.",
+    "a11y": "水印不接收点击，不代替权限控制。",
+    "keyboard": "The decorative overlay ignores clicks and does not enforce access."
+  },
+  {
+    "name": "Masonry",
+    "zh": "瀑布流",
+    "category": "layout",
+    "desc": "将不同高度的内容按列排列，随容器宽度调整列数。",
+    "en": "Balance variable-height items across responsive columns.",
+    "a11y": "按列从上到下阅读。可聚焦内容的 Tab 顺序与数据顺序一致。",
+    "keyboard": "Read down each column. The tab order follows the source array."
+  },
+  {
+    "name": "Input",
+    "zh": "输入框",
+    "category": "form",
+    "desc": "接收文本输入，支持图标与输入法合成。",
+    "en": "Collect text with optional icons and IME composition support.",
+    "a11y": "用 label 提供可访问名称。组合输入结束后再同步文本。",
+    "keyboard": "Provide a label. Composed text is committed after composition ends."
+  },
+  {
+    "name": "Select",
+    "zh": "选择器",
+    "category": "form",
+    "desc": "单选、多选、本地或异步搜索，支持长列表虚拟滚动。",
+    "en": "Select, search locally or remotely and virtualize large option sets.",
+    "a11y": "按方向键移动，Enter 选取，Esc 收起。多选时搜索框为空可按退格键移除末项。异步示例使用本地数据模拟请求，输入新关键词会取消上一次请求。",
+    "keyboard": "Move with arrows, select with Enter and dismiss with Escape. Backspace removes the last item when the search field is empty. The async demo uses local data and cancels stale requests."
+  },
+  {
+    "name": "Checkbox",
+    "zh": "多选框",
+    "category": "form",
+    "desc": "独立勾选一项或组合多个选项。",
+    "en": "Toggle independent options in a group.",
+    "a11y": "用空格切换状态。子文本与勾选框共享点击区域。",
+    "keyboard": "Press Space to toggle. The label is part of the target."
+  },
+  {
+    "name": "Radio",
+    "zh": "单选框",
+    "category": "form",
+    "desc": "在互斥选项中选择一项。",
+    "en": "Pick one of several mutually exclusive options.",
+    "a11y": "同组单选项共用 name，使用方向键在组内移动。",
+    "keyboard": "Options share a name. Use arrow keys to move in the group."
+  },
+  {
+    "name": "Switch",
+    "zh": "开关",
+    "category": "form",
+    "desc": "切换即时生效的二元设置。",
+    "en": "Change a binary setting immediately.",
+    "a11y": "提供描述设置用途的 label，按空格切换，读屏会播报开关状态。",
+    "keyboard": "Name the setting with label. Space toggles the announced switch state."
+  },
+  {
+    "name": "Form",
+    "zh": "表单",
+    "category": "form",
+    "desc": "收集命名字段，提供原生、联动与异步校验。",
+    "en": "Collect named fields with native, linked and asynchronous validation.",
+    "a11y": "为字段设置 name 和可访问名称。按 Enter 提交，未通过校验时会聚焦首个出错字段。修正错误或移除对应字段会清除原生校验提示。",
+    "keyboard": "Give fields a name and an accessible label. Press Enter to submit. The first invalid control receives focus. Correct or remove the field to clear its native validation error."
+  },
+  {
+    "category": "form",
+    "name": "Textarea",
+    "zh": "多行文本",
+    "desc": "输入备注并显示字数。",
+    "en": "Edit longer text with a character count.",
+    "a11y": "用 label 描述输入目的。Enter 换行。只读模式仍可聚焦和复制。",
+    "keyboard": "Set a descriptive label. Enter adds a new line. Read-only fields allow focus and copying."
+  },
+  {
+    "category": "form",
+    "name": "InputNumber",
+    "zh": "数字输入",
+    "desc": "按步长调整有上下限的数值。",
+    "en": "Adjust a bounded numeric value.",
+    "a11y": "可直接输入或使用上下方向键。",
+    "keyboard": "Type a number or use the arrow keys."
+  },
+  {
+    "category": "form",
+    "name": "Slider",
+    "zh": "滑块",
+    "desc": "通过拖动调整连续或分段数值。",
+    "en": "Adjust a value on a scale.",
+    "a11y": "方向键按步长增减，Home 和 End 到达边界。",
+    "keyboard": "Use arrows for steps, Home and End for bounds."
+  },
+  {
+    "category": "form",
+    "name": "Rate",
+    "zh": "评分",
+    "desc": "使用图形选择评分。",
+    "en": "Select a rating with symbols.",
+    "a11y": "使用方向键更改评分，读屏会播报分值。",
+    "keyboard": "Arrow keys adjust the numeric rating."
+  },
+  {
+    "category": "form",
+    "name": "Upload",
+    "zh": "文件上传",
+    "desc": "选择、拖入和预览文件，跟踪上传进度并取消或重试。",
+    "en": "Choose, drop and preview files. Track, cancel or retry uploads.",
+    "a11y": "Enter 打开文件选择器。Tab 移动到取消、重试或移除按钮。onFiles 通知文件变化，request 负责上传。",
+    "keyboard": "Press Enter to choose files and Tab to cancel, retry or remove. onFiles reports selection changes and request handles transfer."
+  },
+  {
+    "category": "form",
+    "name": "CheckboxGroup",
+    "zh": "多选组",
+    "desc": "用字符串数组管理多选和全选状态。",
+    "en": "Manage multiple checks including select all.",
+    "a11y": "空格切换当前项，半选标记表示部分选中。",
+    "keyboard": "Space toggles a choice. Mixed means a partial selection."
+  },
+  {
+    "category": "form",
+    "name": "ColorPicker",
+    "zh": "颜色选择",
+    "desc": "从预设色板或自定义拾色器选择颜色。",
+    "en": "Pick a swatch or custom color.",
+    "a11y": "预设色块带十六进制名称和选中标记。",
+    "keyboard": "Swatches expose hex names and pressed state."
+  },
+  {
+    "category": "form",
+    "name": "DatePicker",
+    "zh": "日期选择",
+    "desc": "在浮层日历中选取日期。",
+    "en": "Pick a day from a calendar popup.",
+    "a11y": "方向键移动并跳过禁用日期，翻页键切换月份，Enter 选择，Esc 收起。",
+    "keyboard": "Arrow keys skip disabled dates. Page Up and Page Down switch months. Enter selects and Esc closes."
+  },
+  {
+    "category": "form",
+    "name": "TimePicker",
+    "zh": "时间选择",
+    "desc": "分别选择小时、分钟和秒。",
+    "en": "Select hours, minutes and optional seconds.",
+    "a11y": "Tab 切换时间段，方向键选择数值。",
+    "keyboard": "Tab between fields and use arrows to pick values."
+  },
+  {
+    "category": "form",
+    "name": "Cascader",
+    "zh": "级联选择",
+    "desc": "根据上一级选项展开下一层。",
+    "en": "Select a path through dependent options.",
+    "a11y": "每级均支持键盘操作，更换上级时清空下级。",
+    "keyboard": "Each level is keyboard accessible. Changing a parent clears its descendants."
+  },
+  {
+    "category": "form",
+    "name": "Transfer",
+    "zh": "穿梭框",
+    "desc": "在可选列表和已选列表间移动条目。",
+    "en": "Move options between two lists.",
+    "a11y": "用 Tab 定位条目，Enter 将其移至另一列。",
+    "keyboard": "Use Tab to reach an item and Enter to move it."
+  },
+  {
+    "category": "form",
+    "name": "AutoComplete",
+    "zh": "自动补全",
+    "desc": "输入任意文本或采纳匹配的建议。",
+    "en": "Type freely or accept a matching suggestion.",
+    "a11y": "方向键选择建议，Enter 采纳，Esc 保留原文。",
+    "keyboard": "Use arrows to browse, Enter to accept or Escape to keep the text."
+  },
+  {
+    "category": "form",
+    "name": "PinInput",
+    "zh": "分格输入",
+    "desc": "将单个数字字段显示为若干分格。",
+    "en": "Display one numeric field in separate slots.",
+    "a11y": "单个输入框支持系统自动填充。可直接粘贴带空格或连字符的数字，分隔符不会占用位数。",
+    "keyboard": "A single input supports autofill. Paste digits with spaces or hyphens. Separators do not count toward the digit limit."
+  },
+  {
+    "category": "form",
+    "name": "TagInput",
+    "zh": "标签输入",
+    "desc": "把输入内容整理成不重复的标签。",
+    "en": "Turn free text into unique tags.",
+    "a11y": "按回车或中英文逗号添加标签。输入框为空时，退格移除末项，回车可提交表单。提交前需确认输入中的标签。开启 splitOnPaste 后粘贴可按中英文逗号和换行拆分并去重。",
+    "keyboard": "Press Enter or a comma to add a tag. In an empty field, Backspace removes the last tag and Enter can submit the form. Confirm pending tags before submitting. With splitOnPaste, commas, full-width commas and newlines separate pasted tags. Duplicates are ignored."
+  },
+  {
+    "name": "TreeSelect",
+    "zh": "树形选择器",
+    "category": "form",
+    "desc": "在下拉树中查找部门、分类或权限。",
+    "en": "Find departments, categories or permissions in a tree.",
+    "a11y": "按 ↓ 展开，方向键浏览，空格选择，Esc 收起。默认选择叶子节点，开启 checkStrictly 后也可独立选择父节点。",
+    "keyboard": "Open with Down, navigate with arrows, select with Space and close with Esc. Set checkStrictly to make parents independently selectable."
+  },
+  {
+    "name": "DateRangePicker",
+    "zh": "日期范围选择器",
+    "category": "form",
+    "desc": "在一个日历里选择起止日期，或直接套用快捷范围。",
+    "en": "Select an interval on one calendar or apply a preset.",
+    "a11y": "用方向键和 Enter 选择两个端点。开启 needConfirm 后，手动选择和快捷范围都要点确定。Esc 放弃草稿。用 FormData.getAll 读取两个日期。",
+    "keyboard": "Use arrows and Enter to select both dates. With needConfirm, apply the draft or preset explicitly. Esc discards it. Read both values with FormData.getAll."
+  },
+  {
+    "name": "DateTimePicker",
+    "zh": "日期时间选择器",
+    "category": "form",
+    "desc": "组合日历和时分秒，确认后一次提交。",
+    "en": "Confirm a date and time in one step.",
+    "a11y": "用方向键浏览可选日期和时间，按 Enter 选择。超出营业时段时无法确认。返回不带时区的本地时间。",
+    "keyboard": "Use arrows and Enter to choose a date and time. Apply is disabled outside the allowed hours and returns a local timestamp without a time zone."
+  },
+  {
+    "name": "Mentions",
+    "zh": "提及",
+    "category": "form",
+    "desc": "在文本光标处搜索并插入成员或话题。",
+    "en": "Find and insert people or topics at the caret.",
+    "a11y": "输入 @ 或自定义前缀后，用上下键选择，Enter 插入，Esc 关闭建议。异步示例使用本地数据模拟搜索延时。",
+    "keyboard": "Type @ or a custom prefix, choose with Up or Down, insert with Enter or dismiss with Esc. The async demo simulates latency locally."
+  },
+  {
+    "name": "Field",
+    "zh": "表单字段",
+    "category": "form",
+    "desc": "将标签、提示和错误关联到同一控件。",
+    "en": "Associate a field with its label, hint and error.",
+    "a11y": "点击标签可聚焦输入控件，辅助技术可读出提示和错误。",
+    "keyboard": "Click the label to focus the control. Hints and errors are linked to the field."
+  },
+  {
+    "name": "Table",
+    "zh": "表格",
+    "category": "data",
+    "desc": "展示、排序和调整列，支持虚拟滚动与服务端分页。",
+    "en": "Sort data, manage columns, virtualize rows or fetch pages on demand.",
+    "a11y": "用 Tab 聚焦表头，Enter 或空格切换排序。聚焦列分隔条后，左右键每次调宽 8px。",
+    "keyboard": "Tab to a header and press Enter or Space to cycle sorting. On a column separator, Left and Right resize by 8px."
+  },
+  {
+    "name": "Card",
+    "zh": "卡片",
+    "category": "data",
+    "desc": "把同一主题的内容与相关操作放在一起。",
+    "en": "Group related content and actions.",
+    "a11y": "交互操作使用独立按钮或链接，保留清晰的焦点顺序。",
+    "keyboard": "Use separate buttons or links with a clear focus order."
+  },
+  {
+    "name": "Tag",
+    "zh": "标签",
+    "category": "data",
+    "desc": "用短文本标注类型或状态。",
+    "en": "Label a category or status with short text.",
+    "a11y": "让文字说明状态含义，避免单独依赖颜色。",
+    "keyboard": "Include meaningful text so the status is clear without color."
+  },
+  {
+    "name": "Avatar",
+    "zh": "头像",
+    "category": "data",
+    "desc": "用图片或姓名缩写标识用户。",
+    "en": "Represent people with a picture or initials.",
+    "a11y": "name 是头像的可访问名称，也是无图片时的缩写来源。",
+    "keyboard": "The name labels the image and supplies fallback initials."
+  },
+  {
+    "name": "Badge",
+    "zh": "徽标",
+    "category": "data",
+    "desc": "在图标或头像上方展示未读计数或提示点。",
+    "en": "Show a count or dot above an icon or avatar.",
+    "a11y": "无数字的提示点需要 label 来说明含义。",
+    "keyboard": "Describe an unlabeled status dot with label."
+  },
+  {
+    "name": "Tree",
+    "zh": "树形控件",
+    "category": "data",
+    "desc": "搜索、勾选、按需加载和重排层级数据。",
+    "en": "Search, check, load and reorder hierarchical data.",
+    "a11y": "方向键移动和展开，空格选择。开启拖动后可用 Alt 加上下键对同级节点排序。",
+    "keyboard": "Navigate and expand with arrows, select with Space and reorder draggable siblings with Alt and Up or Down."
+  },
+  {
+    "category": "data",
+    "name": "Statistic",
+    "zh": "统计数值",
+    "desc": "显示格式化数值、单位和趋势。",
+    "en": "Display a formatted metric with unit and trend.",
+    "a11y": "用标题说明数值含义，用正负号标注变化。",
+    "keyboard": "Describe the metric with a title and signed trend."
+  },
+  {
+    "category": "data",
+    "name": "Descriptions",
+    "zh": "描述列表",
+    "desc": "将对象属性排成键值列表。",
+    "en": "Present attributes as labeled values.",
+    "a11y": "使用原生描述列表关联标签和值。",
+    "keyboard": "Native definition lists pair terms and values."
+  },
+  {
+    "category": "data",
+    "name": "Timeline",
+    "zh": "时间线",
+    "desc": "按时间查看记录与里程碑。",
+    "en": "Show a sequence of events.",
+    "a11y": "事件以有序列表呈现，状态需有文字说明。",
+    "keyboard": "Events form an ordered list with textual status."
+  },
+  {
+    "category": "data",
+    "name": "Collapse",
+    "zh": "折叠面板",
+    "desc": "按需展开详细信息。",
+    "en": "Reveal details on demand.",
+    "a11y": "聚焦标题，按 Enter 或空格展开和折叠。",
+    "keyboard": "Enter or Space toggles a focused heading."
+  },
+  {
+    "category": "data",
+    "name": "Carousel",
+    "zh": "轮播",
+    "desc": "按顺序切换内容。",
+    "en": "Browse a series of slides.",
+    "a11y": "左右方向键切换。自动播放在悬停、焦点移入或页面隐藏时暂停，并遵循减少动态效果偏好。",
+    "keyboard": "Use the left and right arrows. Autoplay pauses on hover, focus or a hidden tab and respects reduced motion."
+  },
+  {
+    "category": "data",
+    "name": "Calendar",
+    "zh": "日历",
+    "desc": "浏览月份、标记事件并选择日期。",
+    "en": "Browse months, mark events and select dates.",
+    "a11y": "方向键按天或周移动，翻页键切换月份，Enter 确认。",
+    "keyboard": "Arrows move by day or week. Page keys change month and Enter selects."
+  },
+  {
+    "category": "data",
+    "name": "AvatarGroup",
+    "zh": "头像组",
+    "desc": "展示成员并汇总超出上限的人数。",
+    "en": "Group member avatars with an overflow count.",
+    "a11y": "成员名称通过头像的可访问名称提供。",
+    "keyboard": "Names are available through image labels."
+  },
+  {
+    "category": "data",
+    "name": "List",
+    "zh": "列表",
+    "desc": "展示带描述和操作的条目。",
+    "en": "Show items with details and actions.",
+    "a11y": "语义列表支持通过 Tab 访问可操作条目。",
+    "keyboard": "Use Tab to reach actionable items."
+  },
+  {
+    "category": "data",
+    "name": "Image",
+    "zh": "图片",
+    "desc": "展示图片、加载失败占位和放大预览。",
+    "en": "Display an image with fallback and zoom preview.",
+    "a11y": "使用 alt 描述内容，Esc 关闭预览。",
+    "keyboard": "Provide alt text. Escape closes the preview."
+  },
+  {
+    "category": "data",
+    "name": "CodeBlock",
+    "zh": "代码块",
+    "desc": "展示可复制的多行代码。",
+    "en": "Display copyable code with optional line numbers.",
+    "a11y": "键盘可聚焦代码区并水平滚动。",
+    "keyboard": "Focus the code area to scroll horizontally."
+  },
+  {
+    "category": "data",
+    "name": "Countdown",
+    "zh": "倒计时",
+    "desc": "显示剩余时长并提供结束回调。",
+    "en": "Show remaining time and notify on completion.",
+    "a11y": "使用 timer 语义，避免每秒打断读屏。",
+    "keyboard": "Timer semantics avoid interrupting users every second."
+  },
+  {
+    "category": "data",
+    "name": "FileCard",
+    "zh": "文件卡片",
+    "desc": "展示文件名称、大小和操作。",
+    "en": "Show file metadata and actions.",
+    "a11y": "移除和下载按钮有独立名称。",
+    "keyboard": "Download and remove actions are labeled."
+  },
+  {
+    "name": "VirtualList",
+    "zh": "虚拟列表",
+    "category": "data",
+    "desc": "只挂载可见行和少量相邻行，浏览长列表。",
+    "en": "Browse long lists with only visible and nearby rows mounted.",
+    "a11y": "聚焦列表后用方向键或 Page Up、Page Down 翻动。保持固定行高，勾选状态应存到列表外，离开可见区后仍能恢复。",
+    "keyboard": "Focus the list and use arrows or Page Up and Page Down. Use fixed-height rows and keep selections outside the rows so they survive scrolling."
+  },
+  {
+    "name": "QRCode",
+    "zh": "二维码",
+    "category": "data",
+    "desc": "在浏览器本地将文本或链接编码为矢量二维码。",
+    "en": "Encode text or links as a local SVG QR code.",
+    "a11y": "请用 label 说明用途，同时提供可复制的文本。下载和刷新按钮支持键盘操作。示例中的过期和扫码状态由本地开关模拟。",
+    "keyboard": "Add a descriptive label and an equivalent text link. Refresh and download work with a keyboard. The examples simulate expiry and scanning locally."
+  },
+  {
+    "name": "Dialog",
+    "zh": "对话框",
+    "category": "feedback",
+    "desc": "在继续之前请用户确认一项决定。",
+    "en": "Ask for confirmation before continuing.",
+    "a11y": "打开后焦点限制在弹窗内。即使禁止点击遮罩关闭，仍可用 Esc 返回触发控件。",
+    "keyboard": "Focus stays inside the dialog. Esc returns focus to the trigger even when backdrop clicks are ignored."
+  },
+  {
+    "name": "Drawer",
+    "zh": "抽屉",
+    "category": "feedback",
+    "desc": "从页面侧边打开次要设置或详情。",
+    "en": "Reveal settings or details at the side of the page.",
+    "a11y": "提供清晰的标题。按 Esc 或关闭按钮返回原页面。",
+    "keyboard": "Give the panel a title. Escape or the close button returns to the page."
+  },
+  {
+    "name": "Message",
+    "zh": "全局提示",
+    "category": "feedback",
+    "desc": "展示简短的操作结果，不打断当前任务。",
+    "en": "Report a short result without interrupting the current task.",
+    "a11y": "状态区域使用 role=\"status\"，更新时不会抢走焦点。",
+    "keyboard": "A status region announces updates without taking focus."
+  },
+  {
+    "name": "Notification",
+    "zh": "通知提醒",
+    "category": "feedback",
+    "desc": "显示带标题和可选关闭操作的通知。",
+    "en": "Show a titled notice with an optional dismiss action.",
+    "a11y": "关闭按钮支持 Enter 和空格。需要长期查阅的内容应保留在页面中。",
+    "keyboard": "Press Enter or Space to dismiss. Keep essential information available elsewhere."
+  },
+  {
+    "name": "Loading",
+    "zh": "加载",
+    "category": "feedback",
+    "desc": "表示内容正在加载，配合文本描述当前进度。",
+    "en": "Indicate pending work with a spinner and text.",
+    "a11y": "使用 label 描述等待内容。系统开启减少动态效果后停止旋转。",
+    "keyboard": "Describe the task with label. Reduced motion disables rotation."
+  },
+  {
+    "category": "feedback",
+    "name": "Tooltip",
+    "zh": "文字提示",
+    "desc": "悬停或聚焦时显示简短说明。",
+    "en": "Show a hint on hover or focus.",
+    "a11y": "聚焦触发提示，按 Esc 关闭。",
+    "keyboard": "Focus to reveal and Escape to dismiss."
+  },
+  {
+    "category": "feedback",
+    "name": "Popover",
+    "zh": "气泡卡片",
+    "desc": "在触发控件旁显示补充内容。",
+    "en": "Show contextual content beside a trigger.",
+    "a11y": "Enter 打开，Esc 关闭并恢复焦点。",
+    "keyboard": "Enter opens. Escape closes and restores focus."
+  },
+  {
+    "category": "feedback",
+    "name": "Popconfirm",
+    "zh": "气泡确认",
+    "desc": "就地确认敏感操作。",
+    "en": "Ask for confirmation next to an action.",
+    "a11y": "使用 Tab 选择操作，Esc 取消。",
+    "keyboard": "Tab between choices and use Escape to cancel."
+  },
+  {
+    "category": "feedback",
+    "name": "Alert",
+    "zh": "警告提示",
+    "desc": "展示行内状态和处理建议。",
+    "en": "Communicate status and suggested next steps.",
+    "a11y": "紧急提示使用 alert，其他状态温和播报。",
+    "keyboard": "Urgent messages use alert and others use status."
+  },
+  {
+    "category": "feedback",
+    "name": "Result",
+    "zh": "结果页",
+    "desc": "展示操作结果和后续入口。",
+    "en": "Present an outcome with a next step.",
+    "a11y": "用标题和正文说明结果，避免只用颜色区分。",
+    "keyboard": "Use a clear title and detail in addition to color."
+  },
+  {
+    "category": "feedback",
+    "name": "Progress",
+    "zh": "进度条",
+    "desc": "显示线形或环形任务进度。",
+    "en": "Track progress on a bar or ring.",
+    "a11y": "进度值以百分比提供给辅助技术。",
+    "keyboard": "The progress bar exposes a percentage."
+  },
+  {
+    "category": "feedback",
+    "name": "Skeleton",
+    "zh": "骨架屏",
+    "desc": "在内容到达前占据预期空间。",
+    "en": "Reserve space while content loads.",
+    "a11y": "支持减少动态效果偏好，加载完成后替换占位。",
+    "keyboard": "Respects reduced motion. Replace once loaded."
+  },
+  {
+    "category": "feedback",
+    "name": "Empty",
+    "zh": "空状态",
+    "desc": "说明为何没有内容并提供可选操作。",
+    "en": "Explain missing content with an optional action.",
+    "a11y": "说明原因并提供有意义的行动文本。",
+    "keyboard": "Describe the cause and label the next action."
+  },
+  {
+    "name": "HoverCard",
+    "zh": "悬停卡片",
+    "category": "feedback",
+    "desc": "悬停或聚焦后查看补充信息和操作。",
+    "en": "Preview extra information and actions on hover or focus.",
+    "a11y": "Tab 聚焦打开，继续 Tab 访问卡片内容，Esc 关闭。触屏可轻点。",
+    "keyboard": "Tab to open, Tab again to reach the content and Esc to dismiss. Touch users can tap."
+  },
+  {
+    "name": "FloatButton",
+    "zh": "悬浮按钮",
+    "category": "feedback",
+    "desc": "提供固定在视口边缘或跟随内容的快捷操作。",
+    "en": "Offer quick actions fixed to the viewport or in the layout.",
+    "a11y": "Enter 或空格触发，Tab 浏览展开的操作，Esc 收起。",
+    "keyboard": "Activate with Enter or Space. Tab through actions and press Esc to close."
+  },
+  {
+    "name": "Tour",
+    "zh": "漫游式引导",
+    "category": "feedback",
+    "desc": "逐步高亮页面操作并讲解用途。",
+    "en": "Highlight interface targets in a guided walkthrough.",
+    "a11y": "左右方向键切换步骤，Esc 退出。结束后焦点回到启动按钮。可用 onStepChange 记住步骤，下次打开时传入 startIndex。",
+    "keyboard": "Navigate with Left and Right. Esc dismisses and focus returns to the trigger. Save the index with onStepChange and pass it back as startIndex to resume."
+  },
+  {
+    "name": "Menu",
+    "zh": "菜单",
+    "category": "navigation",
+    "desc": "在一组同级入口之间切换。",
+    "en": "Switch between related destinations.",
+    "a11y": "按 Tab 或方向键移动焦点，按 Enter 或空格选择。Home 和 End 聚焦首尾可用项，方向键跳过禁用项。当前项用 aria-current 标记。",
+    "keyboard": "Use Tab or the arrow keys to focus an item and Enter or Space to choose it. Home and End focus the first and last available items. Arrow keys skip disabled items. aria-current marks the current item."
+  },
+  {
+    "name": "Tabs",
+    "zh": "标签页",
+    "category": "navigation",
+    "desc": "在同一区域切换不同内容面板。",
+    "en": "Switch between panels within one area.",
+    "a11y": "左右方向键切换，竖排用上下键。Home 和 End 切换到首尾可用项。导航会跳过禁用项，支持关闭时按 Delete 可移除当前页签。",
+    "keyboard": "Use left and right arrows or, for vertical tabs, up and down. Home and End reach the first and last enabled tabs. Navigation skips disabled tabs. Press Delete to close the selected tab when removal is enabled."
+  },
+  {
+    "name": "Pagination",
+    "zh": "分页",
+    "category": "navigation",
+    "desc": "分段浏览较长的数据列表。",
+    "en": "Navigate a long collection one page at a time.",
+    "a11y": "聚焦分页按钮后，左右方向键翻页，Home 和 End 跳至首尾页。当前页用 aria-current 标记。跳页框中按回车确认，Esc 取消。",
+    "keyboard": "With a button focused, press Left or Right to change pages, Home or End to go to the first or last page. The current page uses aria-current. In the jump field, Enter confirms and Escape cancels."
+  },
+  {
+    "name": "Breadcrumb",
+    "zh": "面包屑",
+    "category": "navigation",
+    "desc": "显示当前位置并链接到上级页面。",
+    "en": "Show the current location and links to its ancestors.",
+    "a11y": "最后一项代表当前页。使用 Tab 在上级链接间移动。",
+    "keyboard": "The last item is the current page. Tab between ancestor links."
+  },
+  {
+    "name": "Dropdown",
+    "zh": "下拉菜单",
+    "category": "navigation",
+    "desc": "收纳一组低频操作。",
+    "en": "Group secondary actions behind a disclosure button.",
+    "a11y": "上下键展开并跳过禁用项。Home 和 End 定位首尾可用项。Esc 关闭并返回触发按钮。",
+    "keyboard": "Up and down open the menu and skip disabled items. Home and End reach the first and last enabled items. Esc closes and returns focus."
+  },
+  {
+    "category": "navigation",
+    "name": "Segmented",
+    "zh": "分段控制器",
+    "desc": "在互斥视图之间快速切换。",
+    "en": "Switch between mutually exclusive views.",
+    "a11y": "方向键在可用选项间移动。",
+    "keyboard": "Arrows switch enabled radio options."
+  },
+  {
+    "category": "navigation",
+    "name": "Steps",
+    "zh": "步骤条",
+    "desc": "显示流程进度和可选步骤。",
+    "en": "Show progress through a sequence.",
+    "a11y": "当前项标记为 step，交互模式可用 Tab 定位。",
+    "keyboard": "The current step is announced. Tab through interactive steps."
+  },
+  {
+    "category": "navigation",
+    "name": "Anchor",
+    "zh": "锚点导航",
+    "desc": "定位当前页面的内容区。",
+    "en": "Navigate to sections on the current page.",
+    "a11y": "每个目标需有唯一 ID。按 Enter 定位。指定 target 时为滚动容器设置 tabindex=\"0\"，方便用键盘滚动。",
+    "keyboard": "Use unique section IDs. Press Enter to navigate. Give the target scroll container tabindex=\"0\" for keyboard scrolling."
+  },
+  {
+    "category": "navigation",
+    "name": "BackTop",
+    "zh": "回到顶部",
+    "desc": "将页面或指定容器滚回起点。",
+    "en": "Scroll the page or a target back to the start.",
+    "a11y": "支持键盘触发和减少动态效果偏好。",
+    "keyboard": "Keyboard accessible and respects reduced motion."
+  },
+  {
+    "category": "navigation",
+    "name": "Command",
+    "zh": "命令面板",
+    "desc": "搜索并执行一项命令。",
+    "en": "Search and execute a command.",
+    "a11y": "输入命令名或已配置的别名查找。上下键浏览，Enter 执行，Esc 取消。",
+    "keyboard": "Type a name or a configured keyword. Use up and down to browse, Enter to run and Esc to cancel."
+  },
+  {
+    "category": "navigation",
+    "name": "PageHeader",
+    "zh": "页头",
+    "desc": "组织返回入口、页面标题和主要操作。",
+    "en": "Arrange a back action, title and page actions.",
+    "a11y": "为返回按钮提供明确的目标说明。",
+    "keyboard": "Provide a clear label for the back action."
+  },
+  {
+    "name": "ContextMenu",
+    "zh": "右键菜单",
+    "category": "navigation",
+    "desc": "在指针位置打开当前对象的操作列表。",
+    "en": "Open actions at the pointer position.",
+    "a11y": "右键、长按或 Shift+F10 打开。上下键选中命令，右键进入子菜单，左键返回。Esc 逐级关闭并恢复焦点。",
+    "keyboard": "Right-click, long-press or press Shift+F10. Move with Up and Down. Right opens submenus, Left returns and Esc closes one level and restores focus."
+  },
+  {
+    "name": "Menubar",
+    "zh": "菜单栏",
+    "category": "navigation",
+    "desc": "在水平菜单栏中切换多组命令。",
+    "en": "Switch between command groups in a horizontal bar.",
+    "a11y": "左右方向键切换菜单，下键展开，上下键选命令。在带子菜单的命令上按 → 进入，← 返回。Enter 执行，Esc 关闭。",
+    "keyboard": "Switch groups with Left and Right. Down opens a menu. Use Up and Down to navigate, Right and Left to enter or leave a submenu, Enter to select and Esc to dismiss."
+  },
+  {
+    "name": "Sidebar",
+    "zh": "侧边栏",
+    "category": "navigation",
+    "desc": "在完整导航、图标栏和移动端抽屉之间切换。",
+    "en": "Switch between expanded navigation, an icon rail and a mobile drawer.",
+    "a11y": "Tab 移动到分组标题，按 Enter 展开或收起。图标模式保留可访问名称。窄屏抽屉可用 Esc 关闭。",
+    "keyboard": "Tab to a collapsible group heading and press Enter to toggle it. Icons retain accessible names. Esc closes the drawer on small screens."
+  }
+]

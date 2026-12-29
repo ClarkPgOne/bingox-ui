@@ -1,0 +1,551 @@
+import { component as renderComponent, computed, createRoot, effect, element as bind, For, fragment as build, listBlock as buildList, mount, onCleanup, scopeContext, signal, untrack } from "./index.js";
+import { preedit } from "./preedit.js";
+import { formElement } from "./forms.js";
+import { listStart, listEnd, rowStart, rowEnd, rowKey } from "./row-key.js";
+import { reportRenderError } from "./error-context.js";
+import { signal as signal2, computed as computed2 } from "./index.js";
+class Claim {
+  run;
+  tag;
+  constructor(run, tag) {
+    this.run = run;
+    this.tag = tag;
+    const frame = scopeContext();
+    if (frame)
+      this.run = frame.capture(run);
+  }
+}
+let collecting = false;
+const fieldKeys = ["id", "name", "type"];
+function fieldProps(tag, data) {
+  if (tag !== "input" && tag !== "textarea" && tag !== "select")
+    return { data };
+  const identity = {};
+  let props = data;
+  for (const key of fieldKeys) {
+    let value = data?.[key];
+    if (typeof value === "function") {
+      const source = computed(value);
+      value = source.value;
+      if (props === data)
+        props = { ...data };
+      props[key] = () => source.value;
+    }
+    identity[key] = value == null || typeof value === "boolean" ? "" : String(value);
+  }
+  if (tag === "input" && identity.type.toLowerCase() === "file" && data?.["bind:value"])
+    throw new TypeError("BingoX: file inputs cannot use bind:value");
+  if (tag === "select" && data && ("value" in data || "bind:value" in data)) {
+    let multiple = data.multiple;
+    if (typeof multiple === "function") {
+      const source = computed(multiple);
+      multiple = source.value;
+      props = { ...props, multiple: () => source.value };
+    }
+    if (multiple != null && multiple !== false)
+      throw new TypeError("BingoX: use bind:values or selected on individual options for multiple selects");
+  }
+  return { data: props, identity };
+}
+class Position {
+  parent;
+  report;
+  keyed;
+  next;
+  end;
+  body;
+  constructor(parent, report, keyed = false, next = parent.firstChild, end = null) {
+    this.parent = parent;
+    this.report = report;
+    this.keyed = keyed;
+    this.next = next;
+    this.end = end;
+  }
+  // HTML inserts a tbody around direct tr children. Keep the wrapper and
+  // claim its rows in place, then resume at the next explicit table section.
+  rows() {
+    if (this.body)
+      return this.body;
+    const body = this.next;
+    if (!(this.parent instanceof HTMLTableElement) || body?.nodeName !== "TBODY")
+      return this;
+    this.next = body.nextSibling;
+    return this.body = new Position(body, this.report, this.keyed);
+  }
+  list() {
+    if (this.body)
+      return this.body;
+    const start = this.next;
+    if (!(this.parent instanceof HTMLTableElement) || !isComment(start) || start.data !== listStart)
+      return this;
+    let body = start.nextSibling;
+    while (isComment(body) && body !== this.end && body.data !== listEnd)
+      body = body.nextSibling;
+    if (body?.nodeName !== "TBODY" || body.firstChild?.nodeName !== "TR")
+      return this;
+    let boundary = body.firstChild;
+    while (boundary?.nodeName === "TR")
+      boundary = boundary.nextSibling;
+    if (!isComment(boundary) || boundary.data !== rowEnd)
+      return this;
+    const anchor = body.firstChild;
+    while (this.next && this.next !== body) {
+      const comment = this.next;
+      this.next = comment.nextSibling;
+      body.insertBefore(comment, anchor);
+    }
+    return this.rows();
+  }
+  finishRows() {
+    this.body?.finish();
+    this.body = void 0;
+  }
+  marker() {
+    return this.parent.insertBefore(document.createComment(""), this.next);
+  }
+  discard() {
+    const actual = this.next;
+    this.report?.({ kind: "extra", parent: this.parent, actual });
+    this.next = actual.nextSibling;
+    actual.remove();
+  }
+  finish() {
+    this.finishRows();
+    while (this.next && this.next !== this.end)
+      this.discard();
+  }
+  text(value) {
+    if (this.parent instanceof HTMLTextAreaElement)
+      value = normalizeLines(value);
+    const current = this.next;
+    if (current instanceof Text) {
+      if (current.data.startsWith(value) && current.length > value.length) {
+        this.next = current.splitText(value.length);
+      } else {
+        this.next = current.nextSibling;
+        if (current.data !== value) {
+          this.report?.({ kind: "text", parent: this.parent, actual: current, expected: value });
+          current.data = value;
+        }
+      }
+      return current;
+    }
+    if (value)
+      this.report?.({ kind: "text", parent: this.parent, actual: current, expected: value });
+    return this.parent.insertBefore(document.createTextNode(value), current);
+  }
+  tag(name, svg, identity) {
+    const ns = svg ? "http://www.w3.org/2000/svg" : "http://www.w3.org/1999/xhtml";
+    const matches = (candidate) => {
+      if (!(candidate instanceof Element) || candidate.localName !== name || candidate.namespaceURI !== ns)
+        return false;
+      if (identity) {
+        for (const key of fieldKeys) {
+          const desired = identity[key];
+          const actual = candidate.getAttribute(key) ?? "";
+          if (desired !== actual && !(key === "type" && name === "input" && (actual || "text").toLowerCase() === (desired || "text").toLowerCase()))
+            return false;
+        }
+      }
+      return true;
+    };
+    if (!matches(this.next) && this.next && this.next !== this.end && matches(this.next.nextSibling))
+      this.discard();
+    const node = this.next;
+    if (matches(node)) {
+      this.next = node.nextSibling;
+      return node;
+    }
+    this.report?.({ kind: "element", parent: this.parent, actual: node, expected: name });
+    const fresh = svg ? document.createElementNS(ns, name) : document.createElement(name);
+    return this.parent.insertBefore(fresh, node);
+  }
+}
+function scalar(value) {
+  return typeof value === "number" || typeof value === "string" || typeof value === "bigint";
+}
+function consume(pos, value) {
+  if (value == null || typeof value === "boolean")
+    return;
+  if (value instanceof Claim)
+    value.run(pos);
+  else if (Array.isArray(value))
+    for (const item of value)
+      consume(pos, item);
+  else if (typeof value === "function")
+    dynamic(pos, value);
+  else if (scalar(value))
+    pos.text(String(value));
+  else if (value instanceof Node) {
+    if (value === pos.next)
+      pos.next = value.nextSibling;
+    else
+      pos.parent.insertBefore(value, pos.next);
+  } else
+    throw new TypeError("BingoX: unsupported hydration child");
+}
+function dynamic(initial, read) {
+  let pos = initial;
+  let text;
+  let first, last;
+  effect(() => {
+    const value = read();
+    if (pos) {
+      const cursor = value instanceof Claim && value.tag === "tr" ? pos.rows() : pos;
+      pos = void 0;
+      if (scalar(value))
+        text = cursor.text(String(value));
+      else {
+        first = cursor.marker();
+        untrack(() => consume(cursor, value));
+        last = cursor.marker();
+      }
+      return;
+    }
+    if (text) {
+      if (scalar(value)) {
+        const next = text.parentNode instanceof HTMLTextAreaElement ? normalizeLines(String(value)) : String(value);
+        if (next !== text.data)
+          text.data = next;
+        return;
+      }
+      first = document.createComment("");
+      last = document.createComment("");
+      text.replaceWith(first, last);
+      text = void 0;
+    }
+    while (first.nextSibling && first.nextSibling !== last)
+      first.nextSibling.remove();
+    const result = document.createDocumentFragment();
+    untrack(() => consume(new Position(result), value));
+    last.before(result);
+  });
+}
+function adopt(binding, value) {
+  const current = Array.isArray(binding) ? binding[0]() : binding.value;
+  const next = typeof value === "string" && typeof current === "number" ? Number(value) : value;
+  if (Array.isArray(binding))
+    binding[1](next);
+  else
+    binding.value = next;
+}
+function normalizeLines(value) {
+  return value.replace(/\r\n?/g, "\n");
+}
+function enabled(option) {
+  return !option.disabled && !(option.parentElement instanceof HTMLOptGroupElement && option.parentElement.disabled);
+}
+function selectState(node) {
+  const options = Array.from(node.options);
+  let initial;
+  for (const option of options)
+    if (option.defaultSelected)
+      initial = option;
+  const baseline = initial ?? (node.size <= 1 ? options.find(enabled) : void 0);
+  const draft = !node.multiple && node.selectedIndex >= 0 && options[node.selectedIndex] !== baseline ? node.value : void 0;
+  return { initial, value: initial?.value, draft };
+}
+function prepare(node, props) {
+  const keys = /* @__PURE__ */ new Set();
+  for (const key of Object.keys(props ?? {})) {
+    if (/^on[A-Z]/.test(key) || key === "ref")
+      continue;
+    if (key === "bind:smart") {
+      keys.add("value");
+      continue;
+    }
+    keys.add((key === "className" ? "class" : key === "htmlFor" ? "for" : key === "bind:committed" ? "value" : key.replace(/^bind:/, "")).toLowerCase());
+  }
+  if (node instanceof HTMLInputElement || node instanceof HTMLTextAreaElement) {
+    const value = props?.["bind:value"] ?? props?.["bind:committed"];
+    const initial = node instanceof HTMLTextAreaElement ? normalizeLines(node.defaultValue) : node.defaultValue;
+    if (value && node.value !== initial && !(props?.["bind:committed"] && preedit(node)))
+      adopt(value, node.value);
+    const checked = props?.["bind:checked"];
+    if (checked && node instanceof HTMLInputElement && node.checked !== node.defaultChecked)
+      adopt(checked, node.checked);
+  }
+  for (const attr of node.getAttributeNames())
+    if (!keys.has(attr))
+      node.removeAttribute(attr);
+}
+function element(tag, props, children, svg = false) {
+  if (!collecting && children !== null && props && ("bind:committed" in props || "bind:smart" in props || "bind:values" in props || tag === "select" && "bind:value" in props))
+    return formElement(tag, props, children);
+  if (!collecting)
+    return children === null ? bind(tag, props, null) : bind(tag, props, children, svg);
+  return new Claim((pos) => {
+    if (tag === "tr")
+      pos = pos.rows();
+    else
+      pos.finishRows();
+    const { data, identity } = fieldProps(tag, children === null ? null : props);
+    const node = pos.tag(tag, svg, identity);
+    const selection = node instanceof HTMLSelectElement && (data?.["bind:value"] || Object.hasOwn(data ?? {}, "value")) ? selectState(node) : void 0;
+    const multi = node instanceof HTMLSelectElement && node.multiple && data?.["bind:values"] ? Array.from(node.options) : void 0;
+    const defaults = multi && new Set(multi.filter((o) => o.defaultSelected).map((o) => o.value));
+    const draft = multi?.some((o) => o.selected !== o.defaultSelected) ? new Set(multi.filter((o) => o.selected).map((o) => o.value)) : void 0;
+    if (data || node.hasAttributes())
+      prepare(node, data);
+    if (tag !== "textarea" || !data?.["bind:value"] && !data?.["bind:committed"] && !data?.["bind:smart"] && !Object.hasOwn(data ?? {}, "value")) {
+      const inner = new Position(node, pos.report, pos.keyed);
+      consume(inner, children === null ? () => props.value : children);
+      inner.finish();
+    }
+    if (selection && node instanceof HTMLSelectElement) {
+      const { initial, value, draft: draft2 } = selection;
+      if (initial && node.contains(initial) && initial.value === value)
+        initial.defaultSelected = true;
+      const binding = data?.["bind:value"];
+      if (binding && draft2 !== void 0 && Array.from(node.options).some((option) => enabled(option) && option.value === draft2))
+        adopt(binding, draft2);
+    }
+    if (data?.["bind:values"] || data?.["bind:smart"] || data?.["bind:committed"] || node instanceof HTMLSelectElement && data?.["bind:value"]) {
+      if (defaults && node instanceof HTMLSelectElement)
+        for (const option of node.options)
+          option.defaultSelected = defaults.has(option.value);
+      formElement(node, data, [], draft);
+    } else if (data)
+      bind(node, data, []);
+  }, tag);
+}
+function fragment(children) {
+  return collecting ? new Claim((pos) => consume(pos, children), children[0] instanceof Claim ? children[0].tag : void 0) : build(children);
+}
+function component(view, props) {
+  if (collecting && view === For)
+    return listBlock(props);
+  return renderComponent(view, props);
+}
+function release(rows) {
+  const errors = [];
+  for (const row of rows) {
+    try {
+      row.dispose();
+    } catch (error) {
+      errors.push(error);
+    }
+  }
+  if (errors.length)
+    throw new AggregateError(errors, "BingoX: hydrated list cleanup failed");
+}
+function remove(row) {
+  let current = row.first;
+  while (current) {
+    const next = current.nextSibling;
+    current.remove();
+    if (current === row.last)
+      break;
+    current = next;
+  }
+}
+function isComment(node) {
+  return node?.nodeType === Node.COMMENT_NODE;
+}
+function claimList(pos, keys) {
+  const start = pos.next;
+  const marked = isComment(start) && start !== pos.end && start.data === listStart;
+  if (!marked && !pos.keyed && !(isComment(start) && start.data.startsWith("b:")))
+    return;
+  const rows = /* @__PURE__ */ new Map();
+  let first;
+  let last;
+  let depth = 0;
+  let invalid = false;
+  if (marked) {
+    for (let node = start.nextSibling; node && node !== pos.end; node = node.nextSibling) {
+      const data = isComment(node) ? node.data : void 0;
+      if (data === listStart) {
+        if (!first)
+          invalid = true;
+        depth++;
+      } else if (data === listEnd) {
+        if (!depth) {
+          last = node;
+          break;
+        }
+        depth--;
+      } else if (!depth) {
+        if (data?.startsWith(rowStart)) {
+          if (first)
+            invalid = true;
+          first = node;
+        } else if (data === rowEnd && first) {
+          const token = first.data.slice(rowStart.length);
+          if (token !== "x" && (!/^[sn](?:[0-9a-f]{4})*$/.test(token) || rows.has(token)))
+            invalid = true;
+          rows.set(token === "x" ? /* @__PURE__ */ Symbol() : token, { first, last: node });
+          first = void 0;
+        } else if (!first)
+          invalid = true;
+      }
+    }
+  }
+  const report = () => pos.report?.({ kind: "list", parent: pos.parent, actual: start });
+  if (!marked || !last || first || invalid) {
+    report();
+    if (marked && last) {
+      pos.next = last.nextSibling;
+      remove({ first: start, last });
+    } else {
+      pos.finish();
+    }
+    return { tail: pos.marker(), matches: [] };
+  }
+  const matches = keys.map((id) => {
+    const token = rowKey(id);
+    const row = rows.get(token);
+    rows.delete(token);
+    return row;
+  });
+  if (rows.size || matches.some((row, i) => !row || row.first.previousSibling !== (i ? matches[i - 1]?.last : start)))
+    report();
+  for (const row of rows.values())
+    remove(row);
+  pos.next = last.nextSibling;
+  start.remove();
+  last.data = "";
+  return { tail: last, matches };
+}
+function rowsAt(initial, props, render) {
+  let rows = /* @__PURE__ */ new Map();
+  let cursor = initial.list();
+  let tail;
+  let stopped = false;
+  onCleanup(() => {
+    stopped = true;
+    try {
+      release(rows.values());
+    } finally {
+      rows.clear();
+    }
+  });
+  effect(() => {
+    const items = props.each;
+    const key = props.by;
+    const keys = items.map((item) => key(item));
+    if (new Set(keys).size !== keys.length)
+      throw new Error("BingoX: duplicate key in <For>");
+    untrack(() => {
+      const next = /* @__PURE__ */ new Map();
+      const created = [];
+      const deleted = [];
+      try {
+        const marked = cursor && claimList(cursor, keys);
+        for (let i = 0; i < items.length && !stopped; i++) {
+          const id = keys[i];
+          const old = rows.get(id);
+          if (old) {
+            next.set(id, old);
+            continue;
+          }
+          const match = marked?.matches[i];
+          let position = match ? new Position(cursor.parent, cursor.report, true, match.first.nextSibling, match.last) : cursor && !marked ? cursor : new Position(document.createDocumentFragment());
+          const row = createRoot((dispose) => {
+            const item = signal(items[i]), index = signal(i);
+            const child = render(() => item.value, () => index.value);
+            if (cursor && !marked && child instanceof Claim && child.tag === "tr")
+              position = cursor = cursor.rows();
+            if (match)
+              match.first.data = match.last.data = "";
+            const first = match?.first ?? position.marker();
+            consume(position, child);
+            if (match)
+              position.finish();
+            return { first, last: match?.last ?? position.marker(), dispose, item, index };
+          }, true);
+          created.push(row);
+          next.set(id, row);
+        }
+        if (stopped)
+          return;
+        if (cursor && !marked) {
+          tail = cursor.marker();
+          cursor = void 0;
+        } else {
+          if (marked) {
+            tail = marked.tail;
+            cursor = void 0;
+          }
+          for (const [id, row] of rows)
+            if (!next.has(id))
+              deleted.push(row);
+          for (const row of deleted)
+            remove(row);
+          const active = tail.ownerDocument.activeElement;
+          const focus = active && active !== tail.parentNode && tail.parentNode?.contains(active);
+          let anchor = tail;
+          for (let i = keys.length - 1; i >= 0 && !stopped; i--) {
+            const row = next.get(keys[i]);
+            if (row.last.nextSibling !== anchor) {
+              const range = document.createRange();
+              range.setStartBefore(row.first);
+              range.setEndAfter(row.last);
+              if (!focus || !range.intersectsNode(active))
+                anchor.before(range.extractContents());
+            }
+            row.item.value = items[i];
+            row.index.value = i;
+            anchor = row.first;
+          }
+        }
+        if (stopped)
+          return;
+        rows = next;
+      } finally {
+        if (rows !== next)
+          release(created);
+      }
+      release(deleted);
+    });
+  });
+}
+function listBlock(props, tag, attrs = null, indexed = false) {
+  if (!collecting)
+    return buildList(props, tag, attrs, indexed);
+  const read = props.children;
+  return new Claim((pos) => rowsAt(pos, props, tag ? (item, index) => element(tag, attrs, [() => read(item(), index())]) : read));
+}
+function hydrate(view, target, options = {}) {
+  const host = typeof target === "string" ? document.querySelector(target) : target;
+  if (!host) {
+    const error = new Error("BingoX: hydration target not found: " + target);
+    reportRenderError(options.onError, { phase: "hydrate", kind: "render", error });
+    throw error;
+  }
+  return mount(() => {
+    const previous = collecting;
+    collecting = true;
+    try {
+      const report = options.onMismatch;
+      const position = new Position(host, report || options.onError ? (diff) => {
+        if (options.onError)
+          reportRenderError(options.onError, {
+            phase: "hydrate",
+            kind: "mismatch",
+            target: host,
+            difference: diff
+          });
+        if (report)
+          untrack(report, diff);
+      } : void 0, options.keyed);
+      consume(position, view());
+      position.finish();
+      return host;
+    } catch (error) {
+      reportRenderError(options.onError, { phase: "hydrate", kind: "render", target: host, error });
+      throw error;
+    } finally {
+      collecting = previous;
+    }
+  }, host);
+}
+export {
+  component,
+  computed2 as computed,
+  element,
+  fragment,
+  hydrate,
+  listBlock,
+  signal2 as signal
+};

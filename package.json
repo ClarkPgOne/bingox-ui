@@ -1,0 +1,47 @@
+{
+  "name": "@bingox/ui",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "BingoX UI · Native interface components and documentation",
+  "license": "MIT",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "files": [
+    "lib"
+  ],
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "import": "./lib/index.js"
+    },
+    "./style.css": "./lib/style.css",
+    "./components.json": "./lib/components.json"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5186",
+    "typecheck": "tsc --noEmit",
+    "build:lib": "tsc -p tsconfig.lib.json && vite build --mode library && node scripts/catalog.mjs && npm pack --pack-destination public --silent",
+    "build": "npm run build:lib && npm run typecheck && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4186",
+    "test": "node scripts/test.mjs",
+    "predev": "npm run build:lib",
+    "test:package": "node scripts/check-package.mjs"
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "peerDependencies": {
+    "bingox": "^1.7.0"
+  },
+  "devDependencies": {
+    "@bingox/vite-plugin": "file:vendor/vite-plugin",
+    "bingox": "file:vendor/core",
+    "esbuild": "0.28.2",
+    "playwright": "1.55.1",
+    "qrcode-generator": "1.5.2",
+    "typescript": "5.9.3",
+    "vite": "7.3.7"
+  }
+}

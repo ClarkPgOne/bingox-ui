@@ -1,0 +1,895 @@
+{
+  "Select": [
+    ["Search", "搜索与清空", "Search and clear"],
+    ["Multiple", "多选", "Multiple"],
+    ["Remote", "异步搜索", "Async search"],
+    ["Demo1", "分组", "Groups"],
+    ["Demo2", "自定义选项", "Custom options"],
+    ["Demo3", "尺寸", "Sizes"],
+    ["Demo4", "联动选择", "Dependent selects"],
+    ["Demo5", "禁用与空数据", "Disabled and empty"],
+    ["Virtual", "一万条选项", "Virtual options"],
+    ["VirtualMany", "大数据多选", "Virtual multi select"]
+  ],
+  "Button": [
+    ["States", "加载与禁用", "Loading and disabled"],
+    ["Demo1", "九种外观", "Variants"],
+    ["Demo2", "自由搭配", "Playground"],
+    ["Demo3", "尺寸", "Sizes"],
+    ["Demo4", "形状与图标", "Shapes and icons"],
+    ["Demo5", "通栏操作", "Full width"],
+    ["Demo6", "收藏切换", "Toggle"],
+    ["Demo7", "二次确认", "Confirmation"]
+  ],
+  "Table": [
+    ["States", "排序与状态", "Sorting and states"],
+    ["Demo1", "边框与斑马纹", "Borders and stripes"],
+    ["Demo2", "搜索筛选", "Filtering"],
+    ["Demo3", "勾选行", "Row selection"],
+    ["Demo4", "分页", "Pagination"],
+    ["Demo5", "固定表头", "Sticky header"],
+    ["Demo6", "行内操作", "Row actions"],
+    ["Edit", "行内编辑", "Inline editing"],
+    ["Columns", "固定、隐藏与调宽", "Column controls"],
+    ["Virtual", "虚拟滚动", "Virtual scrolling"],
+    ["Server", "服务端分页", "Server pagination"]
+  ],
+  "Icon": [
+    ["Demo1", "尺寸与语义", "Sizes and labels"],
+    ["Demo2", "图标操作", "Icon actions"],
+    ["Demo3", "状态图标", "Status"],
+    ["Color", "跟随文字颜色", "Inherited color"],
+    ["Favorite", "收藏状态", "Favorite state"],
+    ["Picker", "查找图标", "Find an icon"],
+    ["Scale", "自定义大小", "Live icon scaling"]
+  ],
+  "Typography": [
+    ["Demo1", "内容层级", "Hierarchy"],
+    ["Demo2", "行内代码", "Inline code"],
+    ["Tone", "语义色与强调", "Emphasis and tone"],
+    ["Expand", "多行省略与展开", "Expandable text"],
+    ["Edit", "行内编辑", "Inline editing"],
+    ["Copy", "可复制文本", "Copyable text"],
+    ["Decoration", "行内标记", "Inline formatting"]
+  ],
+  "Divider": [
+    ["Demo1", "文字位置", "Label position"],
+    ["Dashed", "虚线分隔", "Dashed"],
+    ["Demo2", "垂直分隔", "Vertical"],
+    ["Demo3", "分区", "Sections"],
+    ["Fold", "可折叠分区", "Collapsible section"],
+    ["Status", "图标与标记", "Labeled status"],
+    ["Between", "操作区间隔", "Action separators"]
+  ],
+  "ButtonGroup": [
+    ["Demo2", "图标工具栏", "Icon toolbar"],
+    ["Demo3", "垂直组合", "Vertical"],
+    ["Sizes", "组合尺寸", "Group sizing"],
+    ["Views", "互斥视图", "Exclusive views"],
+    ["Format", "独立格式开关", "Formatting toggles"],
+    ["Boundary", "缩放边界", "Zoom limits"],
+    ["Primary", "主次操作", "Primary action"]
+  ],
+  "Link": [
+    ["Demo2", "带图标", "Leading icon"],
+    ["Demo3", "打开新标签页", "New tab"],
+    ["Demo4", "禁用", "Disabled"],
+    ["Style", "下划线", "Underline"],
+    ["Context", "上下文链接", "Contextual destination"],
+    ["Email", "邮件链接", "Email link"],
+    ["Access", "阅读确认", "Acknowledgement"]
+  ],
+  "Highlight": [
+    ["Demo2", "实时查找", "Live search"],
+    ["Demo3", "区分大小写", "Case sensitive"],
+    ["Repeat", "多处命中", "All occurrences"],
+    ["Filter", "列表过滤", "Filter a list"],
+    ["Literal", "特殊字符", "Literal punctuation"],
+    ["Fields", "跨字段查找", "Search two fields"],
+    ["Tokens", "预设关键词", "Keyword chips"]
+  ],
+  "Kbd": [
+    ["Demo2", "组合快捷键", "Combinations"],
+    ["Demo3", "操作清单", "Key map"],
+    ["OS", "系统快捷键", "Platform shortcuts"],
+    ["Sequence", "连续按键", "Key sequence"],
+    ["Button", "按钮内提示", "Button hints"],
+    ["Record", "记录按键", "Capture a key"],
+    ["Arrows", "方向键导航", "Arrow navigation"]
+  ],
+  "CopyButton": [
+    ["Demo2", "图标模式", "Icon only"],
+    ["Demo3", "复制反馈", "Clipboard result"],
+    ["Live", "复制输入值", "Copy input"],
+    ["Command", "安装命令", "Install commands"],
+    ["Labels", "自定义提示", "Custom feedback"],
+    ["Rows", "逐行复制", "Independent rows"],
+    ["Payload", "复制结构化数据", "Formatted JSON"]
+  ],
+  "Grid": [
+    ["Demo1", "可调列数", "Columns"],
+    ["Demo2", "跨列", "Column spans"],
+    ["Fit", "自适应列宽", "Auto fit"],
+    ["Gutters", "横纵间距", "Row and column gaps"],
+    ["Nest", "嵌套栅格", "Nested grid"],
+    ["Order", "动态重排", "Reorder items"],
+    ["SpanRows", "跨行布局", "Row span"]
+  ],
+  "Flex": [
+    ["Demo1", "两端对齐", "Space between"],
+    ["Demo2", "换行", "Wrap"],
+    ["Justify", "主轴对齐", "Main axis"],
+    ["Align", "交叉轴对齐", "Cross axis"],
+    ["Column", "切换方向", "Direction"],
+    ["Grow", "剩余空间", "Flexible item"],
+    ["Gap", "间距预览", "Live spacing"]
+  ],
+  "Space": [
+    ["Demo1", "垂直排列", "Vertical"],
+    ["Demo2", "调整间距", "Custom gaps"],
+    ["Axis", "不同高度对齐", "Mixed heights"],
+    ["Sep", "分隔操作", "Separate actions"],
+    ["Nest", "嵌套间距", "Nested groups"],
+    ["Wrap", "自动换行", "Wrapping tags"],
+    ["Stretch", "等宽操作", "Stretched actions"]
+  ],
+  "Layout": [
+    ["Demo1", "页头与页脚", "Header and footer"],
+    ["Demo2", "可收起侧栏", "Toggle sidebar"],
+    ["TopNav", "顶部导航", "Top navigation"],
+    ["Right", "右侧检查器", "Right inspector"],
+    ["Inner", "嵌套内容区", "Nested regions"],
+    ["Scroll", "局部滚动", "Scrolling content"],
+    ["Footer", "操作页脚", "Footer action"]
+  ],
+  "AspectRatio": [
+    ["Demo2", "方形封面", "Square"],
+    ["Demo3", "切换比例", "Change ratio"],
+    ["Portrait", "竖版封面", "Portrait"],
+    ["Gallery", "统一缩略图", "Thumbnail grid"],
+    ["Fit", "随宽度缩放", "Resize frame"],
+    ["Banner", "横幅布局", "Wide banner"],
+    ["Cover", "切换裁切", "Fit or crop"]
+  ],
+  "ScrollArea": [
+    ["Demo2", "横向滚动", "Horizontal"],
+    ["Demo3", "固定标题", "Pinned title"],
+    ["Size", "可调高度", "Viewport height"],
+    ["Jump", "定位到末尾", "Scroll to end"],
+    ["Filter", "搜索长列表", "Search results"],
+    ["Select", "滚动选择", "Scrollable selection"],
+    ["Dual", "独立滚动区", "Independent panes"]
+  ],
+  "Splitter": [
+    ["Demo2", "纵向拆分", "Vertical"],
+    ["Demo3", "受控比例", "Controlled"],
+    ["Limit", "最小面板宽度", "Minimum size"],
+    ["Reset", "恢复默认布局", "Restore split"],
+    ["Direction", "动态方向", "Toggle axis"],
+    ["Nested", "嵌套拆分", "Nested panes"],
+    ["Preview", "编辑与预览", "Resizable preview"]
+  ],
+  "Affix": [
+    ["Demo2", "底部工具栏", "Bottom bar"],
+    ["Demo3", "偏移量", "Offset"],
+    ["Both", "双端固定", "Both edges"],
+    ["Groups", "分组标题", "Sticky group labels"],
+    ["Pick", "固定选择统计", "Sticky selection count"],
+    ["Toggle", "切换停靠边缘", "Switch edges"],
+    ["Delay", "滚动后吸顶", "Pin after scrolling"]
+  ],
+  "Watermark": [
+    ["Demo2", "水平水印", "Horizontal"],
+    ["Demo3", "动态文本", "Custom text"],
+    ["Angle", "旋转角度", "Rotation"],
+    ["Gap", "图案密度", "Tile spacing"],
+    ["Opacity", "透明度", "Opacity"],
+    ["Interactive", "覆盖交互内容", "Interactive content"],
+    ["Scope", "局部水印", "Local scope"]
+  ],
+  "Input": [
+    ["Demo1", "外观", "Appearance"],
+    ["Demo2", "尺寸", "Sizes"],
+    ["Demo3", "搜索与清空", "Clearable search"],
+    ["Demo4", "密码显隐", "Password"],
+    ["Demo5", "前后缀", "Affixes"],
+    ["Demo6", "字数限制", "Character limit"],
+    ["Demo7", "校验状态", "Validation"]
+  ],
+  "Checkbox": [
+    ["Demo1", "半选与全选", "Mixed state"],
+    ["Demo2", "卡片", "Cards"],
+    ["Demo3", "权限", "Permissions"],
+    ["Disabled", "选中与禁用", "Disabled values"],
+    ["Consent", "同意后继续", "Consent"],
+    ["Submit", "自定义提交值", "Submitted value"],
+    ["Todo", "完成任务", "Task completion"]
+  ],
+  "Radio": [
+    ["Demo1", "按钮组", "Buttons"],
+    ["Demo2", "套餐卡片", "Plan cards"],
+    ["Demo3", "垂直选项", "Vertical"],
+    ["Disable", "部分禁用", "Disabled option"],
+    ["Filter", "选项联动", "Dependent content"],
+    ["Reset", "清除选择", "Clear selection"],
+    ["Required", "必选校验", "Required choice"]
+  ],
+  "Switch": [
+    ["Demo1", "尺寸", "Sizes"],
+    ["Demo2", "文字与图标", "Text and icons"],
+    ["Demo3", "等待确认", "Pending change"],
+    ["Demo4", "控制子项", "Preferences"],
+    ["Lock", "锁定开关", "Locked state"],
+    ["Theme", "局部深色模式", "Local theme"],
+    ["Sync", "多端同步", "Shared state"]
+  ],
+  "Form": [
+    ["Demo1", "登录", "Sign in"],
+    ["Demo2", "多项提交", "Multiple values"],
+    ["Demo3", "条件字段", "Conditional fields"],
+    ["Booking", "预约表单", "Booking form"],
+    ["Linked", "联动校验", "Linked validation"],
+    ["Async", "异步校验", "Async validation"],
+    ["Dynamic", "动态字段", "Dynamic fields"]
+  ],
+  "Textarea": [
+    ["Demo2", "字数限制", "Character limit"],
+    ["Demo3", "实时预览", "Preview"],
+    ["Demo4", "锁定尺寸", "Fixed height"],
+    ["Grow", "高度自适应", "Auto size"],
+    ["Readonly", "只读与禁用", "Read only or disabled"],
+    ["Template", "插入模板", "Insert template"],
+    ["Feedback", "最少字数", "Minimum length"]
+  ],
+  "InputNumber": [
+    ["Demo2", "步长与单位", "Step and unit"],
+    ["Demo3", "计算总价", "Subtotal"],
+    ["Demo4", "无按钮", "Field only"],
+    ["Decimal", "小数增减", "Decimal step"],
+    ["Limits", "最小值与最大值", "Bounded values"],
+    ["Negative", "正负数", "Signed values"],
+    ["Presets", "快捷数量", "Preset quantities"]
+  ],
+  "Slider": [
+    ["Demo2", "分段调节", "Stepped"],
+    ["Demo3", "与数字框联动", "Synced value"],
+    ["Demo4", "只读展示", "Disabled"],
+    ["Preview", "圆角预览", "Radius preview"],
+    ["Vertical", "垂直滑块", "Vertical sliders"],
+    ["Reverse", "反向滑动", "Reversed track"],
+    ["Volume", "静音与恢复", "Mute and restore"],
+    ["Budget", "最小与最大预算", "Budget bounds"]
+  ],
+  "Rate": [
+    ["Demo2", "爱心评分", "Hearts"],
+    ["Demo3", "只读分值", "Read only"],
+    ["Survey", "条件反馈", "Follow-up question"],
+    ["Clear", "清除评分", "Clear rating"],
+    ["Scale", "自定义星数", "Custom scale"],
+    ["Labels", "分值文案", "Rating labels"],
+    ["Average", "多维度评分", "Rating breakdown"]
+  ],
+  "Upload": [
+    ["Demo2", "拖放图片", "Drop images"],
+    ["Demo3", "表单校验", "Validation"],
+    ["Size", "文件大小校验", "File size validation"],
+    ["Preview", "本地图片预览", "Image preview"],
+    ["Progress", "进度与取消", "Progress and cancellation"],
+    ["Retry", "失败重试", "Retry failed files"],
+    ["Batch", "批量选择与总大小", "Batch totals"],
+    ["Lock", "锁定附件", "Lock attachments"]
+  ],
+  "CheckboxGroup": [
+    ["Demo2", "全选与半选", "Select all"],
+    ["Demo3", "卡片列表", "Cards"],
+    ["Limit", "最多选择两项", "Limit selections"],
+    ["Locked", "保留必选项", "Locked choice"],
+    ["Invert", "反选", "Invert selection"],
+    ["Stack", "纵向排列", "Vertical choices"],
+    ["Submit", "多值提交", "Multiple values"]
+  ],
+  "ColorPicker": [
+    ["Demo2", "限定色板", "Presets"],
+    ["Demo3", "实时换色", "Live color"],
+    ["Preview", "色值与复制", "Preview and copy"],
+    ["Theme", "局部主题色", "Local accent"],
+    ["Pair", "前景与背景", "Color pair"],
+    ["History", "最近使用", "Recent colors"],
+    ["Submit", "色值提交", "Submit a color"]
+  ],
+  "DatePicker": [
+    ["Demo2", "限制日期", "Date limits"],
+    ["Demo3", "周日起始", "Sunday start"],
+    ["Range", "起止日期", "Date range"],
+    ["Variants", "尺寸和外观", "Styles and sizes"],
+    ["Weekdays", "仅工作日", "Weekdays"],
+    ["Marked", "事件标记", "Marked dates"],
+    ["Display", "自定义格式", "Formatted date"],
+    ["Clear", "清空与校验", "Clear and validate"],
+    ["Shortcuts", "快捷日期", "Date shortcuts"]
+  ],
+  "TimePicker": [
+    ["Demo2", "精确到秒", "Seconds"],
+    ["Demo3", "预约时段", "Time slots"],
+    ["Schedule", "营业时段", "Business hours"],
+    ["Pairs", "起止时间", "Time window"],
+    ["Quick", "快捷时刻", "Time presets"],
+    ["Lock", "暂停提醒", "Disable a reminder"],
+    ["Submit", "提交完整时间", "Time field"]
+  ],
+  "Cascader": [
+    ["Demo2", "路径回显", "Selected path"],
+    ["Demo3", "三级联动", "Three levels"],
+    ["Search", "逐级搜索", "Search each level"],
+    ["Clear", "清除路径", "Clear a branch"],
+    ["Block", "禁用部分选项", "Disabled branch"],
+    ["Size", "选择框尺寸", "Trigger size"],
+    ["Submit", "提交完整路径", "Submit a path"]
+  ],
+  "Transfer": [
+    ["Demo2", "选中统计", "Selection count"],
+    ["Demo3", "禁用条目", "Locked items"],
+    ["Filter", "筛选待选项", "Filter available items"],
+    ["All", "全部移入与移出", "Move all"],
+    ["Limit", "限制移入数量", "Transfer limit"],
+    ["Titles", "自定义分组标题", "Custom headers"],
+    ["Submit", "提交右侧列表", "Submit selected keys"]
+  ],
+  "AutoComplete": [
+    ["Demo2", "邮箱建议", "Email suggestions"],
+    ["Demo3", "限制条数", "Limit"],
+    ["Domain", "文件后缀", "File extensions"],
+    ["Recent", "最近搜索", "Recent queries"],
+    ["Source", "切换数据源", "Dynamic suggestions"],
+    ["Match", "限定候选值", "Require a match"],
+    ["Submit", "提交自定义值", "Free text submission"]
+  ],
+  "PinInput": [
+    ["Demo2", "掩码显示", "Masked"],
+    ["Demo3", "完成反馈", "Completion"],
+    ["Six", "六位数字", "Six digits"],
+    ["Clear", "重填", "Clear digits"],
+    ["Reveal", "切换掩码", "Toggle mask"],
+    ["Length", "输入进度", "Input progress"],
+    ["Submit", "表单长度校验", "Complete code"]
+  ],
+  "TagInput": [
+    ["Demo2", "最多三项", "Limit"],
+    ["Demo3", "受控清空", "Clear tags"],
+    ["Presets", "快捷添加", "Quick add"],
+    ["Paste", "批量粘贴", "Paste tags"],
+    ["Format", "统一大小写", "Normalize tags"],
+    ["Lock", "锁定标签", "Lock tags"],
+    ["Submit", "标签提交", "Submit tags"]
+  ],
+  "Card": [
+    ["Demo1", "表面与投影", "Surfaces"],
+    ["Demo2", "带封面", "Cover"],
+    ["Demo3", "操作区", "Actions"],
+    ["Demo4", "加载状态", "Loading"],
+    ["Stats", "指标卡片", "Metric card"],
+    ["Details", "展开详情", "Reveal details"],
+    ["Profile", "成员卡片", "Profile card"],
+    ["Inline", "行内配置", "Inline preferences"]
+  ],
+  "Tag": [
+    ["Demo1", "四种外观", "Variants"],
+    ["Demo2", "语义色板", "Semantic tones"],
+    ["Demo3", "可移除", "Dismissible"],
+    ["Demo4", "多选筛选", "Selectable"],
+    ["Demo5", "图标标签", "With icons"],
+    ["Dot", "状态圆点", "Status dots"],
+    ["Add", "动态添加", "Create tags"],
+    ["Exclusive", "单选筛选", "Single choice"]
+  ],
+  "Avatar": [
+    ["Demo1", "形状", "Shapes"],
+    ["Demo2", "在线状态", "Presence"],
+    ["Demo3", "姓名联动", "Initials"],
+    ["Image", "图片头像", "Image avatar"],
+    ["Failed", "加载失败回退", "Image fallback"],
+    ["Tones", "角色配色", "Role colors"],
+    ["Profile", "悬停资料", "Profile on hover"]
+  ],
+  "Badge": [
+    ["Demo1", "动态计数", "Counter"],
+    ["Demo2", "标记已读", "Mark as read"],
+    ["Cap", "显示上限", "Overflow threshold"],
+    ["Zero", "零值显示", "Show zero"],
+    ["Presence", "在线状态", "Presence"],
+    ["Tone", "计数语义色", "Count colors"],
+    ["Filter", "任务数量联动", "Task count"]
+  ],
+  "Tree": [
+    ["Demo1", "多层目录", "Nested folders"],
+    ["Demo2", "文件筛选", "Filter files"],
+    ["Checked", "父子勾选与搜索", "Check and search"],
+    ["Load", "懒加载", "Load on expand"],
+    ["Order", "同级拖动排序", "Reorder siblings"],
+    ["Strict", "父子独立勾选", "Independent checks"],
+    ["Limit", "限制勾选数量", "Selection limit"],
+    ["Lines", "层级连接线", "Hierarchy lines"]
+  ],
+  "Statistic": [
+    ["Demo2", "货币与小数", "Currency"],
+    ["Demo3", "指标组", "Metrics"],
+    ["Large", "大数缩写", "Compact notation"],
+    ["Trend", "趋势方向", "Positive and negative"],
+    ["Pct", "百分比联动", "Interactive percentage"],
+    ["Locale", "本地化数字", "Localized numbers"],
+    ["Calc", "自动合计", "Calculated total"]
+  ],
+  "Descriptions": [
+    ["Demo2", "纵向双列", "Columns"],
+    ["Demo3", "带边框", "Bordered"],
+    ["Cols", "动态列数", "Column layout"],
+    ["Rich", "富内容", "Rich values"],
+    ["Mask", "敏感字段显隐", "Masked values"],
+    ["Edit", "详情内编辑", "Editable details"],
+    ["More", "展开全部信息", "More details"]
+  ],
+  "Timeline": [
+    ["Demo2", "最新在前", "Newest first"],
+    ["Demo3", "图标和详情", "With details"],
+    ["Steps", "节点状态", "Step states"],
+    ["Add", "追加事件", "Append events"],
+    ["Sort", "动态排序", "Switch order"],
+    ["Retry", "失败重试", "Retry event"],
+    ["Filter", "只看重要事件", "Filter events"]
+  ],
+  "Collapse": [
+    ["Demo2", "手风琴", "Accordion"],
+    ["Demo3", "无边框与禁用", "Plain and disabled"],
+    ["Batch", "全部展开与收起", "Expand all"],
+    ["Form", "保留表单内容", "Preserve form state"],
+    ["Nested", "嵌套面板", "Nested panels"],
+    ["Search", "搜索面板", "Search panels"],
+    ["Conditional", "按需启用", "Enable a panel"]
+  ],
+  "Carousel": [
+    ["Demo2", "不循环", "Boundaries"],
+    ["Demo3", "外部控制", "External controls"],
+    ["Auto", "自动播放与暂停", "Autoplay controls"],
+    ["Count", "数字指示器", "Slide counter"],
+    ["Cards", "卡片内容", "Rich slides"],
+    ["Jump", "缩略导航", "Thumbnail navigation"],
+    ["Dynamic", "动态增减页", "Change slides"]
+  ],
+  "Calendar": [
+    ["Week", "周视图", "Week view"],
+    ["Demo2", "标记日期", "Marked days"],
+    ["Demo3", "可选区间", "Date limits"],
+    ["Work", "禁选周末", "Block weekends"],
+    ["Range", "高亮区间", "Highlight interval"],
+    ["Start", "切换周首日", "First weekday"],
+    ["Planner", "日程查询", "Day agenda"]
+  ],
+  "AvatarGroup": [
+    ["Demo2", "超出折叠", "Overflow count"],
+    ["Demo3", "方形头像", "Square"],
+    ["Sizes", "头像组尺寸", "Group sizes"],
+    ["Expand", "展开全部成员", "Reveal members"],
+    ["Invite", "动态成员", "Edit members"],
+    ["Mixed", "混合头像", "Images and initials"],
+    ["Team", "团队摘要", "Team details"]
+  ],
+  "List": [
+    ["Demo2", "附加操作", "Actions"],
+    ["Demo3", "可选择", "Selection"],
+    ["Dense", "紧凑列表", "Dense layout"],
+    ["Filter", "搜索与空结果", "Filter and empty state"],
+    ["More", "加载更多", "Load more"],
+    ["Todo", "勾选任务", "Checklist"],
+    ["Sort", "切换排序", "Sort rows"]
+  ],
+  "Image": [
+    ["Demo2", "大图预览", "Zoom preview"],
+    ["Demo3", "等比适配", "Contain"],
+    ["Fallback", "加载失败占位", "Fallback and retry"],
+    ["Modes", "填充方式", "Fit comparison"],
+    ["Size", "动态尺寸", "Dynamic width"],
+    ["Switch", "缩略图切换", "Thumbnail selection"],
+    ["Deferred", "按需显示", "Load on request"]
+  ],
+  "CodeBlock": [
+    ["Demo2", "显示行号", "Line numbers"],
+    ["Demo3", "只读文本", "No copy action"],
+    ["Focus", "高亮指定行", "Highlight lines"],
+    ["Wrap", "长行折行", "Long lines"],
+    ["Language", "语言切换", "Language picker"],
+    ["Live", "动态生成代码", "Live output"],
+    ["View", "代码与效果", "Code and preview"]
+  ],
+  "Countdown": [
+    ["Demo2", "时分秒", "Hours"],
+    ["Demo3", "暂停与完成", "Pause and finish"],
+    ["Start", "点击开始", "Start on demand"],
+    ["Preset", "倒计时预设", "Change duration"],
+    ["Resend", "重发等待", "Cooldown"],
+    ["Hours", "固定小时位", "Always show hours"],
+    ["Multi", "独立计时器", "Independent timers"]
+  ],
+  "FileCard": [
+    ["Demo2", "可移除", "Remove"],
+    ["Demo3", "下载文件", "Download"],
+    ["Units", "文件大小单位", "File size units"],
+    ["Icons", "文件类型", "File icons"],
+    ["Local", "本地文件", "Local metadata"],
+    ["Undo", "撤销移除", "Undo removal"],
+    ["Long", "长文件名", "Long file names"]
+  ],
+  "Dialog": [
+    ["Demo1", "确认删除", "Delete confirmation"],
+    ["Demo2", "表单对话框", "Form dialog"],
+    ["Demo3", "大尺寸", "Large"],
+    ["Nested", "嵌套选择器", "Select inside a dialog"],
+    ["Guard", "遮罩关闭策略", "Backdrop behavior"],
+    ["Wizard", "分步确认", "Two step dialog"],
+    ["Scroll", "长内容滚动", "Scrollable body"],
+    ["Busy", "异步保存", "Pending action"]
+  ],
+  "Drawer": [
+    ["Demo1", "左侧导航", "Left navigation"],
+    ["Demo2", "底部操作", "Bottom sheet"],
+    ["Demo3", "筛选面板", "Filter panel"],
+    ["Cart", "购物车", "Cart"],
+    ["Sizes", "宽度选择", "Drawer widths"],
+    ["Profile", "查看详情", "Inspect a row"],
+    ["Draft", "表单草稿", "Edit a draft"],
+    ["Nested", "抽屉内确认", "Nested confirmation"]
+  ],
+  "Message": [
+    ["Demo1", "反馈状态", "Feedback"],
+    ["Demo2", "限时提示", "Auto dismiss"],
+    ["Copy", "复制结果", "Clipboard result"],
+    ["Undo", "撤销操作", "Undo action"],
+    ["Progress", "更新同一条消息", "Update in place"],
+    ["Count", "合并反馈", "Merge repeated feedback"],
+    ["Validation", "输入校验", "Inline validation"]
+  ],
+  "Notification": [
+    ["Demo1", "可操作通知", "Actions"],
+    ["Demo2", "多条通知", "Stack"],
+    ["Persistent", "常驻通知", "Persistent notice"],
+    ["Timed", "倒计时关闭", "Timed dismissal"],
+    ["Task", "进度通知", "Progress notification"],
+    ["Rich", "成员消息", "Member notification"],
+    ["Read", "未读状态", "Read status"]
+  ],
+  "Loading": [
+    ["Demo1", "尺寸", "Sizes"],
+    ["Demo2", "刷新数据", "Refresh"],
+    ["Inline", "行内加载", "Inline indicator"],
+    ["Panel", "区域遮罩", "Section overlay"],
+    ["Submit", "提交等待", "Submitting"],
+    ["Cancel", "可取消等待", "Cancelable wait"],
+    ["Delayed", "延迟显示", "Delayed indicator"]
+  ],
+  "Tooltip": [
+    ["Demo2", "下方显示", "Below"],
+    ["Demo3", "键盘提示", "Shortcuts"],
+    ["Icons", "带图标的触发器", "Icon trigger"],
+    ["Align", "对齐和间距", "Alignment and offset"],
+    ["Text", "长文本换行", "Long hint"],
+    ["Disabled", "按需启用", "Conditional hint"],
+    ["Count", "动态文案", "Dynamic hint"]
+  ],
+  "Popover": [
+    ["Demo2", "人员卡片", "Profile"],
+    ["Demo3", "快捷设置", "Preferences"],
+    ["Placement", "位置与对齐", "Position and alignment"],
+    ["Copy", "分享面板", "Share panel"],
+    ["Edit", "快速修改", "Quick edit"],
+    ["Disabled", "按条件开放", "Permission check"],
+    ["Help", "帮助链接", "Help resources"]
+  ],
+  "Popconfirm": [
+    ["Demo2", "危险操作", "Destructive action"],
+    ["Demo3", "自定义操作", "Custom actions"],
+    ["Cancel", "区分取消与确认", "Cancel callback"],
+    ["Guard", "条件确认", "Conditional confirmation"],
+    ["Batch", "批量确认", "Bulk action"],
+    ["Placement", "下方展开", "Bottom placement"],
+    ["Busy", "确认后等待", "Confirm and wait"]
+  ],
+  "Alert": [
+    ["Demo2", "可关闭", "Dismissible"],
+    ["Demo3", "行内与描边", "Inline and outlined"],
+    ["Tones", "语义状态", "Status colors"],
+    ["Action", "可操作提示", "Alert actions"],
+    ["Banner", "横幅公告", "Announcement banner"],
+    ["Live", "实时校验", "Validation state"],
+    ["Details", "展开错误原因", "Expandable details"]
+  ],
+  "Result": [
+    ["Demo2", "重试操作", "Retry"],
+    ["Demo3", "说明与链接", "Next step"],
+    ["Success", "成功后操作", "Success action"],
+    ["Warning", "部分成功", "Partial completion"],
+    ["Missing", "页面不存在", "Not found"],
+    ["Permission", "权限不足", "Access request"],
+    ["Receipt", "结果摘要", "Receipt details"]
+  ],
+  "Progress": [
+    ["Demo2", "环形", "Circle"],
+    ["Demo3", "动态进度", "Interactive"],
+    ["Checklist", "任务清单", "Checklist"],
+    ["Total", "自定义总量", "Custom maximum"],
+    ["Format", "百分比格式", "Custom text"],
+    ["Size", "粗细对比", "Stroke thickness"],
+    ["States", "状态色", "Semantic states"],
+    ["Toggle", "切换形态", "Bar or ring"]
+  ],
+  "Skeleton": [
+    ["Demo2", "段落占位", "Paragraph"],
+    ["Demo3", "切换内容", "Load content"],
+    ["Avatar", "头像与文字", "Avatar placeholder"],
+    ["Motion", "关闭动效", "Static placeholder"],
+    ["Rows", "调整行数", "Line count"],
+    ["List", "列表占位", "List placeholder"],
+    ["Card", "卡片占位", "Card layout"]
+  ],
+  "Empty": [
+    ["Demo2", "无搜索结果", "No results"],
+    ["Demo3", "创建入口", "Create action"],
+    ["Filter", "清除筛选", "Clear filters"],
+    ["Offline", "连接中断", "Offline state"],
+    ["Folder", "空文件夹", "Empty folder"],
+    ["Inbox", "清空收件箱", "Inbox zero"],
+    ["Guide", "初次使用", "Getting started"]
+  ],
+  "Menu": [
+    ["Demo1", "指定默认项", "Initial item"],
+    ["Demo2", "联动内容", "Linked content"],
+    ["Horizontal", "水平导航", "Horizontal navigation"],
+    ["Icons", "带图标菜单", "Menu icons"],
+    ["Disabled", "禁用菜单项", "Locked destination"],
+    ["Filter", "搜索菜单", "Filter items"],
+    ["Sync", "同步导航", "Synced selection"]
+  ],
+  "Tabs": [
+    ["Demo1", "卡片页签", "Cards"],
+    ["Demo2", "胶囊页签", "Pills"],
+    ["Demo3", "垂直导航", "Vertical"],
+    ["Demo4", "新增和关闭", "Editable tabs"],
+    ["Demo5", "受控切换", "Controlled"],
+    ["Disabled", "禁用页签", "Disabled tabs"],
+    ["Drafts", "保留独立草稿", "Per-tab drafts"],
+    ["Shape", "动态样式", "Switch appearance"]
+  ],
+  "Pagination": [
+    ["Many", "多页省略", "Many pages"],
+    ["Text", "文字翻页", "Text controls"],
+    ["Simple", "简洁模式", "Simple"],
+    ["Styles", "外观与形状", "Appearance"],
+    ["Sizes", "尺寸", "Sizes"],
+    ["Demo1", "页码跳转", "Jump to page"],
+    ["Disabled", "禁用状态", "Disabled"],
+    ["Demo2", "分页数据", "Paged list"]
+  ],
+  "Breadcrumb": [
+    ["Demo1", "自定义路径", "Custom trail"],
+    ["Demo2", "动态层级", "Dynamic path"],
+    ["Slash", "自定义分隔符", "Text separator"],
+    ["Shorten", "折叠中间层级", "Collapse middle items"],
+    ["Current", "当前页不可点击", "Current page"],
+    ["Workspace", "切换工作区", "Change workspace"],
+    ["Heading", "页头路径", "Header context"]
+  ],
+  "Dropdown": [
+    ["Demo1", "关联排序", "Sorting"],
+    ["Demo2", "拆分操作", "Split action"],
+    ["Selected", "选中标记", "Selected option"],
+    ["Disabled", "跳过禁用项", "Disabled options"],
+    ["Above", "上方展开", "Open above"],
+    ["Locked", "禁用触发器", "Disabled trigger"],
+    ["Dynamic", "动态命令", "Dynamic actions"]
+  ],
+  "Segmented": [
+    ["Demo2", "通栏", "Full width"],
+    ["Demo3", "受控视图", "Controlled"],
+    ["Icons", "图文选项", "Labeled icons"],
+    ["Disabled", "禁用部分选项", "Unavailable options"],
+    ["Lock", "锁定整组", "Lock group"],
+    ["Metric", "指标周期", "Time granularity"],
+    ["Dynamic", "动态选项", "Changing options"]
+  ],
+  "Steps": [
+    ["Demo2", "可跳转", "Clickable"],
+    ["Demo3", "垂直步骤", "Vertical"],
+    ["Wizard", "分步表单", "Step-by-step form"],
+    ["Status", "错误与恢复", "Step status"],
+    ["Dots", "点状步骤", "Dot steps"],
+    ["Axis", "切换方向", "Change direction"],
+    ["Percent", "同步进度条", "Sync progress"]
+  ],
+  "Anchor": [
+    ["Demo2", "纵向目录", "Vertical"],
+    ["Demo3", "自定义偏移", "Offset"],
+    ["Panel", "局部滚动容器", "Local scroll target"],
+    ["Tracking", "跟随滚动高亮", "Scroll tracking"],
+    ["Toggle", "目录方向切换", "Switch layout"],
+    ["Dynamic", "动态章节", "Dynamic sections"],
+    ["Combined", "返回章节顶部", "Back to section start"]
+  ],
+  "BackTop": [
+    ["Demo2", "即时滚动", "Instant scroll"],
+    ["Demo3", "指定容器", "Scroll target"],
+    ["Threshold", "达到阈值后出现", "Scroll threshold"],
+    ["Motion", "切换滚动方式", "Scroll behavior"],
+    ["Reading", "阅读位置", "Read position"],
+    ["Pair", "双列表独立返回", "Independent targets"],
+    ["Sticky", "容器内悬浮", "Sticky action"]
+  ],
+  "Command": [
+    ["Demo2", "跳转组件", "Go to component"],
+    ["Demo3", "筛选反馈", "Custom messages"],
+    ["Alias", "中英文别名", "Keyword aliases"],
+    ["History", "最近使用", "Recent commands"],
+    ["Limit", "限制结果数量", "Result cap"],
+    ["Empty", "无匹配提示", "No matches"],
+    ["Theme", "执行主题命令", "Apply an action"]
+  ],
+  "PageHeader": [
+    ["Demo2", "返回操作", "Back action"],
+    ["Demo3", "页头操作", "Header actions"],
+    ["Path", "面包屑与标题", "Breadcrumb header"],
+    ["Badge", "状态标记", "Status label"],
+    ["Search", "页头搜索", "Header search"],
+    ["Modes", "编辑与保存", "Editing mode"],
+    ["Tabs", "页头与标签页", "Header tabs"]
+  ],
+  "TreeSelect": [
+    ["Checks", "搜索与多选", "Search and check"],
+    ["Lazy", "按需加载", "Lazy loading"],
+    ["Looks", "三种外观", "Variants"],
+    ["Strict", "父子独立选择", "Independent selection"],
+    ["Limit", "选择上限与折叠", "Selection limit"],
+    ["Lines", "层级线与禁用节点", "Tree lines"],
+    ["Sizes", "选择框尺寸", "Sizes"],
+    ["Validation", "错误提示与禁用", "Validation and disabled"],
+    ["Form", "表单提交", "Form submission"]
+  ],
+  "DateRangePicker": [
+    ["Presets", "快捷范围", "Presets"],
+    ["Bounds", "可选区间", "Allowed dates"],
+    ["Appearance", "外观与尺寸", "Variants and sizes"],
+    ["Confirm", "确认后生效", "Confirm selection"],
+    ["Span", "最多连续七天", "Maximum span"],
+    ["Weekdays", "禁选周末", "Weekdays only"],
+    ["Display", "日期格式与分隔符", "Display format"],
+    ["Markers", "标记节点与周首日", "Marked dates"],
+    ["Status", "禁用与错误状态", "Validation states"],
+    ["Submit", "提交起止日期", "Form submission"]
+  ],
+  "DateTimePicker": [
+    ["Interval", "预约时段", "Appointment slots"],
+    ["Seconds", "精确到秒", "Seconds"],
+    ["Working", "营业时间", "Business hours"],
+    ["Now", "快速定位到此刻", "Now shortcut"],
+    ["Appearance", "外观与尺寸", "Variants and sizes"],
+    ["Default", "默认时刻与上方弹层", "Default time"],
+    ["Display", "展示日期与原始值", "Custom date format"],
+    ["State", "发布状态联动", "Scheduled publishing"],
+    ["Booking", "预约表单", "Appointment form"]
+  ],
+  "VirtualList": [
+    ["Jump", "定位到指定行", "Jump to row"],
+    ["Range", "预渲染范围", "Overscan"],
+    ["Filter", "搜索与空状态", "Search and empty"],
+    ["Append", "滚动加载", "Load more"],
+    ["Checks", "跨屏保留选中项", "Persistent checks"],
+    ["Rich", "自定义行内容", "Rich rows"],
+    ["Density", "行高与斑马纹", "Density and stripes"],
+    ["Center", "居中定位", "Centered scrolling"]
+  ],
+  "Mentions": [
+    ["Topic", "话题标签", "Topic tags"],
+    ["Edit", "受控文本", "Controlled text"],
+    ["Remote", "异步搜索", "Async search"],
+    ["People", "带头像的选项", "Custom suggestions"],
+    ["Flexible", "自动增高与字数", "Auto size and counter"],
+    ["Appearance", "填充与无边框", "Input variants"],
+    ["Above", "向上展开", "Top placement"],
+    ["Locked", "只读与禁用", "Read only and disabled"],
+    ["Form", "校验提及内容", "Validate mentions"]
+  ],
+  "Field": [
+    ["Error", "即时校验", "Inline validation"],
+    ["Choice", "选择字段", "Select field"],
+    ["Horizontal", "水平排列", "Horizontal layout"],
+    ["Responsive", "自适应排列", "Responsive layout"],
+    ["Extra", "标签旁的操作", "Label action"],
+    ["Optional", "选填与多行文本", "Optional field"],
+    ["Setting", "设置开关", "Switch setting"],
+    ["Form", "多字段校验", "Grouped validation"]
+  ],
+  "ContextMenu": [
+    ["Keys", "键盘操作", "Keyboard"],
+    ["State", "动态操作", "Dynamic actions"],
+    ["Nested", "多级菜单", "Submenus"],
+    ["Checks", "复选菜单项", "Checkbox items"],
+    ["Radio", "单选菜单项", "Radio items"],
+    ["Rows", "列表行操作", "Row actions"],
+    ["Confirm", "危险操作确认", "Confirm removal"],
+    ["Disabled", "按权限启用", "Permission switch"]
+  ],
+  "Menubar": [
+    ["Groups", "分组与禁用", "Groups and disabled actions"],
+    ["View", "视图选择", "View options"],
+    ["Looks", "描边、浅底与纯文本", "Variants"],
+    ["Nested", "最近打开与子菜单", "Recent files"],
+    ["Checks", "显示与隐藏工具栏", "Checkbox commands"],
+    ["Radio", "切换缩放比例", "Zoom radio group"],
+    ["Disabled", "禁用整组命令", "Disabled groups"]
+  ],
+  "Sidebar": [
+    ["Rail", "受控图标栏", "Icon rail"],
+    ["Mobile", "移动端抽屉", "Mobile drawer"],
+    ["Groups", "可折叠分组", "Collapsible groups"],
+    ["Mailbox", "未读计数与禁用", "Unread badges"],
+    ["Filter", "过滤导航项", "Filter links"],
+    ["Footer", "底部账户区", "Account footer"],
+    ["Styles", "外观切换", "Surface variants"],
+    ["Right", "右侧抽屉", "Right drawer"]
+  ],
+  "HoverCard": [
+    ["Action", "卡片内操作", "Interactive preview"],
+    ["Delay", "上方与延时", "Placement and delay"],
+    ["Align", "弹层对齐方式", "Alignment"],
+    ["Document", "文档预览", "Document preview"],
+    ["Controlled", "受控预览", "Controlled preview"],
+    ["Disabled", "按权限预览", "Gated preview"],
+    ["Team", "多人资料卡", "Team previews"]
+  ],
+  "FloatButton": [
+    ["Group", "展开操作组", "Action group"],
+    ["State", "通知开关", "Notifications"],
+    ["Variants", "三种强调级别", "Variants"],
+    ["Shapes", "形状和文字", "Shape and text"],
+    ["Badge", "未读角标", "Notification count"],
+    ["Controlled", "受控操作组", "Controlled menu"],
+    ["Placement", "菜单方向", "Menu placement"],
+    ["Back", "容器内回到顶部", "Scroll to top"]
+  ],
+  "Tour": [
+    ["Welcome", "居中欢迎页", "Welcome step"],
+    ["Finish", "完成反馈", "Completion"],
+    ["Placement", "分步定位", "Placement"],
+    ["Dots", "圆点指示器", "Dot indicators"],
+    ["Highlight", "遮罩与高亮范围", "Mask and padding"],
+    ["Skip", "跳过与完成", "Custom actions"],
+    ["Resume", "从上次进度继续", "Resume a tour"],
+    ["Cover", "带封面的介绍", "Cover content"]
+  ],
+  "QRCode": [
+    ["Live", "实时生成", "Live encoding"],
+    ["Contrast", "颜色与纠错", "Color and correction"],
+    ["Icon", "中心图标", "Center icon"],
+    ["Expiry", "失效与刷新", "Expired and refresh"],
+    ["Status", "加载与已扫码", "Scan states"],
+    ["Download", "下载矢量文件", "Download SVG"],
+    ["Size", "尺寸与边框", "Size and border"],
+    ["Level", "纠错级别", "Error correction"],
+    ["Color", "颜色选择", "Pick a color"]
+  ],
+  "Masonry": [
+    ["Responsive", "自适应列宽", "Responsive widths"],
+    ["Spacing", "调整间距", "Adjust spacing"],
+    ["Add", "动态增删", "Add and remove"],
+    ["Gallery", "不同比例的图片", "Image gallery"],
+    ["Columns", "列数切换", "Column count"],
+    ["Axis", "独立横纵间距", "Separate gaps"],
+    ["Expand", "卡片展开与收起", "Expandable cards"]
+  ],
+  "ConfigProvider": [
+    ["Density", "主题与密度", "Theme and density"],
+    ["Language", "局部语言", "Local language"],
+    ["Nested", "嵌套配置", "Nested providers"],
+    ["Radius", "实时调整圆角", "Live radius"],
+    ["Accent", "切换主色", "Interactive accent"],
+    ["Direction", "阅读方向", "Text direction"],
+    ["Overlay", "局部主题弹层", "Popup theme"],
+    ["DensityToggle", "控件密度", "Control density"]
+  ]
+}

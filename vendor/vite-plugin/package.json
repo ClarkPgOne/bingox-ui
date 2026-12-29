@@ -1,0 +1,17 @@
+{
+  "name": "@bingox/vite-plugin",
+  "license": "MIT",
+  "version": "1.7.0",
+  "type": "module",
+  "private": true,
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "sideEffects": false,
+  "dependencies": {
+    "@babel/core": "7.29.7",
+    "@babel/types": "7.29.11"
+  },
+  "peerDependencies": {
+    "vite": "^7.0.0"
+  }
+}

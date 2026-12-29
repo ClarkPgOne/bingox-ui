@@ -1,0 +1,81 @@
+{
+  "name": "bingox",
+  "license": "MIT",
+  "version": "1.7.0",
+  "type": "module",
+  "private": true,
+  "main": "./index.js",
+  "types": "./core/index.d.ts",
+  "sideEffects": [
+    "./form.css",
+    "./dense.css"
+  ],
+  "exports": {
+    "./form.css": "./form.css",
+    "./dense.css": "./dense.css",
+    ".": {
+      "types": "./core/index.d.ts",
+      "import": "./index.js"
+    },
+    "./async": {
+      "types": "./core/async.d.ts",
+      "import": "./async.js"
+    },
+    "./memory": {
+      "types": "./core/memory.d.ts",
+      "import": "./memory.js"
+    },
+    "./compute": {
+      "types": "./core/compute.d.ts",
+      "import": "./compute.js"
+    },
+    "./components": {
+      "types": "./core/components.d.ts",
+      "import": "./components.js"
+    },
+    "./errors": {
+      "types": "./core/errors.d.ts",
+      "import": "./errors.js"
+    },
+    "./forms": {
+      "types": "./core/forms.d.ts",
+      "import": "./forms.js"
+    },
+    "./frame": {
+      "types": "./core/frame.d.ts",
+      "import": "./frame.js"
+    },
+    "./server": {
+      "types": "./core/server.d.ts",
+      "import": "./server.js"
+    },
+    "./transaction": {
+      "types": "./core/transaction.d.ts",
+      "import": "./transaction.js"
+    },
+    "./island": {
+      "types": "./core/island.d.ts",
+      "import": "./island.js"
+    },
+    "./hydrate": {
+      "types": "./core/hydrate.d.ts",
+      "import": "./hydrate.js"
+    },
+    "./embed": {
+      "types": "./core/embed.d.ts",
+      "import": "./embed.js"
+    },
+    "./devtools": {
+      "types": "./core/devtools.d.ts",
+      "import": "./devtools.js"
+    },
+    "./debug": {
+      "types": "./core/debug.d.ts",
+      "import": "./debug.js"
+    },
+    "./lazy": {
+      "types": "./core/lazy.d.ts",
+      "import": "./lazy.js"
+    }
+  }
+}

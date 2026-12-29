@@ -1,0 +1,78 @@
+import { execFileSync } from 'node:child_process'
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { build } from 'vite'
+import bingox from '@bingox/vite-plugin'
+
+const root = mkdtempSync(join(tmpdir(), 'bingox-example-'))
+try {
+  const { version, components } = JSON.parse(readFileSync('public/components.json', 'utf8'))
+  const file = 'bingox-ui-' + version + '.tgz'
+  const write = (name, text) => writeFileSync(join(root, name), text)
+  cpSync('vendor/core', join(root, 'vendor/core'), { recursive: true })
+  cpSync('public/' + file, join(root, file))
+  write(
+    'package.json',
+    JSON.stringify({
+      name: 'bingox-example',
+      private: true,
+      type: 'module',
+      dependencies: { bingox: 'file:vendor/core' },
+    }),
+  )
+  execFileSync(
+    'npm',
+    [
+      'install',
+      '--offline',
+      '--no-fund',
+      '--no-audit',
+      '--ignore-scripts',
+      '--cache',
+      join(root, '.cache'),
+      './' + file,
+    ],
+    { cwd: root, stdio: 'inherit' },
+  )
+  const samples = components
+    .flatMap((item) => [item, ...item.variants])
+    .flatMap((item) =>
+      ['zh', 'en'].map((lang) => {
+        const id = item.name + lang
+        write(id + '.tsx', item.example[lang])
+        return 'export { ' + item.name + 'Example as ' + id + " } from './" + id + "'"
+      }),
+    )
+  write('entry.ts', samples.join('\n'))
+  write(
+    'tsconfig.json',
+    JSON.stringify({
+      compilerOptions: {
+        noEmit: true,
+        target: 'ES2022',
+        module: 'ESNext',
+        moduleResolution: 'Bundler',
+        jsx: 'preserve',
+        strict: true,
+        skipLibCheck: true,
+        types: [],
+      },
+      include: ['*.ts', '*.tsx'],
+    }),
+  )
+  execFileSync(process.execPath, [resolve('node_modules/typescript/bin/tsc')], {
+    cwd: root,
+    stdio: 'inherit',
+  })
+  await build({
+    root,
+    configFile: false,
+    plugins: [bingox()],
+    logLevel: 'warn',
+    build: { lib: { entry: join(root, 'entry.ts'), formats: ['es'], fileName: 'demo' } },
+  })
+  console.log('Downloaded package compiled with all ' + samples.length + ' localized examples')
+} finally {
+  rmSync(root, { recursive: true, force: true })
+}

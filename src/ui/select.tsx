@@ -1,0 +1,505 @@
+import { visibleRange } from './window'
+import { useConfig } from './config'
+import { derived, effect, nextTick, onCleanup } from 'bingox'
+import type { FieldProps, Model, Option } from './forms'
+import { Icon, type IconName } from './icon'
+import { attachMenu } from './popup'
+
+export type SelectProps = FieldProps & {
+  options?: Option[]
+  size?: 'sm' | 'md' | 'lg'
+  renderOption?: (option: Option) => import('bingox').Child
+  placeholder?: string
+  icon?: IconName
+  searchable?: boolean
+  virtual?: boolean
+  clearable?: boolean
+  loading?: boolean
+  loadOptions?: (query: string, signal: AbortSignal) => Promise<Option[]>
+  emptyText?: string
+  loadingText?: string
+  errorText?: string
+  clearLabel?: string
+} & ((Model<string> & { multiple?: false }) | (Model<string[]> & { multiple: true }))
+
+let sequence = 0
+const asArray = (v: string | string[]) => (Array.isArray(v) ? v : v ? [v] : [])
+
+export function Select(p: SelectProps) {
+  const id = 'bx-select-' + ++sequence
+  const refs = {} as {
+    anchor: HTMLElement
+    trigger: HTMLButtonElement | HTMLInputElement
+    field: HTMLSelectElement
+    panel: HTMLElement
+  }
+  const initial =
+    p.defaultValue ??
+    (p.multiple
+      ? []
+      : p.placeholder || p.loadOptions
+        ? ''
+        : (p.options?.find((o) => !o.disabled)?.value ?? ''))
+  const settings = useConfig()
+  const zh = derived(() => (settings.locale ?? document.documentElement.lang).startsWith('zh'))
+  const clearLabel = derived(() => p.clearLabel ?? (zh ? '清空' : 'Clear'))
+  let current: string | string[] = initial
+  let open = false
+  let active = -1
+  let keyboard = false
+  let query = ''
+  let remote: Option[] = []
+  let pending = false
+  let failed = false
+  let prefix = ''
+  let typedAt = 0
+  const selected = derived(() => asArray(p.value ?? current))
+  const busy = derived(() => pending || !!p.loading)
+  const editable = derived(() => !!(p.searchable || p.loadOptions))
+  const source = derived(() => (p.loadOptions ? remote : (p.options ?? [])))
+  const shown = derived(() => {
+    if (busy || failed) return []
+    const key = query.trim().toLocaleLowerCase()
+    if (!key || p.loadOptions) return source
+    return source.filter((o) => (o.label + ' ' + o.value).toLocaleLowerCase().includes(key))
+  })
+  let top = 0
+  const range = derived(() =>
+    p.virtual ? visibleRange(shown.length, top, 264, 34) : { start: 0, end: shown.length },
+  )
+  const items = derived(() =>
+    shown.slice(range.start, range.end).map((opt, index) => ({ opt, i: index + range.start })),
+  )
+  const enabled = derived(() => shown.map((_, i) => i).filter((i) => !shown[i].disabled))
+  // A search response need not include earlier selections. Retain just their labels.
+  const retained = new Map<string, Option>()
+  const nativeOptions = derived(() => {
+    if (!p.loadOptions) return source
+    const all = new Map<string, Option>()
+    for (const opt of p.options ?? []) all.set(opt.value, opt)
+    for (const opt of source) all.set(opt.value, opt)
+    for (const key of selected) {
+      if (!all.has(key)) all.set(key, retained.get(key) ?? { value: key, label: key })
+    }
+    return Array.from(all.values())
+  })
+  const choices = derived(() =>
+    selected
+      .map((key) => nativeOptions.find((o) => o.value === key))
+      .filter((o): o is Option => !!o),
+  )
+  const prompt = derived(() => p.placeholder ?? (zh ? '请选择' : 'Select'))
+  const description = derived(() =>
+    !p.multiple && choices.length ? choices[0].label : choices.length ? '' : prompt,
+  )
+  effect(() => {
+    if (!p.loadOptions) return
+    const snapshot = choices
+    retained.clear()
+    for (const choice of snapshot) retained.set(choice.value, choice)
+  })
+  effect(() => {
+    const load = p.loadOptions
+    if (!load || !open) {
+      pending = false
+      failed = false
+      return
+    }
+    const text = query.trim()
+    const request = new AbortController()
+    pending = true
+    failed = false
+    const timer = setTimeout(
+      async () => {
+        try {
+          const rows = await load(text, request.signal)
+          if (!request.signal.aborted) remote = rows
+        } catch {
+          if (!request.signal.aborted) failed = true
+        } finally {
+          if (!request.signal.aborted) pending = false
+        }
+      },
+      text ? 180 : 0,
+    )
+    onCleanup(() => {
+      clearTimeout(timer)
+      request.abort()
+    })
+  })
+
+  function close() {
+    open = false
+    top = 0
+    query = ''
+    active = -1
+    keyboard = false
+  }
+  function focus() {
+    refs.trigger.focus({ preventScroll: true })
+  }
+  function highlight(index: number, byKey = false) {
+    active = index
+    keyboard = byKey
+    if (index < 0) return
+    nextTick().then(() => {
+      if (open && p.virtual && refs.panel) {
+        const box = refs.panel
+        const start = index * 34
+        if (start < box.scrollTop) box.scrollTop = start
+        else if (start + 34 > box.scrollTop + box.clientHeight - 8)
+          box.scrollTop = start + 42 - box.clientHeight
+        top = box.scrollTop
+      }
+      if (open) document.getElementById(id + '-' + index)?.scrollIntoView({ block: 'nearest' })
+    })
+  }
+  function show() {
+    if (p.disabled) return
+    focus()
+    open = true
+  }
+  effect(() => {
+    if (p.disabled) close()
+    else if (open) {
+      const first = enabled.find((i) => selected.includes(shown[i].value))
+      highlight(first ?? enabled[0] ?? -1)
+    }
+  })
+
+  // Keep the form field mounted for native validation, FormData and reset().
+  // A virtual select needs only the selected native options for FormData.
+  function syncVirtual(field: HTMLSelectElement, keys: string[]) {
+    field.replaceChildren(
+      ...keys.map(
+        (key) =>
+          new Option(nativeOptions.find((o) => o.value === key)?.label ?? key, key, false, true),
+      ),
+    )
+  }
+  function syncField() {
+    const field = refs.field
+    if (!field?.isConnected) return
+    if (p.virtual) return syncVirtual(field, selected)
+    if (!p.multiple) field.value = selected[0] ?? ''
+    else for (const opt of field.options) opt.selected = selected.includes(opt.value)
+  }
+  function field(el: HTMLSelectElement) {
+    refs.field = el
+    let form: HTMLFormElement | null = null
+    function reset(event: Event) {
+      // The browser resets selectedness from defaultSelected after dispatch.
+      // Keep the DOM and BingoX in sync even when microtasks run before that step.
+      if (event.defaultPrevented) return
+      const defaults = asArray(p.value ?? initial)
+      for (const opt of el.options)
+        opt.defaultSelected = defaults.length ? defaults.includes(opt.value) : opt.value === ''
+      queueMicrotask(() => {
+        if (event.defaultPrevented || !el.isConnected) return
+        close()
+        current = initial
+        syncField()
+      })
+    }
+    queueMicrotask(() => {
+      form = el.form
+      if (el.isConnected) form?.addEventListener('reset', reset)
+    })
+    onCleanup(() => form?.removeEventListener('reset', reset))
+  }
+  effect(() => {
+    // Resync after options mount, even if the controlled selection is unchanged.
+    void nativeOptions
+    void selected
+    nextTick().then(syncField)
+  })
+  function commit(values: string[]) {
+    if (p.disabled) return
+    const el = refs.field
+    if (p.virtual) syncVirtual(el, values)
+    const valuesSet = new Set(values)
+    for (const opt of el.options) opt.selected = valuesSet.has(opt.value)
+    if (!p.multiple && !values.length) el.value = ''
+    el.dispatchEvent(new Event('input', { bubbles: true }))
+    el.dispatchEvent(new Event('change', { bubbles: true }))
+  }
+  function choose(index: number) {
+    if (p.disabled || !enabled.includes(index)) return
+    const key = shown[index].value
+    focus()
+    if (p.multiple) {
+      commit(
+        selected.includes(key) ? selected.filter((value) => value !== key) : [...selected, key],
+      )
+      query = ''
+      nextTick().then(() => {
+        if (open && enabled.includes(index)) highlight(index, true)
+      })
+    } else {
+      close()
+      if (key !== selected[0]) commit([key])
+    }
+  }
+  function keydown(e: KeyboardEvent) {
+    if (e.isComposing || e.ctrlKey || e.metaKey || p.disabled) return
+    if (e.key === 'Tab') {
+      close()
+      return
+    }
+    if (e.key === 'Escape' && open) {
+      e.preventDefault()
+      e.stopPropagation()
+      close()
+      return
+    }
+    if (e.key === 'Backspace' && !query && p.multiple && selected.length) {
+      e.preventDefault()
+      commit(selected.slice(0, -1))
+    } else if (e.key === 'Enter' || (!editable && e.key === ' ')) {
+      e.preventDefault()
+      if (open) choose(active)
+      else show()
+    } else if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) {
+      if (editable && !open && ['Home', 'End'].includes(e.key)) return
+      e.preventDefault()
+      const wasOpen = open
+      if (!open) show()
+      if (!enabled.length) return
+      if (e.key === 'Home') highlight(enabled[0], true)
+      else if (e.key === 'End') highlight(enabled[enabled.length - 1], true)
+      else if (wasOpen) {
+        const next = enabled.indexOf(active) + (e.key === 'ArrowDown' ? 1 : -1)
+        highlight(enabled[(next + enabled.length) % enabled.length], true)
+      }
+    } else if (!editable && e.key.length === 1 && !e.altKey) {
+      const now = Date.now()
+      prefix = (now - typedAt < 600 ? prefix : '') + e.key.toLowerCase()
+      typedAt = now
+      const match = enabled.find((i) => shown[i].label.toLowerCase().startsWith(prefix))
+      if (match !== undefined) {
+        if (open) highlight(match, true)
+        else choose(match)
+      }
+    }
+  }
+  return (
+    <span class="bx-select" data-size={p.size}>
+      <select
+        ref={field}
+        tabindex="-1"
+        aria-hidden="true"
+        name={p.name}
+        multiple={p.multiple}
+        required={p.required}
+        disabled={p.disabled}
+        onFocus={focus}
+        onChange={(e) => {
+          const control = e.currentTarget
+          if (p.multiple) {
+            const keys = Array.from(control.selectedOptions, (option) => option.value)
+            const next = [
+              ...selected.filter((key) => keys.includes(key)),
+              ...keys.filter((key) => !selected.includes(key)),
+            ]
+            current = next
+            p.onUpdateValue?.(next)
+          } else {
+            current = control.value
+            p.onUpdateValue?.(control.value)
+          }
+          nextTick().then(syncField)
+        }}
+      >
+        {!p.virtual && !p.multiple && (
+          <option value="" disabled>
+            {prompt}
+          </option>
+        )}
+        {!p.virtual &&
+          nativeOptions.map((opt) => (
+            <option
+              value={opt.value}
+              disabled={opt.disabled}
+              selected={selected.includes(opt.value)}
+            >
+              {opt.label}
+            </option>
+          ))}
+      </select>
+      <span
+        class="bx-select-field"
+        ref={(el) => {
+          refs.anchor = el
+        }}
+        data-open={open ? '' : undefined}
+        data-disabled={p.disabled ? '' : undefined}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) {
+            if (open) close()
+            else show()
+          }
+        }}
+      >
+        {p.icon && <Icon name={p.icon} size={16} />}
+        {p.multiple &&
+          choices.map((opt) => (
+            <span class="bx-select-chip">
+              <span>{opt.label}</span>
+              <button
+                type="button"
+                disabled={p.disabled}
+                aria-label={clearLabel + ' ' + opt.label}
+                onClick={() => {
+                  commit(selected.filter((key) => key !== opt.value))
+                  focus()
+                }}
+              >
+                <Icon name="close" size={13} />
+              </button>
+            </span>
+          ))}
+        {editable ? (
+          <input
+            ref={(el) => {
+              refs.trigger = el
+            }}
+            class="bx-select-trigger bx-select-search"
+            type="text"
+            role="combobox"
+            aria-autocomplete="list"
+            autocomplete="off"
+            aria-label={p.label ?? prompt}
+            aria-required={p.required}
+            aria-expanded={open}
+            aria-controls={open ? id : undefined}
+            aria-activedescendant={open && active >= 0 ? id + '-' + active : undefined}
+            disabled={p.disabled}
+            onKeyDown={keydown}
+            onClick={show}
+            data-filled={choices.length ? '' : undefined}
+            value={query}
+            placeholder={description}
+            onInput={(e) => {
+              if (e instanceof InputEvent && e.isComposing) return
+              query = e.currentTarget.value
+              show()
+            }}
+            onCompositionEnd={(e: CompositionEvent) => {
+              query = (e.target as HTMLInputElement).value
+              show()
+            }}
+          />
+        ) : (
+          <button
+            ref={(el) => {
+              refs.trigger = el
+            }}
+            type="button"
+            class="bx-select-trigger"
+            role="combobox"
+            aria-label={p.label ?? prompt}
+            aria-required={p.required}
+            aria-expanded={open}
+            aria-controls={open ? id : undefined}
+            aria-activedescendant={open && active >= 0 ? id + '-' + active : undefined}
+            disabled={p.disabled}
+            onClick={() => {
+              if (open) close()
+              else show()
+            }}
+            onKeyDown={keydown}
+          >
+            <span class={choices.length ? '' : 'bx-select-placeholder'}>{description}</span>
+          </button>
+        )}
+        {p.clearable && !p.disabled && (selected.length > 0 || !!query) && (
+          <button
+            type="button"
+            aria-label={clearLabel}
+            class="bx-select-clear"
+            onClick={() => {
+              if (selected.length) commit([])
+              close()
+              focus()
+            }}
+          >
+            <Icon name="close" size={15} />
+          </button>
+        )}
+        <Icon name="down" size={16} />
+      </span>
+      {open && (
+        <span
+          id={id}
+          role="listbox"
+          aria-label={p.label ?? prompt}
+          aria-multiselectable={!!p.multiple}
+          aria-busy={busy}
+          class="bx-select-panel"
+          popover="manual"
+          data-virtual={p.virtual ? '' : undefined}
+          ref={(el) => {
+            refs.panel = el
+            attachMenu(el, refs.anchor, close)
+          }}
+          onScroll={(e: Event) => {
+            if (p.virtual) top = (e.currentTarget as HTMLElement).scrollTop
+          }}
+          onMouseDown={(e: MouseEvent) => e.preventDefault()}
+        >
+          {!shown.length && (
+            <span class="bx-select-empty" role="status">
+              {busy && <span class="bx-spinner" />}
+              {busy
+                ? (p.loadingText ?? (zh ? '正在加载' : 'Loading'))
+                : failed
+                  ? (p.errorText ?? (zh ? '加载失败，请重新搜索' : 'Failed to load. Search again.'))
+                  : (p.emptyText ?? (zh ? '暂无匹配项' : 'No results'))}
+            </span>
+          )}
+          {p.virtual && (
+            <span
+              aria-hidden="true"
+              style={{ display: 'block', height: range.start * 34 + 'px' }}
+            />
+          )}
+          {items.map(({ opt, i }) => (
+            <span class="bx-option-row">
+              {!p.virtual && opt.group && opt.group !== shown[i - 1]?.group && (
+                <span class="bx-option-group">{opt.group}</span>
+              )}
+              <span
+                id={id + '-' + i}
+                role="option"
+                aria-setsize={shown.length}
+                aria-posinset={i + 1}
+                aria-selected={selected.includes(opt.value)}
+                aria-disabled={!!opt.disabled}
+                data-active={active === i ? (keyboard ? 'keyboard' : '') : undefined}
+                onPointerMove={() => {
+                  if (!opt.disabled) {
+                    keyboard = false
+                    active = i
+                  }
+                }}
+                onClick={() => choose(i)}
+              >
+                <span>
+                  {p.virtual && opt.group ? opt.group + ' / ' : ''}
+                  {p.renderOption ? p.renderOption(opt) : opt.label}
+                </span>
+                {selected.includes(opt.value) && <Icon name="check" size={16} />}
+              </span>
+            </span>
+          ))}
+          {p.virtual && (
+            <span
+              aria-hidden="true"
+              style={{ display: 'block', height: (shown.length - range.end) * 34 + 'px' }}
+            />
+          )}
+        </span>
+      )}
+    </span>
+  )
+}

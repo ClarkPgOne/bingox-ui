@@ -1,0 +1,2522 @@
+{
+  "Button": ["点击添加累加计数，重置按钮可将计数归零。", "Add to the counter or reset it to zero."],
+  "ButtonStates": [
+    "导出期间显示加载图标并阻止重复点击。",
+    "Export once and disable repeat clicks while it runs."
+  ],
+  "ButtonDemo1": [
+    "点击任一按钮，下方会显示对应的 variant 值。",
+    "Click any of the nine buttons to see its variant value."
+  ],
+  "ButtonDemo2": [
+    "组合外观、尺寸、形状和图标。点击「新建项目」可累加示例计数。",
+    "Mix styles, sizes, shapes and icons. Click New project to increment the demo counter."
+  ],
+  "ButtonDemo3": [
+    "对比三种高度，点击查看对应的 size 值。",
+    "Compare the three heights and click a button to see its size value."
+  ],
+  "ButtonDemo4": [
+    "添加一页，按页码查找或切到下一页。下载按钮会把当前页码保存为文本文件。",
+    "Add a page, find a page by number or go to the next one. Download saves the current page number as a text file."
+  ],
+  "ButtonDemo5": [
+    "点击两个通栏按钮，在邮箱和手机号码输入框之间切换。",
+    "Use the full-width buttons to switch between email and phone number fields."
+  ],
+  "ButtonDemo6": [
+    "点击按钮切换收藏状态，同时更新图标和文字。",
+    "Toggle the saved state, icon and label together."
+  ],
+  "ButtonDemo7": [
+    "第一次点击请求确认，移除后仍可撤销。",
+    "Confirm on the second click, then try undoing the action."
+  ],
+  "Icon": [
+    "常用操作图标沿用同一套线条和尺寸。",
+    "Common actions share a consistent stroke and size."
+  ],
+  "IconDemo1": [
+    "比较同一图标的五种尺寸，为其提供读屏名称。",
+    "Render one labeled icon at five sizes."
+  ],
+  "IconDemo2": ["点击切换图标，同步改变视图名称。", "Toggle the icon and its view label together."],
+  "IconDemo3": ["在状态标签中配合图标和文字传递含义。", "Pair an icon with each status label."],
+  "Typography": ["用标题、正文和代码区分三类信息。", "Compare a heading, body text and code."],
+  "TypographyDemo1": [
+    "用次要文字弱化发布时间，突出更新内容。",
+    "Use muted text for the timestamp under a release note."
+  ],
+  "TypographyDemo2": ["将安装命令直接嵌入文字中。", "Embed an installation command in a sentence."],
+  "Divider": [
+    "用一条水平实线隔开上下两段内容。",
+    "Separate two blocks of text with a horizontal rule."
+  ],
+  "DividerDemo1": [
+    "分隔文字可以靠左、居中或靠右。",
+    "Align the label at the start, center or end."
+  ],
+  "DividerDashed": [
+    "用虚线标出同一组内容中的次要分界。",
+    "Mark a softer boundary within a group of items."
+  ],
+  "DividerDemo2": [
+    "用竖线隔开编辑、预览和发布。试着修改标题，再预览并发布到当前示例。",
+    "Vertical dividers separate the actions. Edit the title, preview it and publish it locally."
+  ],
+  "DividerDemo3": [
+    "在资料卡片中分隔成员信息和账户详情。",
+    "Separate member information and account details inside a card."
+  ],
+  "ButtonGroup": [
+    "编辑并保存标题，创建副本或归档。归档后可还原。",
+    "Edit and save the title, create a copy, or archive and restore the document."
+  ],
+  "ButtonGroupDemo2": [
+    "点击加减调整缩放比例，点击数字恢复原始大小。",
+    "Adjust zoom with the icons or press the value to reset."
+  ],
+  "ButtonGroupDemo3": [
+    "用纵向按钮调整数量。达到 0 或 5 时，对应按钮会禁用。",
+    "Use the stacked buttons to adjust the count. They stop at 0 and 5."
+  ],
+  "Link": ["点击文字跳转到快速开始页面。", "Follow a text link to the guide."],
+  "LinkDemo2": [
+    "搭配书本图标和下划线，标识文档入口。",
+    "Use a book icon and underline for a documentation link."
+  ],
+  "LinkDemo3": [
+    "保留当前页面，在新标签页查看主题编辑器。",
+    "Keep this page open while viewing themes in a new tab."
+  ],
+  "LinkDemo4": [
+    "暂不可用的链接会保留文字并阻止跳转。",
+    "Show an unavailable destination without allowing navigation."
+  ],
+  "Highlight": ["突出显示句子中命中的关键词。", "Highlight a keyword within a line of text."],
+  "HighlightDemo2": [
+    "输入关键词，同时高亮所有匹配位置。",
+    "Type a query to mark all matching occurrences."
+  ],
+  "HighlightDemo3": [
+    "只高亮大小写完全一致的单词。",
+    "Highlight only matches with the same capitalization."
+  ],
+  "Kbd": ["用独立键帽展示搜索快捷键。", "Display the search shortcut as individual keycaps."],
+  "KbdDemo2": ["使用加号连接多个按键。", "Separate a three-key shortcut with plus signs."],
+  "KbdDemo3": ["在操作列表右侧标出对应快捷键。", "Align shortcuts with the actions they trigger."],
+  "CopyButton": [
+    "点击复制安装命令，完成后显示反馈。",
+    "Copy the install command and see the result."
+  ],
+  "CopyButtonDemo2": [
+    "在代码旁放置紧凑的复制图标。",
+    "Place a compact copy action next to a snippet."
+  ],
+  "CopyButtonDemo3": [
+    "通过回调在按钮外显示复制结果。",
+    "Report the clipboard result outside the button."
+  ],
+  "Grid": [
+    "等宽分配三列，列间保留统一间距。",
+    "Distribute three equal columns with consistent gutters."
+  ],
+  "GridDemo1": [
+    "切换列数，观察六个内容块重新排列。",
+    "Change the column count to reflow six items."
+  ],
+  "GridDemo2": ["让一个内容块跨两列，另一个占满整行。", "Span two columns or an entire row."],
+  "Flex": [
+    "让头像、名称和状态在同一行垂直居中。",
+    "Center an avatar, name and status on a single line."
+  ],
+  "FlexDemo1": [
+    "点击关注或取消关注，观察文案变化时两端如何保持对齐。",
+    "Follow or unfollow the user. The two ends stay aligned as the label changes."
+  ],
+  "FlexDemo2": [
+    "宽度不足时让标签自动换到下一行。",
+    "Wrap tags onto the next line in a narrow container."
+  ],
+  "Space": ["给相邻标签设置相同的水平间距。", "Give adjacent tags consistent horizontal spacing."],
+  "SpaceDemo1": ["纵向排列标题和两项通知设置。", "Stack a heading with two notification settings."],
+  "SpaceDemo2": ["切换紧凑模式，对比头像之间的留白。", "Toggle compact spacing between avatars."],
+  "Layout": [
+    "将页面划分为页头、侧栏和主内容区。",
+    "Combine a header, sidebar and main content area."
+  ],
+  "LayoutDemo1": [
+    "核对明细，在页脚确认订单或重新核对。此操作只更新预览，不会下单或扣款。",
+    "Review the details and confirm in the footer. This only updates the preview. No order or payment is made."
+  ],
+  "LayoutDemo2": [
+    "在侧栏切换 UI 和 API 查看对应内容。收起菜单时，主区域会扩展。",
+    "Switch between UI and API in the sidebar, then collapse the menu to expand the content."
+  ],
+  "AspectRatio": [
+    "容器宽度变化时始终保持 16∶9。",
+    "Preserve a 16∶9 frame as the container changes width."
+  ],
+  "AspectRatioDemo2": ["将图标居中放在正方形封面内。", "Center an icon in a square cover."],
+  "AspectRatioDemo3": [
+    "切换开关，对比方形和横向画幅。",
+    "Switch between square and landscape frames."
+  ],
+  "ScrollArea": [
+    "限制列表高度，滚动查看其余条目。",
+    "Constrain list height and scroll for more items."
+  ],
+  "ScrollAreaDemo2": [
+    "左右滚动查看排成一行的文件名。",
+    "Scroll sideways to explore file names in a single row."
+  ],
+  "ScrollAreaDemo3": [
+    "滚动列表时将标题保留在顶部。",
+    "Keep the heading visible as the list scrolls."
+  ],
+  "Splitter": [
+    "拖动分隔条调整两栏宽度，也可使用方向键。",
+    "Drag the divider or use the arrow keys to resize panes."
+  ],
+  "SplitterDemo2": [
+    "上下拖动分隔条调整编辑区和预览区。",
+    "Resize the editor and preview by dragging vertically."
+  ],
+  "SplitterDemo3": [
+    "显示当前占比，点击等分恢复左右各半。",
+    "Track the split percentage and reset both panes to equal widths."
+  ],
+  "Affix": ["滚动项目列表时保持栏标题可见。", "Keep the project heading visible during scrolling."],
+  "AffixDemo2": [
+    "滚动列表时，导出按钮固定在底部。点击即可下载 modules.txt。",
+    "The export action stays at the bottom as you scroll. Click it to download modules.txt."
+  ],
+  "AffixDemo3": ["让吸顶标签与容器顶部保持少量间距。", "Keep a small gap above the sticky label."],
+  "Watermark": [
+    "将半透明的文字平铺在内容上方。",
+    "Repeat translucent lettering across the content."
+  ],
+  "WatermarkDemo2": [
+    "将旋转角度设为零，缩小水印间距。",
+    "Display horizontal marks with closer spacing."
+  ],
+  "WatermarkDemo3": [
+    "编辑输入框，实时替换水印文字。",
+    "Edit the field to update the watermark immediately."
+  ],
+  "Input": ["输入姓名，下方的问候语会同步变化。", "Type a name to update the greeting below."],
+  "InputDemo1": [
+    "比较默认、填充和无边框三种输入样式。",
+    "Compare outlined, filled and borderless fields."
+  ],
+  "InputDemo2": [
+    "选择适合工具栏或表单的控件高度。",
+    "Compare three field heights for toolbars and forms."
+  ],
+  "InputDemo3": [
+    "输入关键词筛选项目，点击清空恢复全部结果。",
+    "Filter projects by keyword and clear to restore the list."
+  ],
+  "InputDemo4": [
+    "点击眼睛图标在明文和掩码之间切换。",
+    "Use the eye button to reveal or hide the password."
+  ],
+  "InputDemo5": [
+    "在可编辑区域两侧显示网址或货币单位。",
+    "Frame editable values with a domain or currency unit."
+  ],
+  "InputDemo6": [
+    "显示当前字数和项目名称的长度上限。",
+    "Track the character count against a fixed limit."
+  ],
+  "InputDemo7": [
+    "尝试输入三个以上字符，观察错误提示变化。",
+    "Enter at least three characters to clear the error."
+  ],
+  "Select": ["选择城市，查看名称对应的选项值。", "Choose a city to see its stored value."],
+  "SelectSearch": [
+    "按城市名称或缩写查找，支持一键清空。",
+    "Find a city by name or code and clear the selection."
+  ],
+  "SelectMultiple": [
+    "选择多个团队，提交后读取所有选中值。",
+    "Select multiple teams and submit their values."
+  ],
+  "SelectRemote": [
+    "输入项目名，体验本地模拟的异步查询。",
+    "Search projects with simulated network latency."
+  ],
+  "SelectDemo1": [
+    "按框架与语言分组，组内支持搜索。",
+    "Search options grouped by framework and language."
+  ],
+  "SelectDemo2": ["为每个候选人显示头像和姓名。", "Render an avatar and name for each option."],
+  "SelectDemo3": ["对比三种尺寸的选择器。", "Compare three control sizes."],
+  "SelectDemo4": [
+    "切换类型后，第二个菜单会更新并清除旧值。",
+    "Change the category to reset and update the second menu."
+  ],
+  "SelectDemo5": [
+    "对比禁用的选择器和没有可选项的列表。",
+    "Compare a disabled field with an empty menu."
+  ],
+  "Checkbox": ["勾选同意条款后即可使用重置按钮。", "Accept the terms to enable the reset action."],
+  "CheckboxDemo1": [
+    "单独勾选一项时，全选框呈半选状态。",
+    "Select just one option to see the mixed state."
+  ],
+  "CheckboxDemo2": [
+    "点击整张卡片切换消息接收渠道。",
+    "Click anywhere on a card to toggle a channel."
+  ],
+  "CheckboxDemo3": ["只允许更改可编辑的权限项。", "Only editable permissions can be toggled."],
+  "Radio": ["同一组选项中只能选择一种模式。", "Select a single appearance mode."],
+  "RadioDemo1": ["用按钮在月付和年付之间切换。", "Use buttons to switch the billing period."],
+  "RadioDemo2": ["选择套餐，查看相应的价格。", "Choose a plan to see its price."],
+  "RadioDemo3": [
+    "纵向排列访问权限，并禁用公开选项。",
+    "Stack access options and disable public access."
+  ],
+  "Switch": [
+    "点击开关，同步更新通知状态文字。",
+    "Toggle notifications to update the status label."
+  ],
+  "SwitchDemo1": ["比较不同高度的开关轨道和滑块。", "Compare three sizes of tracks and thumbs."],
+  "SwitchDemo2": [
+    "用开关文字或勾选图标补充状态信息。",
+    "Add text or a check mark to indicate state."
+  ],
+  "SwitchDemo3": [
+    "保存过程中暂时锁定开关，完成后更新状态。",
+    "Lock the switch until a simulated save finishes."
+  ],
+  "SwitchDemo4": [
+    "关闭总开关，同时禁用下方通知选项。",
+    "Turn off notifications to disable both child options."
+  ],
+  "Form": [
+    "输入有效邮箱后提交，查看本地校验结果。",
+    "Submit a valid email address to see the local result."
+  ],
+  "FormDemo1": [
+    "使用邮箱和密码演示必填校验。",
+    "Validate required email and password fields locally."
+  ],
+  "FormDemo2": [
+    "将同名复选框的值作为一组提交。",
+    "Collect multiple checked values under one field name."
+  ],
+  "FormDemo3": ["订阅开启时才显示必填邮箱。", "Require an email only when subscribed."],
+  "FormBooking": [
+    "组合日期与时间选择器，提交预约时段。",
+    "Combine date and time inputs to confirm a booking slot."
+  ],
+  "Textarea": ["在多行输入区域中填写备注。", "Enter a note across multiple lines."],
+  "TextareaDemo2": [
+    "输入文字时显示当前字数与上限。",
+    "Show the current count and character limit."
+  ],
+  "TextareaDemo3": ["同步显示多行输入的内容。", "Preview the text as you type."],
+  "TextareaDemo4": ["固定输入区域大小，避免手动拉伸。", "Keep the field at a fixed size."],
+  "InputNumber": [
+    "通过加减按钮调整限定范围内的数值。",
+    "Use stepper buttons within the allowed range."
+  ],
+  "InputNumberDemo2": ["每次调整半公斤，单位始终可见。", "Adjust weight in half-kilogram steps."],
+  "InputNumberDemo3": [
+    "改变购买数量，实时计算小计。",
+    "Change the quantity to recalculate the subtotal."
+  ],
+  "InputNumberDemo4": [
+    "隐藏加减按钮，直接填写像素值。",
+    "Enter a pixel value without stepper buttons."
+  ],
+  "Slider": [
+    "拖动滑块或使用方向键调整百分比。",
+    "Drag or use arrow keys to adjust the percentage."
+  ],
+  "SliderDemo2": ["每次以 10 像素为单位调节。", "Move the slider in ten-pixel steps."],
+  "SliderDemo3": [
+    "拖动滑块或输入数字，两处数值同步变化。",
+    "Keep the slider and numeric input in sync."
+  ],
+  "SliderDemo4": [
+    "禁用交互，仅显示当前位置。",
+    "Disable interaction and show the current position."
+  ],
+  "SliderPreview": ["拖动调整方块的圆角半径。", "Adjust the corner radius of a live preview."],
+  "Rate": [
+    "悬停预览分值，点击星星完成评分。",
+    "Hover to preview and click a star to set a rating."
+  ],
+  "RateDemo2": ["用心形图标评分，并显示当前分数。", "Choose a heart rating and see the score."],
+  "RateDemo3": ["以十分制展示已提交的评分。", "Show a read-only rating out of ten."],
+  "RateSurvey": [
+    "评分低于四星时显示意见输入框。",
+    "Ask for feedback when the rating is below four stars."
+  ],
+  "Upload": [
+    "选择本地附件，查看文件名或将其移除。",
+    "Choose a local attachment or remove it from the list."
+  ],
+  "UploadDemo2": [
+    "拖入多张图片，查看已选文件数量。",
+    "Drop multiple images and check the file count."
+  ],
+  "UploadDemo3": [
+    "使用文件选择器提交必填的 PDF 附件。",
+    "Require a PDF before submitting the local form."
+  ],
+  "UploadSize": ["选择文件后检查是否超过 2 MB。", "Check the selected file against a 2 MB limit."],
+  "CheckboxGroup": ["自由组合多个角色，各选项独立勾选。", "Choose any combination of roles."],
+  "CheckboxGroupDemo2": [
+    "用全选框批量切换，查看已选数量。",
+    "Select or clear all roles and track the count."
+  ],
+  "CheckboxGroupDemo3": [
+    "在竖排卡片中选择多个角色。",
+    "Select multiple roles from a stack of cards."
+  ],
+  "ColorPicker": [
+    "从预设色板中选择，也可打开自定义取色器。",
+    "Pick a swatch or choose a custom color."
+  ],
+  "ColorPickerDemo2": ["只允许选择给定的品牌色。", "Restrict selection to the supplied palette."],
+  "ColorPickerDemo3": [
+    "选择颜色，对照色块和十六进制色值。",
+    "Choose a color to compare its swatch and hexadecimal value."
+  ],
+  "ColorPickerPreview": [
+    "预览大块色样并复制当前色值。",
+    "Preview a larger swatch and copy the color value."
+  ],
+  "DatePicker": [
+    "展开日历，选中日期后自动收起。",
+    "Open the calendar and choose a date to close it."
+  ],
+  "DatePickerDemo2": [
+    "限定可选日期范围，支持清除选择。",
+    "Restrict the available dates and allow clearing."
+  ],
+  "DatePickerDemo3": [
+    "从周日开始显示每周，并回显选中日期。",
+    "Start each week on Sunday and show the selected date."
+  ],
+  "DatePickerRange": [
+    "起止日期相互约束，避免结束日期早于开始日期。",
+    "Keep the end date on or after the start date."
+  ],
+  "TimePicker": ["分别选择小时与分钟。", "Choose the hour and minute independently."],
+  "TimePickerDemo2": ["在时、分之后增加秒选择器。", "Include seconds alongside hours and minutes."],
+  "TimePickerDemo3": ["按固定间隔选择预约时间。", "Choose an appointment at fixed intervals."],
+  "TimePickerSchedule": [
+    "设置开门和关门时间，检查先后顺序。",
+    "Validate opening and closing times together."
+  ],
+  "Cascader": ["先选择省份，再选择对应城市。", "Choose a province and then one of its cities."],
+  "CascaderDemo2": [
+    "先选省份再选城市，查看两级路径值。清空城市会保留省份。",
+    "Pick a province and a city to see the path. Clear the city to keep just the province."
+  ],
+  "CascaderDemo3": [
+    "父级变化时刷新可用的下级选项。",
+    "Update child choices when a parent changes."
+  ],
+  "Transfer": ["点击条目，将其移到另一列。", "Click an item to move it to the opposite list."],
+  "TransferDemo2": ["移动成员后同步更新选择数量。", "Track the count as you move items."],
+  "TransferDemo3": ["锁定不可移动的条目。", "Keep disabled items in their original list."],
+  "TransferFilter": [
+    "筛选左侧候选项，同时保留右侧已选项。",
+    "Filter available entries while keeping selections visible."
+  ],
+  "AutoComplete": [
+    "输入项目名称的一部分，查看匹配建议。",
+    "Type part of a project name to get suggestions."
+  ],
+  "AutoCompleteDemo2": [
+    "根据已输入的用户名补全邮箱域名。",
+    "Suggest email domains for the typed username."
+  ],
+  "AutoCompleteDemo3": ["每次最多展示两条匹配建议。", "Show at most two matching suggestions."],
+  "PinInput": [
+    "在分格输入框中填写或粘贴四位数字。",
+    "Type or paste four digits into the segmented field."
+  ],
+  "PinInputDemo2": [
+    "隐藏六位输入内容，保留填写进度。",
+    "Mask the six digits while showing progress."
+  ],
+  "PinInputDemo3": ["填满五位数字后显示完成提示。", "Show a completion message after five digits."],
+  "TagInput": [
+    "按回车添加标签，空输入时按退格删除末项。",
+    "Press Enter to add or Backspace on an empty input to remove."
+  ],
+  "TagInputDemo2": [
+    "达到三项上限后，移除一项即可继续添加。",
+    "Remove a tag to add another after reaching three."
+  ],
+  "TagInputDemo3": ["通过外部按钮一次清空已选标签。", "Clear all tags with an external action."],
+  "TagInputPresets": [
+    "点击预设标签快速加入，自动阻止重复选择。",
+    "Add preset tags with one click and prevent duplicates."
+  ],
+  "Table": [
+    "点击项目表头，在升序、降序和原始顺序间切换。",
+    "Click the project header to cycle through ascending, descending and original order."
+  ],
+  "TableStates": [
+    "切换数据、加载与空状态，尝试按列排序。",
+    "Sort by column and switch between data, loading and empty states."
+  ],
+  "TableDemo1": [
+    "独立切换斑马纹、边框和紧凑行高。",
+    "Toggle stripes, borders and compact rows independently."
+  ],
+  "TableDemo2": [
+    "按组件名筛选数据，清空搜索恢复列表。",
+    "Filter rows by component name or clear to restore all rows."
+  ],
+  "TableDemo3": ["勾选成员，查看实时更新的选中数量。", "Select members to update the row count."],
+  "TableDemo4": ["每页显示两条记录，点击页码切换数据。", "Browse the records two rows at a time."],
+  "TableDemo5": [
+    "在表格内部滚动时，列标题始终可见。",
+    "Scroll within the table while keeping column headings visible."
+  ],
+  "TableDemo6": ["使用行尾按钮移除对应成员。", "Remove individual members with a row action."],
+  "TableEdit": ["点击编辑，修改成员姓名后在原行保存。", "Edit a member name and save it in place."],
+  "Card": ["将标题、正文和标签放在同一张卡片中。", "Group a title, body and tag in one card."],
+  "CardDemo1": [
+    "比较描边、填充、投影和透明四种卡片。",
+    "Compare bordered, filled, elevated and transparent cards."
+  ],
+  "CardDemo2": [
+    "在卡片顶部展示封面图，悬停查看反馈。",
+    "Add a cover image and hover over the card."
+  ],
+  "CardDemo3": [
+    "通过底部操作切换加入状态和成员数。",
+    "Join or leave a team and update its member count."
+  ],
+  "CardDemo4": [
+    "切换开关，预览等待期间的内容占位。",
+    "Toggle between a loading indicator and the actual value."
+  ],
+  "CardStats": [
+    "切换统计周期，查看用户数和增长率。",
+    "Switch the reporting period to compare totals and growth."
+  ],
+  "Tag": ["用状态点和文字区分任务进度。", "Pair status dots with labels for task progress."],
+  "TagDemo1": [
+    "比较实心、柔和、描边和纯文字标签。",
+    "Compare solid, soft, outlined and plain tags."
+  ],
+  "TagDemo2": [
+    "在三种背景样式中对比不同语义色。",
+    "Compare semantic colors across three treatments."
+  ],
+  "TagDemo3": ["点击关闭图标移除标签，重置后恢复。", "Dismiss tags individually or reset the set."],
+  "TagDemo4": [
+    "点击标签组合筛选条件，再次点击取消。",
+    "Combine filters and click again to deselect."
+  ],
+  "TagDemo5": [
+    "为状态、类型和时间搭配不同图标。",
+    "Pair each status, type or duration with an icon."
+  ],
+  "Avatar": ["组合不同大小和底色的文字头像。", "Combine initials with different sizes and colors."],
+  "AvatarDemo1": ["对比方形和圆形头像。", "Compare square and circular avatars."],
+  "AvatarDemo2": [
+    "在头像旁显示成员姓名和在线状态。",
+    "Display a name and presence beside the avatar."
+  ],
+  "AvatarDemo3": ["修改姓名，头像会自动截取首字符。", "Edit the name to update the initials."],
+  "Badge": [
+    "对比数字角标、超限计数和小圆点。",
+    "Compare numeric badges, overflow counts and dots."
+  ],
+  "BadgeDemo1": [
+    "增减未读数，观察零值隐藏和超限显示。",
+    "Change the count to see zero and overflow behavior."
+  ],
+  "BadgeDemo2": [
+    "切换已读状态，显示或隐藏提示点。",
+    "Mark an item as read to hide the notification dot."
+  ],
+  "Tree": [
+    "展开目录并选择文件，查看当前文件名。",
+    "Expand a folder and select a file to display its name."
+  ],
+  "TreeDemo1": ["逐层展开嵌套的项目文件夹。", "Expand nested project folders one level at a time."],
+  "TreeDemo2": [
+    "输入文件名片段，筛选可见节点。",
+    "Type part of a file name to filter the visible nodes."
+  ],
+  "Statistic": ["展示带千分位和变化率的访问量。", "Show grouped digits and a traffic trend."],
+  "StatisticDemo2": ["添加货币符号并保留两位小数。", "Format a currency amount to two decimals."],
+  "StatisticDemo3": [
+    "组合紧凑计数和带单位的响应时间。",
+    "Combine a compact count and a response time."
+  ],
+  "Descriptions": ["按名称和值展示项目基本信息。", "Pair project properties with their values."],
+  "DescriptionsDemo2": [
+    "将标签置于数值上方，分两列展示。",
+    "Arrange two columns with labels above values."
+  ],
+  "DescriptionsDemo3": ["用边框分隔不同字段。", "Separate fields with a bordered layout."],
+  "Timeline": ["沿时间顺序展示各个处理节点。", "Show milestones in chronological order."],
+  "TimelineDemo2": [
+    "倒序排列事件，将最近的进展放在顶部。",
+    "Reverse the sequence to show the latest event first."
+  ],
+  "TimelineDemo3": [
+    "用图标和说明补充每个节点的上下文。",
+    "Add icons and supporting details to each event."
+  ],
+  "Collapse": ["点击标题展开或收起内容，可同时展开多项。", "Toggle each panel independently."],
+  "CollapseDemo2": ["展开一项时收起其余面板。", "Opening one panel closes the others."],
+  "CollapseDemo3": [
+    "移除外边框，让不可操作的条目保持禁用。",
+    "Remove the outer frame and keep unavailable entries disabled."
+  ],
+  "Carousel": ["点击箭头或圆点在项目间循环切换。", "Cycle through projects with arrows or dots."],
+  "CarouselDemo2": [
+    "到达首项或末项时禁用相应的方向按钮。",
+    "Disable the corresponding arrow at either end."
+  ],
+  "CarouselDemo3": ["从轮播容器外部切换当前项。", "Change slides from outside the carousel."],
+  "Calendar": ["用左右箭头切换月份，点击日期选中。", "Navigate months and select a date."],
+  "CalendarWeek": [
+    "每次显示一周，日期会同步到下方。",
+    "Browse one week at a time and see the selected date."
+  ],
+  "CalendarDemo2": ["通过日期下方的圆点标记重要日子。", "Mark important days with small dots."],
+  "CalendarDemo3": [
+    "限制可选起止日期，区间外的日期不可用。",
+    "Disable days outside a specific interval."
+  ],
+  "AvatarGroup": [
+    "重叠排列成员头像，节省横向空间。",
+    "Overlap team avatars to save horizontal space."
+  ],
+  "AvatarGroupDemo2": [
+    "只显示前两位成员，其余人数合并显示。",
+    "Show the first two people and a count of the rest."
+  ],
+  "AvatarGroupDemo3": [
+    "统一使用小尺寸方形头像。",
+    "Use compact square avatars throughout the group."
+  ],
+  "List": ["用紧凑行展示文件图标和名称。", "Display file names and icons in compact rows."],
+  "ListDemo2": [
+    "在列表项右侧提供独立的复制操作。",
+    "Provide a separate copy action for each package."
+  ],
+  "ListDemo3": ["选择条目后显示对应的组件名。", "Choose an item to reveal the component name."],
+  "Image": ["在固定尺寸的区域中展示示例图片。", "Display an image in a fixed frame."],
+  "ImageDemo2": [
+    "点击图片打开大图，按 Esc 退出。",
+    "Open the full image and press Escape to close."
+  ],
+  "ImageDemo3": [
+    "保留原始比例，让整张图片放入方形区域。",
+    "Fit the complete image in a square without cropping."
+  ],
+  "CodeBlock": ["显示语言名称并支持一键复制片段。", "Label a snippet and copy it with one click."],
+  "CodeBlockDemo2": ["为多行样式代码添加行号。", "Add line numbers to a CSS snippet."],
+  "CodeBlockDemo3": [
+    "隐藏片段自带的复制按钮。",
+    "Display a command without its built-in copy button."
+  ],
+  "Countdown": [
+    "从三分钟开始倒计时，可重置此示例重新开始。",
+    "Count down from three minutes and reset to start again."
+  ],
+  "CountdownDemo2": ["长时间倒计时保留小时位。", "Include hours for longer durations."],
+  "CountdownDemo3": [
+    "暂停或继续计时，结束后显示完成状态。",
+    "Pause or resume a timer and see when it finishes."
+  ],
+  "FileCard": ["展示文件名、类型图标和大小。", "Show the file name, type icon and size."],
+  "FileCardDemo2": ["点击移除后可以恢复文件卡片。", "Remove a file card and restore it."],
+  "FileCardDemo3": ["通过文件链接下载示例文本。", "Download a small sample text file."],
+  "Dialog": [
+    "打开对话框，体验保存和取消两条操作路径。",
+    "Open a dialog and try saving or canceling."
+  ],
+  "DialogDemo1": [
+    "使用小型对话框确认删除，操作后可撤销。",
+    "Confirm deletion in a small dialog and try undoing it."
+  ],
+  "DialogDemo2": [
+    "在弹窗中编辑项目名称，提交后更新页面。",
+    "Rename a project in a form and submit the change."
+  ],
+  "DialogDemo3": [
+    "为包含表格的内容提供更宽的查看区域。",
+    "Use a wider dialog to review tabular data."
+  ],
+  "DialogNested": [
+    "在对话框内选择成员角色，保存后生效。",
+    "Choose a role inside the dialog and save to apply it."
+  ],
+  "Drawer": [
+    "从右侧展开偏好设置，切换通知选项。",
+    "Open preferences from the right and toggle notifications."
+  ],
+  "DrawerDemo1": [
+    "从左侧展开工作区菜单，选择后自动关闭。",
+    "Choose a workspace in a left drawer to dismiss it."
+  ],
+  "DrawerDemo2": ["从底部展开面板，选择导出格式。", "Choose an export format in a bottom sheet."],
+  "DrawerDemo3": [
+    "在侧栏中组合筛选项，查看已选数量。",
+    "Combine filters in a drawer and track their count."
+  ],
+  "DrawerCart": [
+    "在抽屉里调节商品数量并查看小计。",
+    "Change item quantity in a drawer to update the subtotal."
+  ],
+  "Message": ["用简短的状态信息确认保存成功。", "Confirm a successful save with a brief message."],
+  "MessageDemo1": [
+    "比较成功、警告和失败三种反馈。",
+    "Compare success, warning and error feedback."
+  ],
+  "MessageDemo2": [
+    "模拟发送后，提示会在短暂显示后消失。",
+    "Show temporary feedback after a simulated send."
+  ],
+  "Notification": ["关闭导出通知后可再次显示。", "Dismiss an export notice and show it again."],
+  "NotificationDemo1": [
+    "在通知中直接接受团队邀请。",
+    "Accept a team invitation within the notice."
+  ],
+  "NotificationDemo2": [
+    "逐条关闭通知，全部处理后显示完成提示。",
+    "Dismiss notices individually and check the final status."
+  ],
+  "Loading": ["给旋转图标配上简短的加载提示。", "Add a short status label to the spinner."],
+  "LoadingDemo1": ["比较不同场景下的四种图标尺寸。", "Compare four spinner sizes."],
+  "LoadingDemo2": [
+    "点击刷新，等待模拟同步后查看版本变化。",
+    "Refresh and watch the version change after a simulated sync."
+  ],
+  "Tooltip": ["悬停或用键盘聚焦按钮查看提示。", "Hover or focus the button to reveal its tip."],
+  "TooltipDemo2": ["优先在按钮下方显示发布提示。", "Prefer the space below the publish action."],
+  "TooltipDemo3": ["悬停查看搜索和保存的快捷键。", "Reveal the shortcuts for search and save."],
+  "Popover": [
+    "点击按钮显示详情，点击外部关闭。",
+    "Open the detail panel and click outside to dismiss it."
+  ],
+  "PopoverDemo2": ["在触发按钮下方预览成员资料。", "Preview a member profile beneath the trigger."],
+  "PopoverDemo3": [
+    "直接在气泡卡片中切换通知偏好。",
+    "Change notification preferences in the popover."
+  ],
+  "Popconfirm": ["点击归档，确认后更新操作状态。", "Confirm archiving to update the action label."],
+  "PopconfirmDemo2": [
+    "用危险色强调删除，移除后可恢复。",
+    "Highlight the destructive action and try restoring the item."
+  ],
+  "PopconfirmDemo3": [
+    "自定义确认和取消文案，记录提交次数。",
+    "Customize both actions and count submissions."
+  ],
+  "Alert": ["在当前页面内提示有新版本可用。", "Announce an available update inline."],
+  "AlertDemo2": ["关闭带说明的警告，再次点击可恢复。", "Dismiss the warning and bring it back."],
+  "AlertDemo3": [
+    "对比有边框的错误信息和简洁的成功提示。",
+    "Compare an outlined error with a plain success alert."
+  ],
+  "Result": ["用图标和标题说明操作已完成。", "Confirm completion with an icon and title."],
+  "ResultDemo2": [
+    "点击重试，从失败切换到成功状态。",
+    "Retry a failed action to reach a success state."
+  ],
+  "ResultDemo3": [
+    "提供后续操作说明和主题配置入口。",
+    "Add next steps and a link to theme settings."
+  ],
+  "Progress": ["在进度条旁显示当前完成百分比。", "Show a completion percentage next to the bar."],
+  "ProgressDemo2": [
+    "以圆环展示已完成任务占总数的比例。",
+    "Show completed tasks as a fraction of the total."
+  ],
+  "ProgressDemo3": ["点击增加或重置，观察进度条更新。", "Increase or reset the progress value."],
+  "ProgressChecklist": [
+    "勾选任务后更新完成比例，全部完成时变色。",
+    "Check off items to update progress and its completion color."
+  ],
+  "Skeleton": ["用头像和文本占位模拟成员资料。", "Reserve space for an avatar and profile text."],
+  "SkeletonDemo2": [
+    "展示固定宽度的多行静态占位。",
+    "Show five placeholder lines without animation."
+  ],
+  "SkeletonDemo3": [
+    "切换加载状态，比较占位和真实内容。",
+    "Switch between the placeholder and loaded content."
+  ],
+  "Empty": ["在没有数据时显示简短提示。", "Show a concise message when there is no data."],
+  "EmptyDemo2": [
+    "搜索无匹配时提示用户更换关键词。",
+    "Suggest a different keyword when a search has no matches."
+  ],
+  "EmptyDemo3": [
+    "点击新建按钮，将空状态替换为项目。",
+    "Create a sample project to replace the empty state."
+  ],
+  "Menu": ["点击工作区菜单项切换当前选中状态。", "Select a workspace section to highlight it."],
+  "MenuDemo1": ["初始打开时选中指定的项目。", "Start with a specific menu entry selected."],
+  "MenuDemo2": [
+    "切换项目查看对应的包名。窄屏时资料卡会移到菜单下方。",
+    "Pick a project to see its package name. On narrow screens the card moves below the menu."
+  ],
+  "Tabs": ["点击页签或使用方向键切换内容。", "Switch panels with tabs or arrow keys."],
+  "TabsDemo1": ["用卡片边框区分活动页签。", "Show the active tab with a card border."],
+  "TabsDemo2": ["用圆角底色标出当前选择。", "Highlight the active choice with a pill shape."],
+  "TabsDemo3": ["将页签放在内容左侧，纵向切换。", "Stack tabs to the left of the content."],
+  "TabsDemo4": [
+    "新增页签，点击关闭图标或按 Delete 关闭当前项。焦点会移到相邻页签，全部关闭后回到「新增」。",
+    "Add a tab and close it with the close button or Delete. Focus moves to a neighbor or back to New tab when none remain."
+  ],
+  "TabsDemo5": [
+    "通过外部按钮返回第一个页签。",
+    "Use a separate action to return to the first tab."
+  ],
+  "Pagination": [
+    "点击页码或两侧箭头翻页，描边标记当前页。",
+    "Use a number or an arrow to move. The outline marks the current page."
+  ],
+  "PaginationMany": [
+    "始终保留首尾页。点击省略号可跨过一组页码。",
+    "Keep the first and last pages in view. Select an ellipsis to skip ahead or back."
+  ],
+  "PaginationText": [
+    "在箭头旁显示操作名称，适合文章和搜索结果。",
+    "Add text to the arrows for articles and search results."
+  ],
+  "PaginationSimple": [
+    "只显示当前页、总页数和翻页箭头，适合窄栏。",
+    "Show the current and total page counts between arrows in narrow spaces."
+  ],
+  "PaginationStyles": [
+    "切换选中样式和按钮形状，比较同一页码的效果。",
+    "Compare three active styles with rounded or circular buttons."
+  ],
+  "PaginationSizes": [
+    "三种尺寸共用当前页，点击任意一行同步翻页。",
+    "All three sizes share the same page. Change any row to update them together."
+  ],
+  "PaginationDemo1": [
+    "输入页码后按回车跳转，按 Esc 取消。",
+    "Enter a page number and press Enter to jump or Escape to cancel."
+  ],
+  "PaginationDisabled": [
+    "关闭禁用开关后可继续从当前页浏览。",
+    "Turn the switch off to resume from the current page."
+  ],
+  "PaginationDemo2": [
+    "切换每页条数后回到第一页。全部数据能在一页显示时，隐藏分页。",
+    "Changing the page size returns to the first page. The controls disappear when all rows fit."
+  ],
+  "Breadcrumb": [
+    "通过上一级链接返回指南或组件总览。",
+    "Follow parent links to the guide or overview."
+  ],
+  "BreadcrumbDemo1": [
+    "用目录与文件名表示当前文件路径。",
+    "Use folders and a file name as path segments."
+  ],
+  "BreadcrumbDemo2": [
+    "进入下一级或返回时同步更新路径。",
+    "Update the trail as you enter or leave a level."
+  ],
+  "Dropdown": [
+    "点击打开菜单，选择后显示操作名称。",
+    "Choose an action to update the trigger label."
+  ],
+  "DropdownDemo1": [
+    "选择升序或降序，重新排列成员列表。",
+    "Choose ascending or descending order for the list."
+  ],
+  "DropdownDemo2": [
+    "在右侧菜单切换文件格式，左侧按钮会按当前格式生成文件名。",
+    "Choose a format on the right, then use the left button to generate the file name."
+  ],
+  "Segmented": ["使用图标和文字在两种布局之间切换。", "Switch between labeled views with icons."],
+  "SegmentedDemo2": [
+    "让日、周、月三个选项平分可用宽度。",
+    "Distribute day, week and month evenly across the row."
+  ],
+  "SegmentedDemo3": [
+    "在控件之外显示当前视图的值。",
+    "Show the current view value outside the control."
+  ],
+  "Steps": [
+    "区分已完成、进行中和待处理的步骤。",
+    "Distinguish completed, current and upcoming steps."
+  ],
+  "StepsDemo2": ["点击任意步骤直接跳转。", "Select a step to jump directly to it."],
+  "StepsDemo3": ["点击下一步，沿纵向流程推进。", "Advance through a vertical sequence."],
+  "StepsWizard": [
+    "输入项目名，在确认步骤返回修改或完成提交。",
+    "Enter a name, review it and go back or finish."
+  ],
+  "Anchor": [
+    "通过水平链接跳转到当前页的不同章节。",
+    "Use horizontal links to jump to sections on this page."
+  ],
+  "AnchorDemo2": ["将各章节链接纵向排列。", "Stack section links in a vertical column."],
+  "AnchorDemo3": [
+    "跳转到章节时在顶部预留额外间距。",
+    "Leave extra space above the destination heading."
+  ],
+  "BackTop": ["平滑滚动回到页面起点。", "Scroll smoothly to the beginning of the page."],
+  "BackTopDemo2": ["关闭动画，直接返回页面顶部。", "Return to the top without animation."],
+  "BackTopDemo3": [
+    "在列表内向下滚动，再单独返回首行。",
+    "Scroll the list and return to its first row independently."
+  ],
+  "Command": ["输入关键词筛选命令，按回车选择。", "Filter commands and press Enter to select one."],
+  "CommandDemo2": [
+    "选择组件名称，直接打开对应的详情页。",
+    "Choose a component to open its documentation."
+  ],
+  "CommandDemo3": [
+    "搜索成员，查看匹配结果和空状态。",
+    "Search members and try a name with no matches."
+  ],
+  "PageHeader": [
+    "用主标题和副标题标明页面层级。",
+    "Combine a title and subtitle to identify the page."
+  ],
+  "PageHeaderDemo2": [
+    "点击返回按钮打开组件总览。",
+    "Return to the component overview with the back action."
+  ],
+  "PageHeaderDemo3": [
+    "通过右侧按钮添加成员，副标题显示数量。",
+    "Add members with the header action and track the count."
+  ],
+  "TreeSelect": [
+    "点击文件夹展开层级，选择部门后自动收起。",
+    "Expand a branch and select a department to close the panel."
+  ],
+  "TreeSelectChecks": [
+    "搜索子项，勾选父级时选中整个分支。部分选中时显示横线。",
+    "Filter by name and check a branch. A dash indicates partial selection."
+  ],
+  "TreeSelectLazy": [
+    "展开目录后再请求子节点，关闭弹层时中止尚未完成的请求。",
+    "Fetch children on expansion. Closing the panel aborts outstanding requests."
+  ],
+  "DateRangePicker": [
+    "先选一天，悬停预览范围，再选一天确认。反向选择会自动排序。",
+    "Pick a start, hover to preview, then pick an end. Reverse selections are sorted."
+  ],
+  "DateRangePickerPresets": [
+    "以浏览器本地日期为准，选择含今天的最近 7 天或 30 天。",
+    "Use local calendar days for the last 7 or 30 days including today."
+  ],
+  "DateRangePickerBounds": [
+    "限制在 6 月内，使用受控值显示起止日期。",
+    "Limit selection to June and read the controlled interval."
+  ],
+  "DateTimePicker": [
+    "选择日期和时分，点击确定保存，点击外部取消编辑。",
+    "Select a day and time, then apply. Click outside to discard changes."
+  ],
+  "DateTimePickerInterval": [
+    "限定日期范围，每 15 分钟提供一个预约时段。",
+    "Constrain dates and offer appointments in 15-minute slots."
+  ],
+  "DateTimePickerSeconds": [
+    "开启秒选项，查看确认后的本地时间值。",
+    "Enable seconds and inspect the committed local timestamp."
+  ],
+  "VirtualList": [
+    "滚动一万条记录，行号从 1 开始，渲染索引从 0 开始。",
+    "Scroll through 10,000 records. Display numbers start at one and indices at zero."
+  ],
+  "VirtualListJump": [
+    "设置零基索引，快速定位到第 5000 条或回到开头。",
+    "Set a zero-based index to jump to record 5000 or return to the start."
+  ],
+  "VirtualListRange": [
+    "上下各多渲染 5 行。回调的结束索引不包含在范围内。",
+    "Render five extra items on either side. The reported end index is exclusive."
+  ],
+  "Mentions": [
+    "输入 @ 或 @a 搜索成员，选中后继续输入正文。",
+    "Type @ or @a to find a person, then continue typing."
+  ],
+  "MentionsTopic": [
+    "把触发符换成 #，插入项目名称。",
+    "Change the trigger to # to insert a project name."
+  ],
+  "MentionsEdit": [
+    "在已有正文中插入成员，保留光标后的原文。",
+    "Insert a mention in the middle of a controlled message without losing the suffix."
+  ],
+  "Field": [
+    "为输入框关联必填标记和简短说明。",
+    "Give an input a required marker and concise help text."
+  ],
+  "FieldError": [
+    "输入至少三个字符，错误信息自动消失。",
+    "Type at least three characters to clear the inline error."
+  ],
+  "FieldChoice": [
+    "字段也可以包裹自定义选择器，标签会关联到可操作的控件。",
+    "Wrap a custom Select and link its interactive trigger to the label."
+  ],
+  "ContextMenu": [
+    "在虚线范围内右键或长按，选择后显示操作标识。",
+    "Right-click or hold inside the border. Selecting an item displays its action key."
+  ],
+  "ContextMenuKeys": [
+    "聚焦文件名按 Shift+F10，上下移动会跳过禁用项。快捷键文字仅作提示。",
+    "Focus the file and press Shift+F10. Arrows skip disabled actions. Shortcut text is a hint only."
+  ],
+  "ContextMenuState": [
+    "对星标右键，菜单随收藏状态变化。",
+    "Right-click the star to toggle saved status and update the menu."
+  ],
+  "Menubar": [
+    "打开文件或编辑菜单，选择命令查看对应标识。",
+    "Open File or Edit and select a command to inspect its key."
+  ],
+  "MenubarGroups": [
+    "危险命令单独分组，不可用的命令保留位置。",
+    "Separate destructive actions and keep unavailable items visible."
+  ],
+  "MenubarView": [
+    "用菜单切换列表与网格视图，标记当前选择。",
+    "Switch between list and grid views and mark the current choice."
+  ],
+  "Sidebar": [
+    "点击顶部按钮收起侧栏，窗口宽度不超过 640px 时改用抽屉。",
+    "Collapse from the header. At 640px or less the sidebar switches to a drawer."
+  ],
+  "SidebarRail": [
+    "从折叠状态开始，通过外部按钮控制显示宽度。",
+    "Start with icons and change the width with an external button."
+  ],
+  "SidebarMobile": [
+    "提高断点，在桌面上也能体验抽屉。选中后自动关闭。",
+    "Raise the breakpoint to try the drawer on desktop. Selection closes the drawer."
+  ],
+  "HoverCard": [
+    "悬停成员名或用键盘聚焦，预览团队信息。",
+    "Hover the member name or focus it to preview team information."
+  ],
+  "HoverCardAction": [
+    "将指针移入悬浮卡片，点击按钮切换关注状态。",
+    "Move into the card and use the button to follow or unfollow."
+  ],
+  "HoverCardDelay": [
+    "停留半秒再显示，空间不足时自动换边。",
+    "Wait half a second. The card flips when space is limited."
+  ],
+  "FloatButton": [
+    "默认固定在右下角。示例用 inline 在文档中就地显示，点击增加计数。",
+    "Fixed at bottom right by default. This inline demo counts clicks."
+  ],
+  "FloatButtonGroup": [
+    "点击加号，从多个创建操作中选择一项。",
+    "Open the plus menu and choose what to create."
+  ],
+  "FloatButtonState": [
+    "用图标反馈通知状态，并对比禁用操作。",
+    "Use an icon to show notification status next to a disabled action."
+  ],
+  "Tour": [
+    "按顺序高亮邀请和分享。邀请只展开邮箱输入框，分享会复制当前链接。",
+    "Highlight Invite and Share in sequence. Invite reveals an email field and Share copies the current URL."
+  ],
+  "TourWelcome": [
+    "省略目标时居中展示说明，适合操作前的介绍。",
+    "Omit the first target to introduce the task in the center."
+  ],
+  "TourFinish": [
+    "只有主动完成最后一步时更新状态，提前退出保留原状。",
+    "Only finishing the last step updates the status. Dismissing early keeps the previous state."
+  ],
+  "QRCode": [
+    "使用 UTF-8 在本地编码，四周保留四个模块的静区。",
+    "Encode UTF-8 locally with a four-module quiet zone."
+  ],
+  "QRCodeLive": [
+    "修改文本，观察二维码更新。清空后会显示提示。",
+    "Edit the text to regenerate the code. Clear it for the empty state."
+  ],
+  "QRCodeContrast": [
+    "使用深色前景并将纠错级别提高到 H，长内容建议增大尺寸。",
+    "Use a dark foreground and level H. Increase the size for longer text."
+  ],
+  "Masonry": [
+    "不同高度的卡片按列填充，避免切断单张卡片。",
+    "Fill columns with different heights without splitting cards."
+  ],
+  "MasonryResponsive": [
+    "调整窗口宽度，容器放不下三列时自动减少列数。",
+    "Resize the window. Fewer columns are used when three no longer fit."
+  ],
+  "MasonrySpacing": ["在 4px 与 16px 间切换，观察行列留白。", "Toggle between 4px and 16px gaps."],
+  "ConfigProvider": [
+    "点击预览查看主题草稿，保存后标签会同步更新。主色和圆角只在示例内生效。",
+    "Preview the draft, then save to update the tag. The accent and radius apply only inside the example."
+  ],
+  "ConfigProviderDensity": [
+    "切换深浅外观，在紧凑模式下试用发布和撤销。",
+    "Switch between light and dark modes, then try publishing and undoing with compact controls."
+  ],
+  "ConfigProviderLanguage": [
+    "切换内置提示语言。业务选项文本由调用方提供。",
+    "Switch built-in prompts. Application option labels are supplied separately."
+  ],
+  "SelectVirtual": [
+    "搜索或滚动一万条记录。固定行高 34px，按 End 跳到末尾。",
+    "Search or scroll 10,000 options at 34px per row. Press End to reach the last one."
+  ],
+  "SelectVirtualMany": [
+    "选中不同位置的条目，筛选后仍然保留已有选项。",
+    "Select distant rows. Selections persist when filtering."
+  ],
+  "TreeChecked": [
+    "勾选整个目录，取消单个文件后显示半选。搜索时保留匹配路径。",
+    "Check a folder, then uncheck a file to see a mixed state. Search retains matching paths."
+  ],
+  "TreeLoad": [
+    "展开时获取子列表，失败后再次点击即可重试。",
+    "Fetch the child list on demand. Click again after a failure to retry."
+  ],
+  "TreeOrder": [
+    "拖动节点或聚焦后按 Alt 和上下键调整同级顺序。",
+    "Drag siblings or press Alt with Up or Down to reorder."
+  ],
+  "TableColumns": [
+    "横向滚动时保留首列，拖动表头分隔条或按左右键调宽。隐藏列使用原始索引。",
+    "Scroll with the first column pinned. Drag separators or use arrow keys. Hidden columns use original indices."
+  ],
+  "TableVirtual": [
+    "滚动一万行，固定行高并保留表头。点击编号排序。",
+    "Scroll 10,000 fixed-height rows under a sticky header. Sort by ID."
+  ],
+  "TableServer": [
+    "用本地延时模拟接口。每次请求返回当前页和总条数，换页时中止旧请求。",
+    "Simulate a server locally. Each request returns rows and a total. Changing pages cancels stale work."
+  ],
+  "FormLinked": [
+    "输入两个不同的邮箱，修改任一字段都会重新验证。规则返回空字符串表示通过。",
+    "Try two different addresses. Editing either field checks both. Return an empty string to pass."
+  ],
+  "FormAsync": [
+    "输入 admin 模拟名称占用。新输入会中止上一次检查，避免过期结果覆盖当前值。",
+    "Try admin to simulate a taken name. New input aborts stale checks."
+  ],
+  "FormDynamic": [
+    "添加成员并留空后尝试提交。删除空白行会清除对应提示，重新提交只会收集剩余成员。",
+    "Add an empty row and submit. Remove that row to clear its error, then submit the remaining members."
+  ],
+  "UploadPreview": [
+    "选择图片后用临时地址生成缩略图，移除文件后释放。示例不会发送文件。",
+    "Use temporary object URLs for local thumbnails. Removing a file releases its URL. No files are sent."
+  ],
+  "UploadProgress": [
+    "本地模拟上传。取消会中止当前任务，可以单独重试。未连接服务器。",
+    "Simulate uploads locally. Cancel and retry individual files. No network requests are made."
+  ],
+  "UploadRetry": [
+    "第一次模拟上传会失败，点击重试完成。文件不会离开浏览器。",
+    "The first simulated attempt fails. Retry to finish. Files stay in your browser."
+  ],
+  "TreeSelectLooks": [
+    "描边适合普通表单，填充和无边框适合筛选栏。",
+    "Compare outlined, filled and borderless triggers for forms and filters."
+  ],
+  "TreeSelectStrict": [
+    "点击名称可以单独选择地区，点击箭头展开城市。",
+    "Select a region independently by name. Use the chevron to expand its cities."
+  ],
+  "TreeSelectLimit": [
+    "最多选择三座城市。超过两项时只显示数量，取消已有选择后可继续添加。",
+    "Choose up to three cities. Extra selections collapse after the second label."
+  ],
+  "TreeSelectLines": [
+    "用连接线区分层次。归档目录不可选，勾选上级会跳过它。",
+    "Show hierarchy lines and skip the disabled archive when checking its parent."
+  ],
+  "TreeSelectSizes": [
+    "比较三种高度。最后一个选择框优先向上展开。",
+    "Compare three trigger sizes. The last picker prefers to open above."
+  ],
+  "TreeSelectValidation": [
+    "选择分支下的项目清除错误。禁用状态下仍可查看已选值。",
+    "Pick a project to clear the error. The disabled picker preserves its selection."
+  ],
+  "TreeSelectForm": [
+    "选中多个城市后提交，使用同名字段读取所有值。",
+    "Submit several cities and read all keys using one field name."
+  ],
+  "DateRangePickerAppearance": [
+    "对比紧凑描边、标准填充和大号无边框的范围选择器。",
+    "Compare a compact outline, a filled field and a large borderless picker."
+  ],
+  "DateRangePickerConfirm": [
+    "选好起止日期后可重新选择，点击确定才更新报表区间。按 Esc 放弃。",
+    "Pick both dates, revise the draft or press Esc. Only Apply changes the report."
+  ],
+  "DateRangePickerSpan": [
+    "选定起点后，只能在前后六天内选择终点。起止两天都计入天数。",
+    "The second selection must be within six days of the first. Both endpoints count."
+  ],
+  "DateRangePickerWeekdays": [
+    "周六、周日不能作为起止日期，区间内仍可跨过周末。",
+    "Exclude weekends as endpoints while allowing a range to span them."
+  ],
+  "DateRangePickerDisplay": [
+    "缩短界面上的日期，绑定值仍保留完整年份。",
+    "Shorten displayed dates while preserving full ISO values in state."
+  ],
+  "DateRangePickerMarkers": [
+    "周日排在第一列，用圆点标记发版日，点击仍可选中。",
+    "Start the week on Sunday. Dots mark release days and remain selectable."
+  ],
+  "DateRangePickerStatus": [
+    "打开开关锁定已选范围，第二个字段选择完整区间后消除错误。",
+    "Lock an existing range. Choosing a complete interval clears the second error."
+  ],
+  "DateRangePickerSubmit": [
+    "使用一个字段名提交两项日期。清空后再次提交会触发必填校验。",
+    "Submit two dates under the same name. Clear and submit to try required validation."
+  ],
+  "DateTimePickerWorking": [
+    "只接受工作日 09:00 到 17:30。超出时段时显示提示并禁用确认。",
+    "Accept weekdays from 09:00 to 17:30. Out-of-hours choices show a hint and block Apply."
+  ],
+  "DateTimePickerNow": [
+    "点击此刻填入本地日期和时间，确认后再提交。",
+    "Use Now to fill local time, then review it before applying."
+  ],
+  "DateTimePickerAppearance": [
+    "比较三种密度和外观，适配工具栏与编辑表单。",
+    "Compare three densities and visual treatments for toolbars and forms."
+  ],
+  "DateTimePickerDefault": [
+    "打开空值时预设为 18:30，每半小时一档。点击外部不会保存。",
+    "Start an empty field at 18:30 in half-hour steps. Click away to discard the draft."
+  ],
+  "DateTimePickerDisplay": [
+    "把日期改为日/月/年，查看原始值和界面显示的区别。",
+    "Show day/month/year and inspect the original local timestamp."
+  ],
+  "DateTimePickerState": [
+    "启用定时发布后选择时间，未选择时显示错误边框。",
+    "Enable scheduled publishing to choose a time. An empty active schedule shows an error."
+  ],
+  "DateTimePickerBooking": [
+    "标记推荐预约日期。确认日期和时间后提交，读取本地时间字符串。",
+    "Mark suggested appointment dates and submit the confirmed local timestamp."
+  ],
+  "MentionsRemote": [
+    "输入 @ 和成员名模拟搜索。继续输入会取消上一次查询，试试不存在的名字。",
+    "Type @ and a name to simulate a lookup. More typing cancels the last query. Try an unknown name."
+  ],
+  "MentionsPeople": [
+    "使用头像和姓名识别成员，选中后回调返回完整选项。",
+    "Recognize people by avatar and name. Selection returns the full option."
+  ],
+  "MentionsFlexible": [
+    "换行时输入区自动增高，最多 120 个字符，可一键清空。",
+    "Add lines to grow the editor. Limit input to 120 characters and clear it in one step."
+  ],
+  "MentionsAppearance": [
+    "在批注和快速回复中比较填充背景和无边框样式。",
+    "Compare a filled note with a borderless quick reply."
+  ],
+  "MentionsAbove": [
+    "适合页面底部的对话输入框。输入 @，选择建议后按空格继续写。",
+    "Try a bottom composer. Type @ and select a suggestion from the popup above."
+  ],
+  "MentionsLocked": [
+    "只读文本仍可聚焦、选择和复制，禁用文本会跳过键盘焦点。",
+    "Read-only text can be selected and copied. Disabled text is skipped by Tab."
+  ],
+  "MentionsForm": [
+    "至少提及一名可选成员才能提交，输入普通文本可查看错误。",
+    "Mention a listed member before submitting. Plain text shows a field error."
+  ],
+  "FieldHorizontal": [
+    "将字段名和控件放在同一行，说明文字对齐到控件下方。",
+    "Place the label beside the control with help text aligned below it."
+  ],
+  "FieldResponsive": [
+    "切换可用宽度。字段不足 390px 时改为上下排列。",
+    "Toggle the available width. Below 390px the label stacks above the field."
+  ],
+  "FieldExtra": [
+    "点击生成按钮填入项目代号。点击标签仍可聚焦输入框。",
+    "Generate a project code from the label row. The label still focuses the input."
+  ],
+  "FieldOptional": [
+    "标注可跳过的补充说明，并提供长度提示。",
+    "Mark a note as optional and show its character limit."
+  ],
+  "FieldSetting": [
+    "点击左侧标签切换通知，说明文字跟随开关更新。",
+    "Toggle notifications using the label and watch the hint change."
+  ],
+  "FieldForm": [
+    "同时校验两个命名字段，提交时焦点定位到首个错误。",
+    "Validate two named controls together. Submit to focus the first invalid field."
+  ],
+  "VirtualListFilter": [
+    "筛选 5,000 个编号。输入不存在的编号显示空状态，清空恢复列表。",
+    "Filter 5,000 records. An unknown ID shows an empty view. Clear to restore the list."
+  ],
+  "VirtualListAppend": [
+    "滚到末尾每次增加 20 条，达到 100 条后停止。示例使用本地数据。",
+    "Reach the bottom to append 20 local items at a time, up to 100."
+  ],
+  "VirtualListChecks": [
+    "勾选几条记录，滚远再返回。用数据索引保存状态，避免行卸载后丢失选择。",
+    "Check several rows and scroll away. Store selection outside the rendered window."
+  ],
+  "VirtualListRich": [
+    "固定 56px 行高，组合头像、姓名和成员状态。",
+    "Fit an avatar, name and membership status in each 56px row."
+  ],
+  "VirtualListDensity": [
+    "在普通和紧凑行高之间切换。条纹跟随数据索引。",
+    "Switch row density. Alternating backgrounds follow the absolute item index."
+  ],
+  "VirtualListCenter": [
+    "跳转到下一处命中项，让高亮行居中显示。",
+    "Jump between matching records and center the highlighted row."
+  ],
+  "ContextMenuNested": [
+    "右键报表，打开导出子菜单。也可用右方向键进入，左方向键返回。",
+    "Right-click the report. Open Export with a click or Right and return with Left."
+  ],
+  "ContextMenuChecks": [
+    "右键画布，分别显示或隐藏网格和图层名称。",
+    "Right-click the canvas to toggle its grid and layer label independently."
+  ],
+  "ContextMenuRadio": [
+    "右键切换文本对齐方式，当前选项用圆点标记。",
+    "Right-click to select a text alignment. A dot indicates the current choice."
+  ],
+  "ContextMenuRows": [
+    "对不同文件右键操作，回调保留当前行的文件名。",
+    "Open a menu on either row. The handler retains that file name."
+  ],
+  "ContextMenuConfirm": [
+    "右键选择移除后再次确认。示例只改变当前卡片的显示状态。",
+    "Confirm removal in a dialog. This only changes the local demo."
+  ],
+  "ContextMenuDisabled": [
+    "关闭编辑权限后恢复浏览器右键行为。重新启用后可切换文件状态。",
+    "Turn off editing to restore the browser context menu. Turn it back on to update the file status."
+  ],
+  "MenubarLooks": [
+    "在同一组命令上对比三种菜单栏外观。",
+    "Compare three menubar treatments using the same commands."
+  ],
+  "MenubarNested": [
+    "打开文件菜单，用右方向键进入最近文件，Esc 逐级关闭。",
+    "Open File and press Right to browse recent files. Esc backs out one level at a time."
+  ],
+  "MenubarChecks": [
+    "在视图菜单里勾选或隐藏编辑器元素。",
+    "Choose which editor elements to show from View."
+  ],
+  "MenubarRadio": [
+    "从缩放菜单选择一个比例，观察预览文字同步缩放。",
+    "Choose a zoom ratio to resize the sample text."
+  ],
+  "MenubarDisabled": [
+    "开启只读后，左右方向键会跳过编辑菜单，其他分组仍可操作。",
+    "Enable read-only mode. Left and Right skip Edit without disabling other groups."
+  ],
+  "SidebarGroups": [
+    "把页面按工作区和个人设置分组。点击组名收起该组，图标栏仍可访问全部入口。",
+    "Group links by workspace and account. Collapse a group by name. The icon rail retains all destinations."
+  ],
+  "SidebarMailbox": [
+    "点击收件箱将未读数清零。没有权限的入口保留在原位。",
+    "Open the inbox to clear its count. Restricted items keep their position."
+  ],
+  "SidebarFilter": [
+    "按名称搜索导航，清空输入恢复原有列表。",
+    "Filter links by name. Clear the query to bring them back."
+  ],
+  "SidebarFooter": [
+    "将账户入口放在底部，收起侧栏时隐藏。",
+    "Keep account information in the footer and hide it in rail mode."
+  ],
+  "SidebarStyles": [
+    "切换描边、浅底或纯文本样式，不丢失当前页面。",
+    "Switch between outlined, soft and plain surfaces without losing the active item."
+  ],
+  "SidebarRight": [
+    "从右侧打开抽屉，选择后在页面上显示当前位置。",
+    "Open a right-hand drawer. The page mirrors the current destination."
+  ],
+  "FloatButtonVariants": [
+    "主色用于主要操作，白底与浅色用于辅助操作。点击图标查看选中的动作。",
+    "Compare primary, neutral and soft actions. Click an icon to identify the action."
+  ],
+  "FloatButtonShapes": [
+    "比较圆形、方形和带文字的快捷按钮，三者共享同一操作。",
+    "Compare a circle, rounded square and labeled button for the same action."
+  ],
+  "FloatButtonBadge": [
+    "超过 99 条显示 99+。点击标记已读，归零后隐藏角标。",
+    "Counts above 99 show 99+. Mark all as read to hide the badge."
+  ],
+  "FloatButtonControlled": [
+    "用开关或加号控制菜单。选择命令或按 Esc 时开关同步复位。",
+    "Use the switch or plus button. Choosing an action or pressing Esc resets both."
+  ],
+  "FloatButtonPlacement": [
+    "左侧优先向上，右侧优先向下。窗口空间不足时自动翻转。",
+    "The first menu prefers the top and the second the bottom. Both flip to fit."
+  ],
+  "FloatButtonBack": [
+    "滚动列表后点击右下角按钮，只将示例列表滚回顶部。",
+    "Scroll the list and click the lower-right button to return just this list to the top."
+  ],
+  "HoverCardAlign": [
+    "在同一个触发点对比起始、居中和末端对齐。",
+    "Compare start, center and end alignment by hovering each trigger."
+  ],
+  "HoverCardDocument": [
+    "悬停文件名查看类型、大小和更新人。内容在触发器附近展示。",
+    "Inspect a document type, size and editor without leaving the page."
+  ],
+  "HoverCardControlled": [
+    "点击问号预览或按下 Esc 关闭。外部开关与弹层同步。",
+    "Click the help trigger or press Esc. The switch mirrors the popup state."
+  ],
+  "HoverCardDisabled": [
+    "打开权限开关后，悬停或聚焦头像即可查看资料。",
+    "Enable access, then hover or focus the avatar to see the profile."
+  ],
+  "HoverCardTeam": [
+    "每个头像都有自己的资料和延时，快速移过时不会依次弹出。",
+    "Each avatar has a separate preview and delay. Move quickly across them to skip previews."
+  ],
+  "TourPlacement": [
+    "同一个目标分别在上、下、左、右展示说明。横向空间不足时自动换边。",
+    "Visit all four sides of a target. A narrow window falls back to a vertical placement."
+  ],
+  "TourDots": [
+    "用圆点展示进度，同时在页面记录最近访问的步骤。",
+    "Use dots for progress and mirror the most recent step outside the tour."
+  ],
+  "TourHighlight": [
+    "调节高亮边距再启动，比较目标周围保留的空间。",
+    "Set the highlight padding before starting to see the space around the target."
+  ],
+  "TourSkip": [
+    "用跳过按钮提前结束，或继续到最后一步。两种路径分别记录结果。",
+    "Skip early or continue to the end. Each path records a different outcome."
+  ],
+  "TourResume": [
+    "在第二步按 Esc，重新打开时从该步继续。完成后恢复到第一步。",
+    "Press Esc on step two and reopen to resume. Finishing resets progress."
+  ],
+  "TourCover": [
+    "在居中说明中插入头像和标签，适合团队空间的首次介绍。",
+    "Add avatars and tags to a centered welcome step for a new workspace."
+  ],
+  "QRCodeIcon": [
+    "加入小图标时自动使用 H 级纠错。切换图标试扫，正式印刷前请实测。",
+    "A small icon uses level H. Change the symbol and test the actual print size before distribution."
+  ],
+  "QRCodeExpiry": [
+    "点击刷新生成新的示例编号。失效状态由应用提供，本例只演示界面。",
+    "Refresh to generate a new sample ID. In an app the server determines expiration."
+  ],
+  "QRCodeStatus": [
+    "手动切换加载、可用和已扫码三种显示状态，模拟扫码流程。",
+    "Step through loading, active and scanned states manually to simulate a scan flow."
+  ],
+  "QRCodeDownload": [
+    "从当前二维码导出独立 SVG。文件在浏览器本地生成。",
+    "Save the displayed code as a standalone SVG. The file is created in the browser."
+  ],
+  "QRCodeSize": [
+    "拖动滑块查看不同尺寸，边框开关保留二维码内部静区。",
+    "Resize the code and toggle its border without removing the quiet zone."
+  ],
+  "QRCodeLevel": [
+    "保持内容一致，切换四种纠错等级，比较模块密度。",
+    "Keep the payload constant and compare module density at four correction levels."
+  ],
+  "QRCodeColor": [
+    "选择深色前景并保留白色背景。请用目标设备检查识别效果。",
+    "Try a dark foreground on white and check readability on the target device."
+  ],
+  "MasonryAdd": [
+    "在末尾追加卡片或移除任意一项，剩余内容自动重新分列。",
+    "Append a card or remove an item to rebalance the remaining columns."
+  ],
+  "MasonryGallery": [
+    "每张图保留原始比例，点击图片可打开大图预览。",
+    "Images keep their aspect ratios. Select any illustration for a larger preview."
+  ],
+  "MasonryColumns": [
+    "切换两列、三列或四列，窄屏下仍由最小列宽限制。",
+    "Choose two, three or four columns. The minimum width still limits narrow layouts."
+  ],
+  "MasonryAxis": [
+    "列间距保持 12px，拖动滑块单独调整同一列内的垂直距离。",
+    "Keep columns 12px apart and adjust vertical spacing independently."
+  ],
+  "MasonryExpand": [
+    "点击项目名称展开详细说明，观察高度变化后的排列。",
+    "Expand an item to see how column balancing responds to a height change."
+  ],
+  "ConfigProviderNested": [
+    "切换外层主色，分别点击内外按钮查看色值。内层继承圆角，保留自己的主色。",
+    "Change the outer accent and click each button to see its color. The inner scope inherits the radius but keeps its own accent."
+  ],
+  "ConfigProviderRadius": [
+    "拖动滑块同步调整输入框和按钮圆角，修改名称后即可再次保存。",
+    "Adjust the radius of the input and button together. Edit the name to enable saving again."
+  ],
+  "ConfigProviderAccent": [
+    "选择主色后发布，切换标签的显示状态，对比实色和浅色背景上的文字。",
+    "Choose and publish an accent. Toggle the tag and compare the text on solid and tinted backgrounds."
+  ],
+  "ConfigProviderDirection": [
+    "切换阅读方向，试用新建与打开，观察图标、文字和操作顺序。",
+    "Switch reading directions and try Create and Open. Watch how the icons, text and actions are ordered."
+  ],
+  "ConfigProviderOverlay": [
+    "在浅色和深色之间切换，展开选择框验证弹层也继承主题。",
+    "Switch the local theme and open the select to inspect the inherited popup colors."
+  ],
+  "ConfigProviderDensityToggle": [
+    "在同一表单中调整输入和选择控件的高度，保留已输入的内容。",
+    "Change form density while keeping current input and selection values."
+  ],
+  "IconColor": [
+    "图标与文字继承相同的主题色，试试深色预览。",
+    "Switch themes to see icons inherit their text color."
+  ],
+  "IconFavorite": [
+    "点击按钮切换图标和可访问名称。",
+    "Toggle both the glyph and the accessible name."
+  ],
+  "IconPicker": [
+    "搜索英文图标名，点击图标复制名称。",
+    "Filter by name and copy a matching icon name."
+  ],
+  "IconScale": [
+    "拖动滑块观察同一笔画在不同尺寸下的效果。",
+    "Resize the icon and compare stroke scaling."
+  ],
+  "TypographyTone": [
+    "配合文字区分结果，避免只靠颜色传达状态。",
+    "Combine emphasis and color with explicit status text."
+  ],
+  "TypographyExpand": [
+    "折叠为两行，展开可阅读完整段落。",
+    "Expand a two-line excerpt to read the paragraph."
+  ],
+  "TypographyEdit": [
+    "修改项目名后保存，取消时保留原值。",
+    "Save an edited name or cancel to restore the previous value."
+  ],
+  "TypographyCopy": [
+    "显示简短的项目编号，复制时保留完整值。",
+    "Show a shortened ID and copy the full value."
+  ],
+  "TypographyDecoration": [
+    "在一段内容中组合删除、强调和高亮。",
+    "Use semantic inline elements to show a revision."
+  ],
+  "DividerFold": [
+    "把操作按钮放入分隔线，切换更多设置。",
+    "Toggle extra fields from the divider label."
+  ],
+  "DividerStatus": [
+    "用带图标的分隔线标记阅读位置。",
+    "Mark unread messages with an icon and a count."
+  ],
+  "DividerBetween": [
+    "切换文本与图标，分隔线保持操作分组清晰。",
+    "Switch to icon-only controls without losing action boundaries."
+  ],
+  "ButtonGroupSizes": ["对比三种高度下相邻按钮的边界。", "Compare joined buttons at three sizes."],
+  "ButtonGroupViews": ["选择一种视图，内容随选中项更新。", "Choose one view for the same records."],
+  "ButtonGroupFormat": ["加粗和斜体可同时开启。", "Toggle bold and italic independently."],
+  "ButtonGroupBoundary": [
+    "达到上下限后禁用对应按钮，点中间恢复原值。",
+    "Stop at the bounds and press the middle control to reset."
+  ],
+  "ButtonGroupPrimary": [
+    "保存后禁用撤销，编辑时重新启用。",
+    "Enable save and discard only while there are edits."
+  ],
+  "LinkStyle": [
+    "切换常驻下划线以增强正文链接的辨识度。",
+    "Toggle a persistent underline on a link in prose."
+  ],
+  "LinkContext": [
+    "切换选项后，链接指向当前组件的文档。",
+    "Choose a component to update the destination."
+  ],
+  "LinkEmail": [
+    "使用 mailto 交给系统邮件应用处理。",
+    "Open the preferred email app with a sample address."
+  ],
+  "LinkAccess": ["确认已阅读说明后开放下一步链接。", "Enable the next step after acknowledgement."],
+  "HighlightRepeat": [
+    "同一词在句中出现多次时全部高亮。",
+    "Mark every occurrence within the sentence."
+  ],
+  "HighlightFilter": [
+    "输入文件名片段，同时过滤与标记结果。",
+    "Match file names and highlight the matching substring."
+  ],
+  "HighlightLiteral": [
+    "句点和加号按普通字符匹配，可切换示例。",
+    "Switch between literal punctuation without regex syntax."
+  ],
+  "HighlightFields": [
+    "一组条件同时标记成员姓名和邮箱。",
+    "Apply a single query to a name and email address."
+  ],
+  "HighlightTokens": ["点击标签定位不同模块名称。", "Choose a tag to emphasize a package name."],
+  "KbdOS": ["切换平台时将 ⌘ 替换为 Ctrl。", "Switch platforms to change the modifier."],
+  "KbdSequence": ["区分先后按下的两组组合键。", "Display two chords to press in sequence."],
+  "KbdButton": [
+    "把按键提示放在按钮旁，聚焦后可用回车触发。",
+    "Focus the button and use Enter to increment the counter."
+  ],
+  "KbdRecord": [
+    "聚焦下方区域后按键，Tab 仍可离开。",
+    "Focus the area and press a key. Tab keeps normal navigation."
+  ],
+  "KbdArrows": [
+    "聚焦数值后用左右键切换项目。",
+    "Focus the preview and navigate using the arrow keys."
+  ],
+  "CopyButtonLive": [
+    "编辑输入内容后，复制当前值。",
+    "Edit the text before copying the current value."
+  ],
+  "CopyButtonCommand": [
+    "切换包管理器后同步更新命令与剪贴板内容。",
+    "Switch between two package managers before copying."
+  ],
+  "CopyButtonLabels": [
+    "分别设置复制前和成功后的按钮文字。",
+    "Give the action and its success state distinct labels."
+  ],
+  "CopyButtonRows": ["每一行独立反馈复制结果。", "Each copy action keeps its own feedback."],
+  "CopyButtonPayload": [
+    "预览与复制使用同一段带缩进的 JSON。",
+    "Preserve indentation and newlines in the copied JSON."
+  ],
+  "GridFit": [
+    "每列至少 145px，切换容器宽度观察自动换行。",
+    "Change the container width to fit columns of at least 145px."
+  ],
+  "GridGutters": [
+    "固定列间距，拖动滑块调整行间距。",
+    "Keep column gaps fixed while changing the row gap."
+  ],
+  "GridNest": ["两列布局右侧再分为两行。", "Nest two rows in the second column."],
+  "GridOrder": [
+    "选择一个模块置顶，其余项目保持顺序。",
+    "Pin a module first without sorting the rest."
+  ],
+  "GridSpanRows": [
+    "左侧封面跨两行，右侧并排显示内容。",
+    "Span two rows with a cover beside two details."
+  ],
+  "FlexJustify": [
+    "从起点、居中和终点三种方式对比主轴位置。",
+    "Compare start, center and end justification."
+  ],
+  "FlexAlign": [
+    "用三种不同高度的内容观察顶部、中线与底部对齐。",
+    "Compare different heights aligned at the top, center and bottom."
+  ],
+  "FlexColumn": ["同一组标签在水平与垂直方向切换。", "Change the flow of one group of tags."],
+  "FlexGrow": ["输入框填满除按钮外的剩余宽度。", "Let a field grow beside a fixed action."],
+  "FlexGap": [
+    "调整间距后标签自动换行。",
+    "Wrap when the chosen gap grows beyond the available width."
+  ],
+  "SpaceAxis": ["切换小图标和头像的对齐基线。", "Align a small icon against a larger avatar."],
+  "SpaceSep": ["用垂直分隔线区分导航和辅助操作。", "Separate navigation and utility actions."],
+  "SpaceNest": ["组内用小间距，组间留出更大空间。", "Use smaller gaps within related groups."],
+  "SpaceWrap": [
+    "用受限宽度包裹标签，新增项目后自动换行。",
+    "Add items inside a narrow row to see wrapping."
+  ],
+  "SpaceStretch": [
+    "纵向分组中让按钮对齐到相同宽度。",
+    "Stretch vertical actions to a common width."
+  ],
+  "LayoutTopNav": [
+    "切换顶部导航，正文保留相同页面结构。",
+    "Change the content from header navigation."
+  ],
+  "LayoutRight": ["按需在内容右侧显示属性区。", "Toggle a property panel next to the document."],
+  "LayoutInner": ["用内部布局为正文配置独立工具栏。", "Give a nested region its own toolbar."],
+  "LayoutScroll": [
+    "只滚动中间列表，保留页头和页脚。",
+    "Scroll the file list independently of the header and footer."
+  ],
+  "LayoutFooter": [
+    "从页脚调用保存操作，页头显示当前编辑状态。",
+    "Save from the footer and reflect unsaved edits in the header."
+  ],
+  "AspectRatioPortrait": [
+    "用 2 比 3 的画幅展示杂志封面。",
+    "Constrain a cover to a two-to-three portrait frame."
+  ],
+  "AspectRatioGallery": [
+    "不同内容统一在 4 比 3 的网格中。",
+    "Match the aspect of all tiles in a gallery."
+  ],
+  "AspectRatioFit": [
+    "拖动滑块，框内内容保持 16 比 9。",
+    "Resize a widescreen frame without changing its ratio."
+  ],
+  "AspectRatioBanner": [
+    "横幅内组合图标和标题，适应不同容器宽度。",
+    "Keep a compact label inside a wide banner."
+  ],
+  "AspectRatioCover": [
+    "比较同一张图完整显示与居中裁切的差异。",
+    "Compare contain and cover using the same image."
+  ],
+  "ScrollAreaSize": ["调节可视高度，内容超出后独立滚动。", "Resize the scroll viewport."],
+  "ScrollAreaJump": [
+    "用按钮滚动到最后一项，页面其余区域保持原位。",
+    "Move to the last entry inside the list."
+  ],
+  "ScrollAreaFilter": [
+    "筛选后列表高度随结果数量变化。",
+    "Shrink the viewport when fewer matches remain."
+  ],
+  "ScrollAreaSelect": [
+    "在列表中选择一项，在外部保留当前结果。",
+    "Keep the selected result visible outside the list."
+  ],
+  "ScrollAreaDual": [
+    "两个列表分别滚动，Tab 可切换焦点。",
+    "Use Tab to move focus between two scroll regions."
+  ],
+  "SplitterLimit": [
+    "拖到边缘时两侧各保留至少 30%。",
+    "Drag to either end while preserving a minimum share."
+  ],
+  "SplitterReset": ["拖动分隔条后用按钮恢复等分。", "Restore equal panes after dragging."],
+  "SplitterDirection": [
+    "在水平和垂直之间切换，保持当前比例。",
+    "Keep the ratio while changing orientation."
+  ],
+  "SplitterNested": [
+    "调整外侧宽度或内侧高度，两个分隔条独立工作。",
+    "Resize the outer column and inner rows separately."
+  ],
+  "SplitterPreview": [
+    "拉动分隔条调整可用空间，左侧编辑结果同步到右侧。",
+    "Split editing and preview with independent overflow."
+  ],
+  "AffixBoth": [
+    "滚动文件列表，标题和操作分别停靠上下边缘。",
+    "Pin a header and footer to opposite edges."
+  ],
+  "AffixGroups": [
+    "分组标题会在所属区域离开时让位。",
+    "Scroll between sections to replace the pinned heading."
+  ],
+  "AffixPick": ["滚动勾选后，顶部保持显示选中数量。", "Keep a running count while checking rows."],
+  "AffixToggle": [
+    "滚动到中间并切换停靠方向。",
+    "Switch the edge of a toolbar inside the scroll region."
+  ],
+  "AffixDelay": ["先滚过封面再观察工具栏停靠。", "Pass the cover to pin the toolbar."],
+  "WatermarkAngle": ["拖动滑块对比不同方向的水印。", "Rotate the repeating mark."],
+  "WatermarkGap": ["调整重复图案的间隔。", "Change the distance between repeated marks."],
+  "WatermarkOpacity": [
+    "调节水印强度，确保正文仍然清晰。",
+    "Balance mark opacity against text legibility."
+  ],
+  "WatermarkInteractive": [
+    "水印层不拦截输入、点击和焦点。",
+    "Edit the field and use the button through the watermark."
+  ],
+  "WatermarkScope": [
+    "切换预览版本，水印只应用在受限区域。",
+    "Apply the review mark to only one section."
+  ],
+  "CheckboxDisabled": [
+    "锁定已选项，同时保留其他选项的可操作状态。",
+    "Lock a selected item while keeping the other editable."
+  ],
+  "CheckboxConsent": ["勾选后开放下一步操作。", "Enable a continuation action after consent."],
+  "CheckboxSubmit": [
+    "表单提交时读取 inputValue，未选中时省略字段。",
+    "Read a custom value or omit the unchecked field."
+  ],
+  "CheckboxTodo": [
+    "勾选后以删除线标记完成，取消可恢复。",
+    "Check an item to strike through its text."
+  ],
+  "RadioDisable": ["不可用选项仍显示在列表中。", "Keep unavailable choices visible."],
+  "RadioFilter": [
+    "切换导出格式，预览文件后缀。",
+    "Update the extension when the export format changes."
+  ],
+  "RadioReset": ["通过外部按钮清空互斥选项。", "Clear a selected value using a separate control."],
+  "RadioRequired": [
+    "未选中时提交触发校验，选择后读取字段。",
+    "Require one choice before submitting."
+  ],
+  "SwitchLock": ["锁定时仍保留原来的开启状态。", "Keep the previous preference while locked."],
+  "SwitchTheme": ["只改变当前示例内面板的主题。", "Switch the theme of just one panel."],
+  "SwitchSync": ["两个入口绑定同一个通知偏好。", "Share one preference between two switches."],
+  "TextareaGrow": [
+    "输入多行或粘贴段落，删除后高度自动收回。",
+    "Type multiple lines and delete them to shrink the field."
+  ],
+  "TextareaReadonly": [
+    "对比可选中复制的只读内容和禁用字段。",
+    "Compare selectable read-only text with a disabled field."
+  ],
+  "TextareaTemplate": [
+    "一键插入反馈模板，保留已有文字。",
+    "Append a feedback template without replacing the draft."
+  ],
+  "TextareaFeedback": [
+    "忽略两端空格，写满五个字后才可提交。",
+    "Require five trimmed characters before submitting."
+  ],
+  "InputNumberDecimal": [
+    "按 0.25 调整，输出保留两位小数。",
+    "Increment by quarters and display two decimals."
+  ],
+  "InputNumberLimits": [
+    "到达 1 或 5 时对应按钮自动禁用。",
+    "Stop decrementing at 1 and incrementing at 5."
+  ],
+  "InputNumberNegative": ["从负数开始，跨过零点调节偏移。", "Move an offset through zero."],
+  "InputNumberPresets": ["预设数量与手动输入共享状态。", "Choose a common quantity or type one."],
+  "SliderVertical": [
+    "拖动三个独立通道，方向键可微调。",
+    "Drag or use arrow keys to adjust each channel."
+  ],
+  "SliderReverse": [
+    "切换增长方向，保留当前数值。",
+    "Reverse the track while keeping the chosen value."
+  ],
+  "SliderVolume": [
+    "静音后禁用滑动，恢复时保留之前的音量。",
+    "Mute the displayed level without losing the previous setting."
+  ],
+  "SliderBudget": [
+    "两个滑块相互限制，最小值不能超过最大值。",
+    "Link two bounds so the minimum never exceeds the maximum."
+  ],
+  "RateClear": ["点击清除恢复未评分状态。", "Return to an unrated state."],
+  "RateScale": [
+    "切换至三级评分时限制已有分数。",
+    "Clamp the previous score when moving to a shorter scale."
+  ],
+  "RateLabels": [
+    "选择星数后显示对应的评价文字。",
+    "Describe the selected score with a matching label."
+  ],
+  "RateAverage": ["分别打分后计算平均分。", "Combine independent scores into an average."],
+  "UploadBatch": [
+    "选择多个文件，移除时重新计算总大小。",
+    "Select several files and recalculate the total after removal."
+  ],
+  "UploadLock": ["选好文件后锁定，防止更改附件。", "Lock the selected attachments during review."],
+  "CheckboxGroupLimit": [
+    "到达上限后只禁用未选项。",
+    "Disable only the remaining options at the limit."
+  ],
+  "CheckboxGroupLocked": [
+    "全选和取消全选都保留锁定项。",
+    "Keep the mandatory option through select all and clear."
+  ],
+  "CheckboxGroupInvert": ["一键交换已选和未选项目。", "Swap the selected and unselected sets."],
+  "CheckboxGroupStack": ["在窄容器中按行排列选项。", "Stack options for narrow layouts."],
+  "CheckboxGroupSubmit": [
+    "取消全部勾选后提交，再任选一项清除提示。用 getAll 读取所有勾选值。",
+    "Clear all choices and submit. Selecting any option clears the error. Read all selected values with getAll."
+  ],
+  "ColorPickerTheme": [
+    "切换主色预览按钮效果。点击「应用主题」记录本次选择的色值。",
+    "Preview the button with different accents. Apply theme records the selected color."
+  ],
+  "ColorPickerPair": [
+    "分别选择文字和背景颜色，检查可读性。",
+    "Choose independent foreground and background colors."
+  ],
+  "ColorPickerHistory": ["保留最近选过的三个不同色值。", "Keep the last three distinct colors."],
+  "ColorPickerSubmit": ["用表单读取所选的十六进制色值。", "Submit the selected hex value."],
+  "DatePickerVariants": [
+    "对比小号描边、标准填充和大号无边框。",
+    "Compare outlined, filled and borderless triggers at three sizes."
+  ],
+  "DatePickerWeekdays": [
+    "禁用周末，按左右键跳过不可选日期。",
+    "Skip weekends during keyboard navigation."
+  ],
+  "DatePickerMarked": ["点选带圆点的日期查看活动。", "Select a marked date to see the event."],
+  "DatePickerDisplay": [
+    "点分隔日期只影响显示，提交保持原始格式。",
+    "Use dots in the display and keep the submitted ISO date."
+  ],
+  "DatePickerClear": [
+    "清空后显示必填提示，重新选择可恢复。",
+    "Clear the selection to show the required state."
+  ],
+  "DatePickerShortcuts": [
+    "以本地日历计算今天和明天，允许再调整。",
+    "Choose today or tomorrow in local time and refine the date."
+  ],
+  "TimePickerPairs": [
+    "设置同日时间段，结束时间须晚于开始时间。",
+    "Validate a same-day end time against the start."
+  ],
+  "TimePickerQuick": [
+    "使用常用时刻填充后仍可微调。",
+    "Start with a preset and adjust the minutes."
+  ],
+  "TimePickerLock": [
+    "关闭提醒时保留上次选择的时刻。",
+    "Keep the chosen time while notifications are off."
+  ],
+  "TimePickerSubmit": [
+    "时分秒通过同一个字段提交。",
+    "Submit hours, minutes and seconds as one field."
+  ],
+  "CascaderSearch": [
+    "先输入 UI，再在下一级搜索表格或树。",
+    "Search UI and then narrow its component list."
+  ],
+  "CascaderClear": ["清空某一级时保留上级选择。", "Clear a level while retaining its ancestors."],
+  "CascaderBlock": [
+    "标出不可访问的分支，保留其他选择。",
+    "Prevent access to one branch while leaving others available."
+  ],
+  "CascaderSize": [
+    "用开关切换大号与小号联动选择框。",
+    "Switch between compact and large selectors."
+  ],
+  "CascaderSubmit": [
+    "逐级选择完成后，按顺序读取同名字段。",
+    "Submit ordered keys after completing the path."
+  ],
+  "TransferAll": [
+    "使用按钮批量转移，也可单独移回。",
+    "Move the full set or return a single option."
+  ],
+  "TransferLimit": [
+    "最多移入两项，已选仍可移出。",
+    "Cap selections at two without blocking removal."
+  ],
+  "TransferTitles": [
+    "标题随移动操作实时更新剩余数量。",
+    "Reflect the current item counts in both headers."
+  ],
+  "TransferSubmit": ["按移入顺序读取目标列表中的值。", "Read selected keys in insertion order."],
+  "AutoCompleteDomain": [
+    "根据已输入的文件名补齐后缀。",
+    "Complete extensions for the current file name."
+  ],
+  "AutoCompleteRecent": [
+    "添加搜索词，再清空输入框查看历史记录。",
+    "Save a term locally and clear the field to see recent searches."
+  ],
+  "AutoCompleteSource": [
+    "切换分类时清空旧词并替换建议项。",
+    "Reset the text and change suggestions when switching category."
+  ],
+  "AutoCompleteMatch": [
+    "允许自由输入，仅匹配候选项后才可确认。",
+    "Allow typing but require a match to continue."
+  ],
+  "AutoCompleteSubmit": [
+    "输入建议列表之外的文字也能提交。",
+    "Submit either a suggestion or a new value."
+  ],
+  "PinInputSix": [
+    "试着粘贴 12 34-56。输入框会先去掉空格和连字符，保留六位数字。",
+    "Paste 12 34-56. Spaces and hyphens are removed before the six-digit limit is applied."
+  ],
+  "PinInputClear": ["清除已输入的数字并重新开始。", "Reset a controlled code and start again."],
+  "PinInputReveal": ["随时切换显隐，保留已输入的数字。", "Reveal and hide the same digits."],
+  "PinInputLength": [
+    "填满四位后开启下一步按钮。",
+    "Enable the next step once four digits are present."
+  ],
+  "PinInputSubmit": [
+    "表单要求四位数字，提交后仅反馈完整性。",
+    "Require four digits and report only completion."
+  ],
+  "TagInputPaste": [
+    "粘贴以逗号或换行分隔的标签，自动去重。",
+    "Paste comma or newline separated values and deduplicate."
+  ],
+  "TagInputFormat": ["新增标签统一转为小写并去重。", "Store lowercase tags without duplicates."],
+  "TagInputLock": ["锁定后不能移除或添加标签。", "Prevent edits and removal while locked."],
+  "TagInputSubmit": [
+    "按回车或中英文逗号确认标签。输入框为空时再按回车，即可提交所有标签。",
+    "Add a tag with Enter or a comma. Press Enter with an empty input to submit all tags."
+  ],
+  "CardDetails": ["卡片页脚控制附加信息的显隐。", "Use the footer to reveal additional details."],
+  "CardProfile": ["在头像旁直接关注或取消关注成员。", "Toggle following from a member card."],
+  "CardInline": ["把设置项和受控状态放在同一张卡片中。", "Keep a setting and its status together."],
+  "TagDot": ["文字和颜色同时表示当前进度。", "Combine text and dots to indicate status."],
+  "TagAdd": [
+    "输入名称后新增标签，重复值不可添加。",
+    "Add unique labels and remove them individually."
+  ],
+  "TagExclusive": ["切换范围，同一时间保留一个选中项。", "Keep one filter selected at a time."],
+  "AvatarImage": ["使用本地图案填充圆形和方形头像。", "Crop the same local graphic to two shapes."],
+  "AvatarFailed": [
+    "模拟图片加载失败时回退到用户名，再切换恢复图片。",
+    "Toggle a failed image to test recovery and initials."
+  ],
+  "AvatarTones": ["通过语义色区分不同角色。", "Use distinct avatar tones for team roles."],
+  "AvatarProfile": ["悬停或聚焦头像，查看成员详细资料。", "Hover or focus to see contact details."],
+  "BadgeCap": ["相同数量采用不同的截断阈值。", "Compare overflow thresholds for the same count."],
+  "BadgeZero": ["切换零值徽标的保留策略。", "Toggle whether to show a zero count."],
+  "BadgePresence": [
+    "用角标颜色与状态文字区分在线和离线。",
+    "Show an avatar with a labeled presence dot."
+  ],
+  "BadgeTone": ["用不同颜色区分消息类型。", "Separate notification types with semantic colors."],
+  "BadgeFilter": ["完成任务后徽标自动显示剩余数量。", "Update the badge from the remaining tasks."],
+  "TreeStrict": [
+    "父子节点独立记录，勾选目录不会全选文件。",
+    "Check folders independently of files."
+  ],
+  "TreeLimit": ["勾选两个文件后，其他文件自动禁用。", "Choose at most two files."],
+  "TreeLines": ["切换辅助线，比较深层目录的辨识度。", "Toggle guides for a nested folder."],
+  "StatisticLarge": [
+    "按当前语言切换原数和紧凑表示。",
+    "Compare the full and localized compact number."
+  ],
+  "StatisticTrend": [
+    "对比增长和下降时的符号和颜色。",
+    "Compare signed changes in opposite directions."
+  ],
+  "StatisticPct": ["拖动滑块实时更新小数百分比。", "Adjust a fractional percentage with a slider."],
+  "StatisticLocale": ["比较中文与英文紧凑计数的单位。", "Compare compact units across locales."],
+  "StatisticCalc": [
+    "调整数量后展示含两位小数的合计。",
+    "Adjust the quantity to recalculate a total."
+  ],
+  "DescriptionsCols": [
+    "通过开关在单列和双列之间切换。",
+    "Switch between a single column and two columns."
+  ],
+  "DescriptionsRich": [
+    "在值区域嵌入头像、标签和链接。",
+    "Render an avatar, status tag and link as field values."
+  ],
+  "DescriptionsMask": ["按需展开示例邮箱。", "Show or conceal the sample email."],
+  "DescriptionsEdit": [
+    "在原地编辑可修改字段，版本号保持只读。",
+    "Edit a name in place while the version stays read-only."
+  ],
+  "DescriptionsMore": [
+    "初始隐藏次要属性，按需查看全部。",
+    "Start with essential details and reveal secondary properties."
+  ],
+  "TimelineSteps": [
+    "区分已完成、当前和等待中的节点。",
+    "Separate completed, current and pending events."
+  ],
+  "TimelineAdd": ["每次保存后向时间线追加一个版本。", "Add a revision with each save."],
+  "TimelineSort": [
+    "切换时间顺序，源数据保持不变。",
+    "Change display order without changing the source."
+  ],
+  "TimelineRetry": [
+    "模拟重试并更新最后一个节点。",
+    "Retry the final step and update its status locally."
+  ],
+  "TimelineFilter": [
+    "筛选后保留原始时间和先后顺序。",
+    "Show only milestones and preserve timestamps."
+  ],
+  "CollapseBatch": ["从外部控制所有面板的展开状态。", "Control the entire set of expanded panels."],
+  "CollapseForm": [
+    "收起再展开，输入内容仍保留。",
+    "Collapse a field without discarding its draft."
+  ],
+  "CollapseNested": [
+    "子面板独立控制，父级只控制整组可见性。",
+    "Toggle children independently inside a parent panel."
+  ],
+  "CollapseSearch": [
+    "输入名称筛选面板，搜索时自动展开符合条件的内容。",
+    "Filter panel names and expand the matches."
+  ],
+  "CollapseConditional": ["勾选后才能打开高级选项。", "Unlock a protected group of settings."],
+  "CarouselAuto": [
+    "开启后每两秒切换，悬停、聚焦或系统减少动态效果时暂停。",
+    "Enable a two-second cycle. Hover, focus and reduced motion pause it."
+  ],
+  "CarouselCount": [
+    "隐藏圆点，用当前位置和总数表示进度。",
+    "Replace dots with an external position counter."
+  ],
+  "CarouselCards": [
+    "组合不同图标与标题，聚焦控制按钮后按方向键切换。",
+    "Browse rich content using arrows while controls have focus."
+  ],
+  "CarouselJump": [
+    "点击缩略图直接定位，翻页时同步当前标记。",
+    "Jump to a slide from its thumbnail."
+  ],
+  "CarouselDynamic": [
+    "删除最后一页时同步修正当前页索引。",
+    "Clamp the current index when removing the last slide."
+  ],
+  "CalendarWork": ["从周五按右方向键直接进入周一。", "Press Right on Friday to jump to Monday."],
+  "CalendarRange": [
+    "切换预设区间，对比首尾和中间日期。",
+    "Switch between two marked ranges and compare endpoints."
+  ],
+  "CalendarStart": [
+    "选择周日或周一作为第一列。",
+    "Change the first weekday without changing the date."
+  ],
+  "CalendarPlanner": [
+    "点选有标记的日期查看对应日程。",
+    "Choose a marked date to display its agenda."
+  ],
+  "AvatarGroupSizes": ["用统一尺寸调整整组头像。", "Resize all avatars in one group."],
+  "AvatarGroupExpand": [
+    "在折叠摘要和完整名单之间切换。",
+    "Expand the remaining members with a switch."
+  ],
+  "AvatarGroupInvite": ["勾选成员后头像组立即更新。", "Update avatars from selected names."],
+  "AvatarGroupMixed": [
+    "同时展示图片、文字与不同角色颜色。",
+    "Mix local images and text fallbacks."
+  ],
+  "AvatarGroupTeam": ["悬停或聚焦头像组查看完整名单。", "Hover or focus to read the full roster."],
+  "ListDense": ["对比普通与紧凑行高。", "Switch density without changing the data."],
+  "ListFilter": ["按标题过滤，无匹配时提供清空操作。", "Filter titles and clear an empty search."],
+  "ListMore": ["保留已有行，分批追加数据。", "Append a batch without resetting the visible rows."],
+  "ListTodo": [
+    "在行尾勾选并同步顶部完成数。",
+    "Track completion from the checkboxes at the end of each row."
+  ],
+  "ListSort": ["按名称升降序排列，不改变初始数据。", "Sort by title in either direction."],
+  "ImageFallback": [
+    "切换失效地址以验证自定义占位和恢复加载。",
+    "Toggle an invalid image and recover with the original source."
+  ],
+  "ImageModes": [
+    "对比裁切、等比缩放和拉伸。",
+    "Compare cover, contain and fill in identical frames."
+  ],
+  "ImageSize": ["调整宽度后保持原始比例。", "Adjust width and preserve the original ratio."],
+  "ImageSwitch": [
+    "选择不同的缩略图，点击预览放大当前图。",
+    "Choose a thumbnail and preview it in a dialog."
+  ],
+  "ImageDeferred": ["点击后再挂载图片，隐藏时保留说明。", "Mount the image only after a request."],
+  "CodeBlockFocus": [
+    "切换需要关注的代码行，复制仍保留全文。",
+    "Move emphasis without changing the copied source."
+  ],
+  "CodeBlockWrap": [
+    "在横向滚动和自动换行之间切换。",
+    "Switch between horizontal scrolling and wrapping."
+  ],
+  "CodeBlockLanguage": [
+    "在两种格式之间切换同一份配置。",
+    "Toggle between two configuration formats."
+  ],
+  "CodeBlockLive": [
+    "调整圆角后复制对应的 CSS 变量。",
+    "Generate a CSS custom property from a slider."
+  ],
+  "CodeBlockView": [
+    "切换源码和渲染效果，比较属性与外观。",
+    "Compare markup with its rendered result."
+  ],
+  "CountdownStart": [
+    "点击后开始，计时结束可再次启动。",
+    "Start a fresh timer when the previous one ends."
+  ],
+  "CountdownPreset": [
+    "切换预设时重新计算剩余时间。",
+    "Restart the countdown when the duration changes."
+  ],
+  "CountdownResend": [
+    "模拟发送后短暂锁定按钮，结束后恢复。",
+    "Start a local cooldown and re-enable the action."
+  ],
+  "CountdownHours": [
+    "对比相同时长下小时位的显示差异。",
+    "Compare the same duration with and without the hours field."
+  ],
+  "CountdownMulti": ["分开控制两个倒计时的暂停状态。", "Pause each timer independently."],
+  "FileCardUnits": ["按字节数自动选择大小单位。", "Select a readable unit from byte counts."],
+  "FileCardIcons": [
+    "为代码、文档和文件夹设置不同图标。",
+    "Identify file types with different icons."
+  ],
+  "FileCardLocal": [
+    "读取本地文件名称和大小，内容保留在浏览器中。",
+    "Display file metadata locally without uploading."
+  ],
+  "FileCardUndo": ["移除后允许从当前列表恢复文件。", "Restore a removed attachment in memory."],
+  "FileCardLong": [
+    "观察狭窄区域中长文件名与操作的排列。",
+    "Keep the download action available beside a long name."
+  ],
+  "DialogGuard": [
+    "关闭开关后点击遮罩不会丢失草稿，仍可按 Esc 退出。",
+    "Protect the draft from backdrop clicks and keep Escape available."
+  ],
+  "DialogWizard": [
+    "在同一对话框中填写名称并预览，返回时保留草稿。",
+    "Preview a draft and return to edit without losing it."
+  ],
+  "DialogScroll": [
+    "在固定的标题和操作间独立滚动正文。",
+    "Scroll a long body between the title and actions."
+  ],
+  "DialogBusy": [
+    "保存中显示等待状态并阻止重复点击，使用本地模拟。",
+    "Use a local delay to prevent double submission."
+  ],
+  "DrawerSizes": [
+    "选择小、中、大三种规格，窄屏时最大宽度受视口限制。",
+    "Compare three drawer widths constrained to the viewport."
+  ],
+  "DrawerProfile": [
+    "从当前行打开成员详情，关闭后仍回到原列表。",
+    "Inspect a member without leaving the list."
+  ],
+  "DrawerDraft": [
+    "取消时丢弃未保存修改，再次打开从已保存值开始。",
+    "Discard edits on cancel and start from the saved value next time."
+  ],
+  "DrawerNested": [
+    "打开二次确认，按 Esc 可逐层退出。",
+    "Open a nested confirmation and dismiss one layer at a time."
+  ],
+  "MessageCopy": ["按照剪贴板操作结果展示反馈。", "Report the actual result of copying."],
+  "MessageUndo": ["归档后从消息内恢复。", "Archive and restore from the feedback message."],
+  "MessageProgress": [
+    "只更新一处状态，避免重复提示。",
+    "Change the existing status when local work finishes."
+  ],
+  "MessageCount": [
+    "连续点击时合并计数，避免重复渲染消息。",
+    "Combine repeated actions into one counter."
+  ],
+  "MessageValidation": [
+    "输入有效邮箱格式后切换反馈。",
+    "Update feedback when the sample address includes an at sign."
+  ],
+  "NotificationPersistent": [
+    "省略关闭回调，让通知持续可见。",
+    "Omit dismissal for a persistent message."
+  ],
+  "NotificationTimed": [
+    "打开后显示剩余时间，也可立即关闭。",
+    "Trigger a timed notification with manual dismissal."
+  ],
+  "NotificationTask": [
+    "推进本地模拟任务，同步更新进度和标题。",
+    "Advance a sample job and update its title and progress."
+  ],
+  "NotificationRich": [
+    "在通知内放入发件人头像和简短摘要。",
+    "Show the sender and a short summary."
+  ],
+  "NotificationRead": [
+    "将通知标记为已读后保留原始内容。",
+    "Acknowledge the notice while retaining the text."
+  ],
+  "LoadingInline": [
+    "将小尺寸指示器与简短状态放在一行。",
+    "Pair a compact spinner with a short status."
+  ],
+  "LoadingPanel": [
+    "仅遮罩当前面板，不影响外部开关。",
+    "Block just the preview panel while loading."
+  ],
+  "LoadingSubmit": [
+    "等待期间锁定表单操作并给出文字提示。",
+    "Lock the field and action until the simulated save completes."
+  ],
+  "LoadingCancel": ["在等待阶段手动结束本地演示。", "Let the user stop a pending indicator."],
+  "LoadingDelayed": [
+    "等待超过 300ms 才出现，切换速度比较效果。",
+    "Delay feedback by 300ms to avoid flashing during fast requests."
+  ],
+  "TooltipIcons": [
+    "给操作附加解释，键盘聚焦同样可见。",
+    "Expose the same hint to pointer and keyboard users."
+  ],
+  "TooltipAlign": ["比较起始、居中和末端三种对齐。", "Compare start, center and end alignment."],
+  "TooltipText": ["限定提示框宽度，供长文本自动换行。", "Constrain long text to a narrow tooltip."],
+  "TooltipDisabled": [
+    "关闭帮助后禁用触发器。",
+    "Disable the hint trigger when help is turned off."
+  ],
+  "TooltipCount": [
+    "改变数量后，悬停查看最新选中数。",
+    "Hover after changing the quantity to see the new count."
+  ],
+  "PopoverPlacement": [
+    "分别打开上方起点与下方末端弹层。",
+    "Compare preferred edges and alignments."
+  ],
+  "PopoverCopy": ["在弹层内复制项目编号。", "Copy the project ID in the panel."],
+  "PopoverEdit": [
+    "弹层内修改数值，外部预览实时更新。",
+    "Update a quantity without leaving the preview."
+  ],
+  "PopoverDisabled": ["切换权限决定能否打开面板。", "Gate access to the panel with a switch."],
+  "PopoverHelp": ["把相关文档组织在一个窄面板中。", "Collect related links in a compact panel."],
+  "PopconfirmCancel": [
+    "点击取消和确认按钮分别反馈处理结果。",
+    "Track cancel and confirm independently."
+  ],
+  "PopconfirmGuard": [
+    "有未保存的修改时才弹出确认。",
+    "Ask for confirmation only when changes are pending."
+  ],
+  "PopconfirmBatch": [
+    "未选择时禁用，选中后在提示中显示数量。",
+    "Disable the action until there is a selection and show its count."
+  ],
+  "PopconfirmPlacement": [
+    "优先显示在触发器下方并居中对齐。",
+    "Prefer a centered panel below the trigger."
+  ],
+  "PopconfirmBusy": [
+    "确认后启动本地模拟，在完成前锁定操作。",
+    "Lock the trigger during a simulated request."
+  ],
+  "AlertTones": ["对比同一布局下的四种提示状态。", "Compare four alert tones in one layout."],
+  "AlertAction": [
+    "在提示内完成重试后更新状态。",
+    "Retry from an alert and replace it with success."
+  ],
+  "AlertBanner": [
+    "用通栏公告展示版本更新。宽度不足时，详情链接会移到标题下方。",
+    "Show a full-width announcement. The guide link wraps below the title on narrow screens."
+  ],
+  "AlertLive": ["输入超出建议长度时显示警告。", "Warn when a short name becomes too long."],
+  "AlertDetails": ["折叠技术信息，仅在需要时查看。", "Reveal diagnostic details on demand."],
+  "ResultSuccess": ["在完成页提供下一步入口。", "Offer a next step after completion."],
+  "ResultWarning": ["只重试未完成的任务。", "Retry only the remaining job."],
+  "ResultMissing": ["用自定义图标和返回入口说明空路径。", "Show an unknown page with a way back."],
+  "ResultPermission": [
+    "提交模拟申请后更新结果内容。",
+    "Switch to a pending state after a local request."
+  ],
+  "ResultReceipt": ["在结果页附带可复制的记录编号。", "Add a copyable receipt identifier."],
+  "ProgressTotal": ["以任务数量为分母换算进度。", "Calculate completion as a share of the total."],
+  "ProgressFormat": [
+    "完成时将百分比改为结果文案。",
+    "Replace the percentage with a completion label."
+  ],
+  "ProgressSize": ["对比细线、常规和加粗轨道。", "Compare three track thicknesses."],
+  "ProgressStates": [
+    "用文字和颜色表达完成、暂停与失败。",
+    "Pair colors with explicit task states."
+  ],
+  "ProgressToggle": [
+    "在条形和环形之间切换并共享进度。",
+    "Keep the value while switching from a bar to a ring."
+  ],
+  "SkeletonAvatar": ["用头像和两行文字模拟成员信息。", "Reserve space for a member summary."],
+  "SkeletonMotion": ["按偏好关闭加载动画。", "Turn off the shimmer animation."],
+  "SkeletonRows": ["用滑块模拟不同长度的段落。", "Adjust the number of placeholder lines."],
+  "SkeletonList": ["为三行列表提前保留位置。", "Reserve space for three list rows."],
+  "SkeletonCard": [
+    "保留卡片标题，仅替换内容区域。",
+    "Hold the card title steady while loading body content."
+  ],
+  "EmptyFilter": ["清空当前条件以重新显示记录。", "Clear an active filter to recover the list."],
+  "EmptyOffline": ["重新连接后恢复本地示例列表。", "Restore a sample row after reconnecting."],
+  "EmptyFolder": ["在空文件夹内提供添加文件入口。", "Choose a local file to populate the folder."],
+  "EmptyInbox": [
+    "移除最后一项后自动切换为空状态。",
+    "Show an empty state after dismissing the last notification."
+  ],
+  "EmptyGuide": [
+    "为首次使用的页面提供说明与文档入口。",
+    "Guide first-time visitors to relevant documentation."
+  ],
+  "MenuHorizontal": ["小屏宽度不足时自动换行。", "Wrap horizontal items when space is limited."],
+  "MenuIcons": ["为每个菜单项配对一个语义图标。", "Pair each destination with a distinct icon."],
+  "MenuDisabled": [
+    "启用并选中 Motion，再将它禁用。当前项会回到第一个可用入口。",
+    "Enable and select Motion, then disable it. The first available item becomes current."
+  ],
+  "MenuFilter": ["只显示与关键词匹配的入口。", "Limit a long menu to matching names."],
+  "MenuSync": ["顶部菜单与竖向菜单共享当前项。", "Synchronize horizontal and vertical navigation."],
+  "TabsDisabled": [
+    "中间页签不可用时用左右键跳过。",
+    "Skip the disabled middle tab with the arrow keys."
+  ],
+  "TabsDrafts": [
+    "在不同页签输入文字，切换回来仍保留各自内容。",
+    "Keep independent text while switching tabs."
+  ],
+  "TabsShape": [
+    "切换外观时保留当前选中的页签。",
+    "Retain the active tab while changing the design."
+  ],
+  "BreadcrumbSlash": ["切换斜杠与点号分隔。", "Switch between slash and dot separators."],
+  "BreadcrumbShorten": [
+    "收起长路径中的中间层级，按需展开。",
+    "Hide intermediate folders in a long hierarchy."
+  ],
+  "BreadcrumbCurrent": [
+    "末级即使传入链接也保留为当前页文字。",
+    "Keep the final segment as current text even with an href."
+  ],
+  "BreadcrumbWorkspace": [
+    "只更新工作区层级，后续页面保持一致。",
+    "Change just the workspace segment."
+  ],
+  "BreadcrumbHeading": [
+    "在标题上方展示所属目录。",
+    "Place a short hierarchy above the page title."
+  ],
+  "DropdownSelected": ["选项右侧显示当前选择的勾选标记。", "Mark the active choice with a check."],
+  "DropdownDisabled": [
+    "禁用中间项，用方向键验证焦点跳转。",
+    "Use the keyboard to skip a disabled option."
+  ],
+  "DropdownAbove": [
+    "展开较宽的菜单并让末端与触发器对齐。",
+    "Align a wider menu to the end above the trigger."
+  ],
+  "DropdownLocked": ["解除锁定后可选择命令。", "Unlock the trigger before choosing a command."],
+  "DropdownDynamic": [
+    "选中后将最近使用的命令移到第一项。",
+    "Move the most recent selection to the top."
+  ],
+  "SegmentedIcons": ["为每个视图提供可识别的图标和文字。", "Pair view names with icons."],
+  "SegmentedDisabled": [
+    "方向键可在可选项之间移动。",
+    "Move between enabled options with the keyboard."
+  ],
+  "SegmentedLock": [
+    "在只读模式下保留当前选中项。",
+    "Keep the selection visible when interaction is locked."
+  ],
+  "SegmentedMetric": [
+    "选择统计周期时更新对应数值。",
+    "Change the metric with the selected period."
+  ],
+  "SegmentedDynamic": [
+    "删除当前项时回退到有效选项。",
+    "Fall back to a valid selection when an option disappears."
+  ],
+  "StepsStatus": [
+    "模拟第二步失败，重试后切换到完成状态。",
+    "Retry the second step to mark the last one complete."
+  ],
+  "StepsDots": [
+    "隐藏编号并保留当前进度，可点击步骤文字。",
+    "Replace numbers with dots while keeping clickable labels."
+  ],
+  "StepsAxis": ["比较水平与竖向排列，保留当前步骤。", "Keep the step while switching orientation."],
+  "StepsPercent": ["步骤与进度条共享状态。", "Update the progress bar from the selected step."],
+  "AnchorPanel": [
+    "点击目录定位到容器内部，页面位置保持不变。",
+    "Jump between sections without scrolling the document."
+  ],
+  "AnchorTracking": [
+    "直接滚动下方内容，当前目录项自动更新。",
+    "Scroll the panel manually to follow the active item."
+  ],
+  "AnchorToggle": [
+    "切换横排与竖排，不改变阅读位置。",
+    "Switch navigation orientation without losing the reading position."
+  ],
+  "AnchorDynamic": [
+    "添加或移除附录，同步更新目录和章节。",
+    "Toggle an appendix in both content and navigation."
+  ],
+  "AnchorCombined": [
+    "目录和返回顶部按钮控制同一滚动容器。",
+    "Share one scroll region between a table of contents and a return button."
+  ],
+  "BackTopThreshold": [
+    "向下滚动超过 60px 后显示返回按钮。",
+    "Reveal the button after scrolling 60px."
+  ],
+  "BackTopMotion": [
+    "对比平滑和即时返回，遵守减少动态效果偏好。",
+    "Compare smooth and instant scrolling with reduced motion support."
+  ],
+  "BackTopReading": [
+    "滚动后观察进度变化，返回时恢复为零。",
+    "Track reading progress as the view returns to the top."
+  ],
+  "BackTopPair": [
+    "左右两个按钮只控制各自的列表。",
+    "Return each list to its own starting position."
+  ],
+  "BackTopSticky": [
+    "滚动时按钮固定在容器下边缘。",
+    "Keep the return button at the bottom edge of a local region."
+  ],
+  "CommandAlias": [
+    "输入 palette 或颜色匹配主题命令。",
+    "Search for palette or 颜色 to find the theme command."
+  ],
+  "CommandHistory": ["执行后将最近使用的命令移到顶部。", "Promote the last command on next open."],
+  "CommandLimit": [
+    "最多列出三项，输入后从完整集合中重新筛选。",
+    "Show up to three matches after filtering the full set."
+  ],
+  "CommandEmpty": [
+    "输入不存在的分支名，查看自定义提示。",
+    "Enter an unknown branch for a custom no-result hint."
+  ],
+  "CommandTheme": [
+    "用键盘选择配色命令，修改局部预览。",
+    "Choose a command with the keyboard and update the local theme."
+  ],
+  "PageHeaderPath": ["在页头上方保留父级路径。", "Connect a page title to its parent path."],
+  "PageHeaderBadge": [
+    "在标题旁显示当前内容的发布状态。",
+    "Show the current publishing state next to the title."
+  ],
+  "PageHeaderSearch": [
+    "使用页头输入框筛选当前列表。",
+    "Filter the current list with a compact search field."
+  ],
+  "PageHeaderModes": [
+    "编辑时更换主操作按钮，保存后同步页头名称。",
+    "Switch header actions and commit the new title."
+  ],
+  "PageHeaderTabs": [
+    "使用页签切换子页面，页头同步当前位置。",
+    "Reflect the active tab in a shared header."
+  ]
+}
