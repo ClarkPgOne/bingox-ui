@@ -1,4 +1,4 @@
-import { derived, nextTick, onCleanup } from 'bingox'
+import { derived, effect, nextTick, onCleanup } from 'bingox'
 import { Input, type FieldProps, type Model } from './forms'
 import { Icon } from './icon'
 import { attachMenu } from './popup'
@@ -91,7 +91,18 @@ export function Tree(p: TreeProps) {
   let error: string[] = []
   let busy: string[] = []
   const pending = new Map<string, AbortController>()
-  onCleanup(() => pending.forEach((c) => c.abort()))
+  // Loaded and reordered nodes belong to one parent data set only.
+  effect(() => {
+    void p.nodes
+    local = undefined
+    busy = []
+    error = []
+    refs.drag = undefined
+    onCleanup(() => {
+      pending.forEach((request) => request.abort())
+      pending.clear()
+    })
+  })
   const selected = derived(() => p.checkedKeys ?? current)
   const rows = derived(() =>
     flatten(local ?? p.nodes, !!p.expanded, toggled, query.trim().toLocaleLowerCase()),
@@ -126,8 +137,10 @@ export function Tree(p: TreeProps) {
         if (!req.signal.aborted) error = [...error, k]
         return
       } finally {
-        pending.delete(k)
-        busy = busy.filter((v) => v !== k)
+        if (pending.get(k) === req) {
+          pending.delete(k)
+          busy = busy.filter((v) => v !== k)
+        }
       }
       if (row.open) {
         focus(index)
@@ -153,7 +166,7 @@ export function Tree(p: TreeProps) {
         ? selected.filter((k) => !rowKeys(row).includes(k))
         : [...new Set([...selected, ...rowKeys(row)])]
       : [key(row.node)]
-    current = next
+    if (p.checkedKeys === undefined) current = next
     p.onCheckedChange?.(next)
     p.onSelect?.(row.node)
   }
@@ -206,9 +219,12 @@ export function Tree(p: TreeProps) {
     if (delta && p.draggable && e.altKey) {
       const siblings = rows.filter((r) => r.parent === row.parent)
       move(row, siblings[siblings.indexOf(row) + delta])
-    } else if (delta) focus(i + delta)
-    else if (e.key === 'Home' || e.key === 'End') focus(e.key === 'Home' ? 0 : rows.length - 1)
-    else if (e.key === 'ArrowRight' && row.folder) row.open ? focus(i + 1) : void toggle(row)
+    } else if (delta || e.key === 'Home' || e.key === 'End') {
+      const step = delta || (e.key === 'Home' ? 1 : -1)
+      let next = delta ? i + delta : step > 0 ? 0 : rows.length - 1
+      while (rows[next]?.node.disabled) next += step
+      if (rows[next]) focus(next)
+    } else if (e.key === 'ArrowRight' && row.folder) row.open ? focus(i + 1) : void toggle(row)
     else if (e.key === 'ArrowLeft')
       row.open && row.folder
         ? void toggle(row)

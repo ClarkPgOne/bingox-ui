@@ -1,15 +1,20 @@
 import { Select } from './select'
 import { useConfig, useText } from './config'
-import { derived, nextTick, onCleanup, type Child } from 'bingox'
+import { derived, effect, nextTick, onCleanup, type Child } from 'bingox'
 import type { Model } from './forms'
 import { Icon, type IconName } from './icon'
 import { attachMenu } from './popup'
 
 export type NavProps = Model<string> & { items: string[]; label?: string; disabledItems?: string[] }
-function availableItem(p: NavProps, current: string) {
-  if (p.value != null) return p.value
-  if (p.items.includes(current) && !p.disabledItems?.includes(current)) return current
-  return p.items.find((item) => !p.disabledItems?.includes(item)) ?? ''
+function availableItem(p: NavProps, current: string, submenus?: Record<string, string[]>) {
+  const value = p.value ?? current
+  const enabled = (item: string) => !p.disabledItems?.includes(item)
+  if (
+    enabled(value) &&
+    p.items.some((item) => enabled(item) && (item === value || submenus?.[item]?.includes(value)))
+  )
+    return value
+  return p.items.find(enabled) ?? ''
 }
 function neighbor(e: KeyboardEvent, items: HTMLButtonElement[], vertical: boolean) {
   const index = items.indexOf(e.target as HTMLButtonElement)
@@ -33,7 +38,11 @@ export function Menu(
 ) {
   let current = p.defaultValue ?? ''
   let open: string[] = []
-  const selected = derived(() => availableItem(p, current))
+  const selected = derived(() => availableItem(p, current, p.submenus))
+  function choose(item: string) {
+    if (p.value === undefined) current = item
+    p.onUpdateValue?.(item)
+  }
   return (
     <nav
       aria-label={p.label}
@@ -62,8 +71,7 @@ export function Menu(
                 open = open.includes(item) ? open.filter((v) => v !== item) : [...open, item]
                 return
               }
-              current = item
-              p.onUpdateValue?.(item)
+              choose(item)
             }}
           >
             {p.icons?.[i] && <Icon name={p.icons[i]} size={15} />}
@@ -77,12 +85,9 @@ export function Menu(
               <button
                 class="bx-submenu"
                 type="button"
-                aria-current={(p.value ?? current) === sub ? 'page' : undefined}
+                aria-current={selected === sub ? 'page' : undefined}
                 disabled={p.disabledItems?.includes(sub)}
-                onClick={() => {
-                  current = sub
-                  p.onUpdateValue?.(sub)
-                }}
+                onClick={() => choose(sub)}
               >
                 {sub}
               </button>
@@ -257,15 +262,18 @@ export function Tabs(
                 const list = (e.currentTarget as HTMLElement).parentElement!
                 const i = p.items.indexOf(item) + (e.key === 'ArrowRight' ? 1 : -1)
                 reorder(item, p.items[i])
-                nextTick().then(() => list.querySelectorAll('button')[i]?.focus())
+                nextTick().then(() => {
+                  const index = p.items.indexOf(item)
+                  if (index >= 0) list.querySelectorAll('button')[index]?.focus()
+                })
               }}
               disabled={p.disabledItems?.includes(item)}
               tabindex={selected === item ? 0 : -1}
               aria-selected={selected === item}
               onClick={(e) => {
                 e.currentTarget.focus({ preventScroll: true })
-                if (item === selected) reveal(e.currentTarget.parentElement!)
-                current = item
+                if (item === selected) return reveal(e.currentTarget.parentElement!)
+                if (p.value === undefined) current = item
                 p.onUpdateValue?.(item)
               }}
             >
@@ -576,6 +584,9 @@ export function Dropdown(p: {
   const id = 'bx-dropdown-' + ++dropdownSequence
   const refs = {} as { trigger: HTMLButtonElement }
   let open = false
+  effect(() => {
+    if (p.disabled || !p.items.length) open = false
+  })
   function dismiss() {
     open = false
     refs.trigger.focus({ preventScroll: true })
@@ -653,7 +664,7 @@ export function Dropdown(p: {
               aria-pressed={p.selected == null ? undefined : p.selected === item}
               onClick={() => {
                 dismiss()
-                p.onSelect(item)
+                if (!p.disabled) p.onSelect(item)
               }}
             >
               {item}

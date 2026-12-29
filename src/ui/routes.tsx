@@ -3,6 +3,7 @@ import { derived, effect, onCleanup, type Child } from 'bingox'
 import { Icon, type IconName } from './icon'
 import { Button } from './basic'
 import { Dialog } from './feedback'
+import { onFormReset, updateRadio, useValueModel } from './model'
 import type { Option, Model } from './forms'
 
 export function Segmented(
@@ -13,7 +14,17 @@ export function Segmented(
     disabled?: boolean
   },
 ) {
-  let current = p.defaultValue ?? p.options.find((o) => !o.disabled)?.value
+  const model = useValueModel(p, p.defaultValue ?? p.options.find((o) => !o.disabled)?.value ?? '')
+  function available(value: string) {
+    if (p.value !== undefined || p.options.some((o) => !o.disabled && o.value === value))
+      return value
+    return p.options.find((o) => !o.disabled)?.value
+  }
+  const selected = derived(() => available(model.value))
+  function update(event: Event) {
+    const input = event.currentTarget as HTMLInputElement
+    if (input.value !== selected) updateRadio(input, model, input.value)
+  }
   const name = 'bx-segment-' + ++serial
   return (
     <div
@@ -26,14 +37,21 @@ export function Segmented(
         <label>
           <input
             type="radio"
-            checked={(p.value ?? current) === o.value}
+            checked={selected === o.value}
             name={name}
             value={o.value}
             disabled={p.disabled || o.disabled}
-            onChange={() => {
-              current = o.value
-              p.onUpdateValue?.(o.value)
-            }}
+            onInput={update}
+            onChange={update}
+            ref={(el) =>
+              onFormReset(
+                el,
+                () => {
+                  el.defaultChecked = available(model.resetValue) === o.value
+                },
+                model.reset,
+              )
+            }
           />
           {o.icon && <Icon name={o.icon} size={15} />}
           {o.label}
@@ -54,7 +72,7 @@ export function Steps(
   },
 ) {
   let current = p.defaultValue ?? 0
-  const index = derived(() => p.value ?? current)
+  const index = derived(() => Math.min(p.items.length - 1, Math.max(0, p.value ?? current)))
   return (
     <ol
       class="bx-steps"
@@ -78,7 +96,8 @@ export function Steps(
             <button
               type="button"
               onClick={() => {
-                current = i
+                if (index === i) return
+                if (p.value === undefined) current = i
                 p.onUpdateValue?.(i)
               }}
             >
@@ -171,6 +190,7 @@ export function BackTop(p: {
   }
   effect(() => {
     const limit = p.threshold ?? 0
+    void p.target
     function check() {
       const el = get()
       visible = !!el && (el instanceof HTMLElement ? el.scrollTop : window.scrollY) >= limit
@@ -216,7 +236,7 @@ export function Command(p: {
   const local = useText()
   let open = false
   let text = ''
-  let active = 0
+  let cursor = 0
   const list = derived(() =>
     p.items
       .filter((item) =>
@@ -226,6 +246,7 @@ export function Command(p: {
       )
       .slice(0, p.limit),
   )
+  const active = derived(() => (cursor < list.length ? cursor : 0))
   const ref = {} as { input: HTMLInputElement }
   const id = 'bx-command-' + ++serial
   function choose(i: number) {
@@ -235,13 +256,17 @@ export function Command(p: {
     p.onSelect(s)
   }
   function keys(e: KeyboardEvent) {
-    if (e.isComposing || !list.length) return
+    if (e.isComposing) return
+    if (!list.length) {
+      if (e.key === 'Enter') e.preventDefault()
+      return
+    }
     if (e.key === 'Enter') {
       e.preventDefault()
       choose(active)
     } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
       e.preventDefault()
-      active = (active + list.length + (e.key === 'ArrowUp' ? -1 : 1)) % list.length
+      cursor = (active + list.length + (e.key === 'ArrowUp' ? -1 : 1)) % list.length
       document.getElementById(id + '-' + active)?.scrollIntoView({ block: 'nearest' })
     }
   }
@@ -252,7 +277,7 @@ export function Command(p: {
         icon="search"
         onClick={() => {
           text = ''
-          active = 0
+          cursor = 0
           open = true
           requestAnimationFrame(() => {
             if (open) ref.input.focus()
@@ -277,7 +302,7 @@ export function Command(p: {
             value={text}
             onInput={(e) => {
               text = e.currentTarget.value
-              active = 0
+              cursor = 0
             }}
             onKeyDown={keys}
           />
@@ -290,7 +315,7 @@ export function Command(p: {
               id={id + '-' + i}
               role="option"
               aria-selected={active === i}
-              onPointerMove={() => (active = i)}
+              onPointerMove={() => (cursor = i)}
               onClick={() => choose(i)}
             >
               {s}

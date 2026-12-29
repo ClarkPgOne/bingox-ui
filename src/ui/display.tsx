@@ -150,11 +150,13 @@ export function Carousel(
   })
   function go(n: number) {
     if (!p.items.length) return
-    current =
+    const target =
       p.loop === false
         ? Math.max(0, Math.min(n, p.items.length - 1))
         : (p.items.length + n) % p.items.length
-    p.onUpdateValue?.(current)
+    if (target === index) return
+    if (p.value === undefined) current = target
+    p.onUpdateValue?.(target)
   }
   return (
     <div
@@ -174,6 +176,9 @@ export function Carousel(
       role="region"
       aria-label={p.label ?? local('轮播', 'Carousel')}
       onKeyDown={(e: KeyboardEvent) => {
+        if (e.defaultPrevented || e.isComposing || e.altKey || e.ctrlKey || e.metaKey) return
+        // A slide may contain its own input, range, tabs or other keyboard widget.
+        if ((e.target as HTMLElement).closest('.bx-carousel > div[aria-live]')) return
         if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
           e.preventDefault()
           go(index + (e.key === 'ArrowLeft' ? -1 : 1))
@@ -283,6 +288,9 @@ export function Image(p: {
   effect(() => {
     void p.src
     failed = false
+  })
+  effect(() => {
+    if (!p.preview || failed) open = false
   })
   return (
     <span

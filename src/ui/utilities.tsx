@@ -175,6 +175,9 @@ export function OverflowList(p: {
   const extra = derived(() =>
     p.fromStart ? p.items.slice(0, p.items.length - cut) : p.items.slice(cut),
   )
+  effect(() => {
+    if (!extra.length) open = false
+  })
   function measure() {
     if (!refs.container?.isConnected || !refs.measure) return
     let space = refs.container.clientWidth

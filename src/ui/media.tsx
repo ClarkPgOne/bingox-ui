@@ -1,4 +1,4 @@
-import { derived } from 'bingox'
+import { derived, effect } from 'bingox'
 import { useText } from './config'
 import { Dialog } from './feedback'
 import { Button } from './basic'
@@ -66,6 +66,9 @@ export function ImagePreviewGroup(
   let open = false,
     zoom = 1,
     rotate = 0
+  effect(() => {
+    if (!p.images.length) open = false
+  })
   function reset() {
     zoom = Math.max(0.25, Math.min(4, p.initialZoom ?? 1))
     rotate = 0
@@ -73,8 +76,12 @@ export function ImagePreviewGroup(
   function show(i: number) {
     if (!p.images.length) return
     if (p.loop === false && (i < 0 || i >= p.images.length)) return
-    pos.value = (i + p.images.length) % p.images.length
-    p.onSelect?.(pos.value)
+    const target = (i + p.images.length) % p.images.length
+    const previous = current
+    pos.value = target
+    // A refused navigation must not open the old item or reset its zoom.
+    if (target !== previous && current === previous) return
+    p.onSelect?.(current)
     reset()
     open = true
   }

@@ -1,5 +1,6 @@
 import { testWorkflows } from './test-workflows.mjs'
 import { testModels } from './test-model.mjs'
+import { testInteractions } from './test-interactions.mjs'
 import { testReview } from './test-review.mjs'
 import { testMore } from './test-more.mjs'
 import { testAdminControls } from './test-admin-controls.mjs'
@@ -62,6 +63,8 @@ try {
         console.error(engine.name(), page.url(), error.stack || error.message)
       })
       await testAdminControls(page)
+      const interactions = await testInteractions(page)
+      console.log(engine.name(), interactions, 'state, callback and keyboard checks OK')
       await testModels(page)
       console.log(engine.name(), 'controlled fields, IME and native form reset OK')
       const click = (selector) => page.locator(selector).first().click()

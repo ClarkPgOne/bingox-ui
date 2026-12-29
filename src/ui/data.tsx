@@ -199,7 +199,7 @@ interface MatrixProps {
   loadingText?: string
   emptyText?: string
 }
-function Matrix(props: { options: MatrixProps }) {
+function Matrix(props: { options: MatrixProps; sortedColumn?: number }) {
   const p = props.options
   let page = 1
   let total = 0
@@ -269,11 +269,13 @@ function Matrix(props: { options: MatrixProps }) {
   function resize(i: number, w: number) {
     const next = widths.slice()
     next[i] = Math.max(68, Math.round(w))
+    if (next[i] === widths[i]) return
     changed = next
     p.onWidthsChange?.(next)
   }
   const drag = { x: 0, width: 0 }
-  let sortColumn = -1
+  let localColumn = -1
+  const sortColumn = derived(() => props.sortedColumn ?? localColumn)
   let direction: 'ascending' | 'descending' = 'ascending'
   const settings = useConfig()
   const zh = derived(() => (settings.locale ?? document.documentElement.lang).startsWith('zh'))
@@ -282,12 +284,10 @@ function Matrix(props: { options: MatrixProps }) {
     sensitivity: 'base',
   })
   function toggle(index: number) {
-    if (sortColumn !== index) {
-      sortColumn = index
-      direction = 'ascending'
-    } else if (direction === 'ascending') direction = 'descending'
-    else sortColumn = -1
-    p.onSort?.(index, sortColumn === -1 ? 0 : direction === 'ascending' ? 1 : -1)
+    const next = sortColumn !== index ? 1 : direction === 'ascending' ? -1 : 0
+    if (props.sortedColumn === undefined) localColumn = next ? index : -1
+    direction = next < 0 ? 'descending' : 'ascending'
+    p.onSort?.(index, next)
   }
   function key(row: Child[], i: number) {
     if (p.sortValue) return p.sortValue(row, i)
@@ -556,10 +556,16 @@ function Records<T extends object>(props: { options: TableProps<T> }) {
     position = keys
     save()
   }
-  function toggleChoice(id: Key) {
+  function toggleChoice(id: Key, input: HTMLInputElement) {
+    if (input.checked === selected.includes(id)) return
     const next = selected.includes(id) ? selected.filter((v) => v !== id) : [...selected, id]
-    selection = next
-    p.onSelectionChange?.(next)
+    if (p.selectedKeys === undefined) selection = next
+    try {
+      p.onSelectionChange?.(next)
+    } finally {
+      // Native checkboxes toggle before input. A refused edit does not schedule a render.
+      input.checked = selected.includes(id)
+    }
   }
   function ordered(list: T[]) {
     const rows = list.filter((item) =>
@@ -597,6 +603,12 @@ function Records<T extends object>(props: { options: TableProps<T> }) {
     ...(p.rowSelection ? [t('选择', 'Select')] : []),
     ...fields.map((c) => c.title),
   ])
+  // The sort belongs to the record field, even when columns move or are hidden.
+  const sortedColumn = derived(() => {
+    if (!order) return -1
+    const index = fields.findIndex((c) => c.key === sort)
+    return index < 0 ? -1 : index + offset
+  })
   const sortable = derived(() =>
     fields.flatMap((c, i) => (c.sortable || c.sorter ? [i + offset] : [])),
   )
@@ -620,7 +632,8 @@ function Records<T extends object>(props: { options: TableProps<T> }) {
             type="checkbox"
             checked={selected.includes(id)}
             aria-label={t('选择行 ', 'Select row ') + id}
-            onChange={() => toggleChoice(id)}
+            onInput={(e) => toggleChoice(id, e.currentTarget)}
+            onChange={(e) => toggleChoice(id, e.currentTarget)}
           />,
         ]
       : []
@@ -795,7 +808,7 @@ function Records<T extends object>(props: { options: TableProps<T> }) {
           ))}
         </details>
       )}
-      <Matrix options={options} />
+      <Matrix options={options} sortedColumn={sortedColumn} />
       {!!p.pageSize && (
         <Pagination
           pages={total}

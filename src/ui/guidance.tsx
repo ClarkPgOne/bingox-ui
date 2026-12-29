@@ -21,7 +21,7 @@ export function HoverCard(p: {
   const open = derived(() => !p.disabled && (p.open ?? current))
   function set(v: boolean) {
     if (p.disabled || v === open) return
-    current = v
+    if (p.open === undefined) current = v
     p.onUpdateOpen?.(v)
   }
   const refs = {} as { button: HTMLButtonElement; timer: ReturnType<typeof setTimeout> }
@@ -45,6 +45,14 @@ export function HoverCard(p: {
     }, p.closeDelay ?? 180)
   }
   onCleanup(stop)
+  effect(() => {
+    if (!p.disabled) return
+    stop()
+    if (current) {
+      current = false
+      p.onUpdateOpen?.(false)
+    }
+  })
   return (
     <span
       class="bx-hover"
@@ -134,7 +142,8 @@ export function Tour(p: {
   const config = useConfig()
   const zh = derived(() => (config.locale ?? document.documentElement.lang).startsWith('zh'))
   const initial = () => Math.max(0, Math.min(p.steps.length - 1, Math.trunc(p.startIndex ?? 0)))
-  let index = initial()
+  let position = initial()
+  const index = derived(() => Math.max(0, Math.min(position, p.steps.length - 1)))
   const active = derived(() => p.steps[index])
   const last = derived(() => index === p.steps.length - 1)
   function end(done = false) {
@@ -146,8 +155,10 @@ export function Tour(p: {
       end(true)
       return
     }
-    index = Math.max(0, Math.min(index + delta, p.steps.length - 1))
-    p.onStepChange?.(index)
+    const next = index + delta
+    if (next < 0 || next >= p.steps.length) return
+    position = next
+    p.onStepChange?.(next)
   }
   function connect(dialog: HTMLDialogElement) {
     let previous: HTMLElement | null = null
@@ -235,7 +246,7 @@ export function Tour(p: {
             dialog.close()
             previous?.focus({ preventScroll: true })
           }
-          index = initial()
+          position = initial()
         }
       })
     })

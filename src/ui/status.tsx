@@ -1,5 +1,5 @@
 import { useText } from './config'
-import { nextTick, type Child } from 'bingox'
+import { effect, nextTick, type Child } from 'bingox'
 import { attachMenu } from './popup'
 import { Icon, type IconName } from './icon'
 import { Button } from './basic'
@@ -29,6 +29,9 @@ function Balloon(
 ) {
   const local = useText()
   let open = false
+  effect(() => {
+    if (p.disabled) open = false
+  })
   const id = 'bx-balloon-' + ++balloonSeq
   const refs = {} as { trigger: HTMLButtonElement }
   function close() {

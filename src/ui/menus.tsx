@@ -245,13 +245,19 @@ export function ContextMenu(p: Actions & { children?: Child; disabled?: boolean 
   }
   function show(x: number, y: number) {
     stop()
-    if (p.disabled) return
+    if (p.disabled || !p.items.length) return
     if (point) close()
     nextTick().then(() => {
-      point = { x, y }
+      if (!p.disabled && p.items.length) point = { x, y }
     })
   }
   onCleanup(stop)
+  effect(() => {
+    if (p.disabled || !p.items.length) {
+      stop()
+      point = undefined
+    }
+  })
   return (
     <div
       class="bx-context"
@@ -306,10 +312,12 @@ export function Menubar(p: {
   onSelect?: (value: string) => void
 }) {
   let active = -1
-  let cursor = Math.max(
-    0,
-    p.menus.findIndex((m) => !m.disabled),
-  )
+  let cursor = -1
+  effect(() => {
+    const menus = p.menus
+    if (!menus[cursor] || menus[cursor].disabled) cursor = menus.findIndex((m) => !m.disabled)
+    if (active >= 0 && (!menus[active]?.items.length || menus[active].disabled)) active = -1
+  })
   const refs = {} as { bar: HTMLDivElement }
   const trigger = (i: number) => refs.bar.querySelectorAll<HTMLButtonElement>(':scope > button')[i]
   function close(focus = false) {
@@ -317,10 +325,10 @@ export function Menubar(p: {
     if (focus) trigger(cursor)?.focus({ preventScroll: true })
   }
   function go(i: number, open: boolean) {
-    if (p.menus[i]?.disabled) return
+    if (!p.menus[i] || p.menus[i].disabled) return
     cursor = i
     trigger(i)?.focus({ preventScroll: true })
-    active = open ? i : -1
+    active = open && p.menus[i].items.length ? i : -1
   }
   function handle(e: KeyboardEvent) {
     const l = p.menus.length
@@ -429,7 +437,14 @@ export function Sidebar(
 ) {
   const settings = useConfig()
   const zh = derived(() => (settings.locale ?? document.documentElement.lang).startsWith('zh'))
-  let current = p.defaultValue ?? p.items[0]?.value
+  let current = p.defaultValue
+  const selected = derived(() => {
+    if (p.value !== undefined) return p.value
+    return (
+      p.items.find((item) => !item.disabled && current === item.value)?.value ??
+      p.items.find((item) => !item.disabled)?.value
+    )
+  })
   let compact = p.defaultCollapsed ?? false
   let small = false
   let drawer = false
@@ -445,7 +460,7 @@ export function Sidebar(
     onCleanup(() => window.removeEventListener('resize', update))
   }
   function choose(item: ActionItem) {
-    current = item.value
+    if (p.value === undefined) current = item.value
     p.onUpdateValue?.(item.value)
     p.onSelect?.(item.value)
     drawer = false
@@ -453,7 +468,7 @@ export function Sidebar(
   let hidden: string[] = []
   const previous = { value: '', group: '' }
   effect(() => {
-    const value = p.value ?? current
+    const value = selected ?? ''
     const group = p.items.find((item) => item.value === value)?.group ?? ''
     if (previous.value === value && previous.group === group) return
     previous.value = value
@@ -492,7 +507,7 @@ export function Sidebar(
                 aria-label={item.label}
                 title={item.label}
                 disabled={item.disabled}
-                aria-current={(p.value ?? current) === item.value ? 'page' : undefined}
+                aria-current={selected === item.value ? 'page' : undefined}
                 onClick={() => choose(item)}
               >
                 <Icon name={item.icon ?? 'box'} size={17} />
@@ -563,8 +578,14 @@ export function FloatButton(p: {
 }) {
   let current = false
   const open = derived(() => !p.disabled && !!p.actions?.length && (p.open ?? current))
+  effect(() => {
+    if ((p.disabled || !p.actions?.length) && current) {
+      current = false
+      p.onUpdateOpen?.(false)
+    }
+  })
   function toggle(v: boolean) {
-    current = v
+    if (p.open === undefined) current = v
     p.onUpdateOpen?.(v)
   }
   const refs = {} as { button: HTMLButtonElement }

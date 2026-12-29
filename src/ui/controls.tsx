@@ -57,7 +57,7 @@ function rove(root: HTMLElement, selector: string) {
     subtree: true,
     childList: true,
     attributes: true,
-    attributeFilter: ['disabled'],
+    attributeFilter: ['disabled', 'aria-disabled', 'aria-pressed'],
   })
   queueMicrotask(() => {
     if (root.isConnected) active()
@@ -235,6 +235,13 @@ export function EditableText(
     draft = '',
     error = ''
   const refs = {} as { box: HTMLElement }
+  effect(() => {
+    if (p.disabled) {
+      editing = false
+      draft = ''
+      error = ''
+    }
+  })
   function start() {
     draft = model.value
     error = ''
@@ -244,7 +251,7 @@ export function EditableText(
     )
   }
   function finish(save: boolean, focus = true) {
-    if (!editing) return
+    if (!editing || p.disabled) return
     if (save) {
       const text = draft.trim()
       error = (p.required && !text ? t('请填写此项', 'Required') : p.validate?.(text)) ?? ''
@@ -413,6 +420,17 @@ export function NavigationMenu(p: {
     index = -1
     if (focus) refs.trigger?.focus()
   }
+  effect(() => {
+    if (index < 0) return
+    const item = p.items[index]
+    if (!item?.links?.length || item.disabled || item.href) close()
+    else {
+      const anchor = refs.trigger
+      nextTick().then(() => {
+        if (anchor === refs.trigger && !anchor.isConnected) close()
+      })
+    }
+  })
   function show(el: HTMLButtonElement, i: number, focus = false) {
     refs.trigger = el
     index = i
@@ -440,7 +458,11 @@ export function NavigationMenu(p: {
         }
         const target = e.target as HTMLElement
         const inner = target.closest('.bx-nav-links')
-        if (!inner && e.key === 'ArrowDown' && target instanceof HTMLButtonElement) {
+        if (
+          !inner &&
+          e.key === (p.vertical ? 'ArrowRight' : 'ArrowDown') &&
+          target instanceof HTMLButtonElement
+        ) {
           e.preventDefault()
           show(target, Number(target.dataset.at), true)
           return
@@ -452,15 +474,22 @@ export function NavigationMenu(p: {
         )
         const n = a.indexOf(target)
         if (n < 0) return
-        const delta =
-          e.key === 'ArrowRight' || (inner && e.key === 'ArrowDown')
-            ? 1
-            : e.key === 'ArrowLeft' || (inner && e.key === 'ArrowUp')
-              ? -1
-              : 0
-        if (delta) {
+        const vertical = inner || p.vertical
+        const next = vertical ? 'ArrowDown' : 'ArrowRight'
+        const prev = vertical ? 'ArrowUp' : 'ArrowLeft'
+        const dest =
+          e.key === 'Home'
+            ? 0
+            : e.key === 'End'
+              ? a.length - 1
+              : e.key === next || (inner && e.key === 'ArrowRight')
+                ? n + 1
+                : e.key === prev || (inner && e.key === 'ArrowLeft')
+                  ? n - 1
+                  : null
+        if (dest != null) {
           e.preventDefault()
-          a[(n + delta + a.length) % a.length].focus()
+          a[(dest + a.length) % a.length].focus()
         }
       }}
     >

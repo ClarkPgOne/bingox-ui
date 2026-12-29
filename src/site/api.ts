@@ -443,6 +443,14 @@ const specific: Record<string, [string, string]> = {
   ],
   'Badge.showZero': ['保留数值为零的徽标', 'Keep the badge visible when its count is zero'],
   'Badge.tone': ['圆点和计数的语义色', 'Semantic color for the dot and count'],
+  'Carousel.onUpdateValue': [
+    '切换目标时返回从 0 开始的索引，到达非循环边界后不重复触发',
+    'Report the requested zero-based slide index. Reaching a non-looping boundary again does not emit a change.',
+  ],
+  'CopyButton.onCopy': [
+    '每次复制完成时返回是否成功，按钮只显示当前文本最近一次操作的结果',
+    'Report success for each attempt. Only the latest attempt for the current text updates the button.',
+  ],
   'Carousel.autoplay': [
     '自动翻页。悬停、焦点进入、页面隐藏或系统启用减少动态效果时暂停',
     'Advance automatically unless hovered, focused, hidden or reduced motion is enabled',
@@ -608,6 +616,10 @@ const specific: Record<string, [string, string]> = {
     '滚动容器最大高度，虚拟滚动时默认 240px',
     'Maximum viewport height, 240px by default in virtual mode',
   ],
+  'Tree.loadChildren': [
+    '按需加载子节点。替换 nodes 时取消旧请求。可将第二个参数 signal 传给 fetch',
+    'Load children on demand. Replacing nodes aborts previous requests. Pass the second argument to fetch as its signal.',
+  ],
   'Tree.onSelect': ['选择可用节点时传回节点对象', 'Receive the chosen node'],
   'TreeSelect.searchable': ['在弹层内按节点名称查询', 'Filter node labels inside the popup'],
   'Tree.searchable': [
@@ -742,7 +754,10 @@ const more: Record<string, [string, string]> = {
   ],
   rowKey: ['从记录提取唯一且稳定的标识', 'Return a unique, stable key per record'],
   rowSelection: ['为记录表格增加勾选列', 'Show row checkboxes in record mode'],
-  selectedKeys: ['由外部管理的行标识列表', 'Controlled row keys'],
+  selectedKeys: [
+    '受控行标识。勾选结果以父组件返回的列表为准',
+    'Controlled row keys. Checkboxes reflect the keys accepted by the parent.',
+  ],
   onSelectionChange: ['返回包含其他页的已选标识', 'Report selected keys across pages'],
   expandedRow: [
     '按行渲染详情。展开时不使用定高虚拟滚动',
@@ -850,6 +865,22 @@ const more: Record<string, [string, string]> = {
     'Show this many tags and count the rest',
   ],
   'AspectRatioGallery.ratio': ['画幅的宽高比', 'Width divided by height'],
+  'ImagePreviewGroup.onSelect': [
+    '返回实际打开的图片索引。父组件拒绝切换时不触发',
+    'Report the image index actually opened. Rejected changes do not trigger selection.',
+  ],
+  'Segmented.value': [
+    '受控选项值。父组件未接受变更时保留原选项',
+    'Controlled option value. The previous selection stays checked if the parent declines a change.',
+  ],
+  'Tabs.value': [
+    '当前页签。选中项被移除或禁用时展示第一个可用页签',
+    'Active tab. If it is removed or disabled, the first enabled tab is displayed.',
+  ],
+  'EditableText.disabled': [
+    '禁用编辑。编辑中途禁用时放弃未保存的草稿',
+    'Disable editing and discard any unsaved draft.',
+  ],
   'ImagePreviewGroup.ratio': ['缩略图宽高比', 'Thumbnail aspect ratio'],
   'Toast.limit': ['同时展示的消息上限', 'Maximum visible notifications'],
 }

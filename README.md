@@ -125,12 +125,16 @@ Earlier documentation sites saved vermilion automatically. The first upgrade map
 - **VirtualList**, Table, and Select share fixed-height virtualization by default. Enable it on Table and Select with `virtual`. VirtualList can calculate heights by index with `itemHeight` and remember the scroll position with `storageKey`. Set `scrollAlign` for target alignment and append data with `onEndReached`.
 - **Tree** and **TreeSelect** use `value` as the unique key and fall back to `label`. Checkbox selection returns selected leaf keys by default. Use `checkStrictly` for independent parent selection and `maxCount` to limit selections. Reorder siblings by dragging or pressing Alt with Up or Down. Enable `crossLevel` to move nodes between parents.
 
+Changing `selectedKeys` in **Table** controls which rows stay checked. A declined edit leaves the previous selection intact. In a record table, the sort indicator follows its field when columns move. Replacing the `nodes` array in **Tree** cancels outstanding child requests and discards the previous local tree.
+
 ### Navigation and overlays
 
-- **Dialog** and **Drawer** accept `closeOnBackdrop={false}` to prevent accidental dismissal while keeping Escape available.
-- **Dropdown**, **Menu**, and **Tabs** skip `disabledItems` during keyboard navigation. Menu arrows move focus. Enter or Space selects an item. Tabs arrows switch tabs. With `onRemove`, Delete closes the active tab. **Command** accepts search aliases through `keywords`.
+- **Dialog** and **Drawer** accept `closeOnBackdrop={false}` to prevent accidental dismissal while keeping Escape available. Native dialog closure also requests `onUpdateOpen(false)`. A parent that keeps `open` true keeps the dialog visible.
+- **Dropdown**, **Menu**, and **Tabs** skip `disabledItems` during keyboard navigation. Menu arrows move focus. Enter or Space selects an item. Tabs arrows switch tabs. With `onRemove`, Delete closes the active tab. **Command** accepts search aliases through `keywords`. If a refreshed result set no longer contains the active index, Enter selects the first available result.
 - **Anchor** and **BackTop** take a scroll container ID in `target`. Anchor reserves top space with `offset` and reports section changes through `onChange`.
 - **ContextMenu** and **Menubar** share `children` for submenus and `checked` for selection. Use `radio` for a radio marker. Arrow keys enter and leave submenus. **Tour** can save progress with `onStepChange` and resume with `startIndex`.
+
+**Segmented** follows the accepted parent value. In **Tabs**, removing or disabling the selected tab displays the first enabled tab. **ImagePreviewGroup** calls `onSelect` for the image actually opened. Rejecting an image change preserves the current preview and zoom.
 
 ### QR codes
 

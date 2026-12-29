@@ -1,5 +1,5 @@
 import { useText } from './config'
-import { derived, onCleanup, type Child } from 'bingox'
+import { derived, effect, onCleanup, type Child } from 'bingox'
 import type { Content } from './basic'
 import { Icon, type IconName } from './icon'
 import type { Model } from './forms'
@@ -84,7 +84,13 @@ export function CopyButton(p: {
   onCopy?: (ok: boolean) => void
 }) {
   let state = 'idle'
-  const timers: { id?: ReturnType<typeof setTimeout> } = {}
+  const job = { attempt: 0, timer: 0, disposed: false }
+  effect(() => {
+    void p.text
+    job.attempt++
+    clearTimeout(job.timer)
+    state = 'idle'
+  })
   const local = useText()
   const label = derived(() =>
     state === 'failed'
@@ -94,17 +100,27 @@ export function CopyButton(p: {
         : (p.label ?? local('复制', 'Copy')),
   )
   async function copy() {
+    const attempt = ++job.attempt
+    let ok = false
     try {
       await navigator.clipboard.writeText(p.text)
-      state = 'done'
+      ok = true
     } catch {
-      state = 'failed'
+      // A denied clipboard request is reported through onCopy below.
     }
-    p.onCopy?.(state === 'done')
-    clearTimeout(timers.id)
-    timers.id = setTimeout(() => (state = 'idle'), 1600)
+    if (job.disposed) return
+    // Report each attempt, but only show feedback for the current text and latest click.
+    if (attempt === job.attempt) {
+      state = ok ? 'done' : 'failed'
+      clearTimeout(job.timer)
+      job.timer = window.setTimeout(() => (state = 'idle'), 1600)
+    }
+    p.onCopy?.(ok)
   }
-  onCleanup(() => clearTimeout(timers.id))
+  onCleanup(() => {
+    job.disposed = true
+    clearTimeout(job.timer)
+  })
   return (
     <button type="button" class="bx-copy" aria-label={label} aria-live="polite" onClick={copy}>
       <Icon name={state === 'done' ? 'check' : state === 'failed' ? 'warning' : 'copy'} size={15} />
@@ -153,8 +169,10 @@ export function Splitter(
   let current = p.defaultValue ?? 45
   const ratio = derived(() => Math.max(bounds, Math.min(100 - bounds, p.value ?? current)))
   function change(n: number) {
-    current = Math.min(100 - bounds, Math.max(bounds, Math.round(n)))
-    p.onUpdateValue?.(current)
+    const next = Math.min(100 - bounds, Math.max(bounds, Math.round(n)))
+    if (!Number.isFinite(next) || next === ratio) return
+    if (p.value === undefined) current = next
+    p.onUpdateValue?.(next)
   }
   function drag(e: PointerEvent) {
     const handle = e.currentTarget as HTMLElement

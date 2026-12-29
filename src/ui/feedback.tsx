@@ -27,24 +27,33 @@ function connect(dialog: HTMLDialogElement, p: OverlayProps) {
     )
       target.focus({ preventScroll: true })
   }
-  dialog.addEventListener('close', restore)
+  function sync() {
+    if (!active || !dialog.isConnected || dialog.open === p.open) return
+    if (p.open) {
+      previous = document.activeElement instanceof HTMLElement ? document.activeElement : null
+      dialog.showModal()
+    } else {
+      dialog.close()
+      restore()
+    }
+  }
+  function closed() {
+    // close() and forms with method="dialog" bypass cancel and backdrop clicks.
+    if (dialog.open) return
+    restore()
+    if (!p.open) return
+    p.onUpdateOpen(false)
+    // A controlled parent can decline the native close.
+    queueMicrotask(sync)
+  }
+  dialog.addEventListener('close', closed)
   effect(() => {
-    const open = p.open
-    // Ref callbacks run before the view is inserted.
-    queueMicrotask(() => {
-      if (!active || !dialog.isConnected || dialog.open === open) return
-      if (open) {
-        previous = document.activeElement instanceof HTMLElement ? document.activeElement : null
-        dialog.showModal()
-      } else {
-        dialog.close()
-        restore()
-      }
-    })
+    void p.open
+    queueMicrotask(sync)
   })
   onCleanup(() => {
     active = false
-    dialog.removeEventListener('close', restore)
+    dialog.removeEventListener('close', closed)
     dialog.close()
     restore()
   })

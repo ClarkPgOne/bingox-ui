@@ -62,8 +62,17 @@ export function VirtualList(p: {
       if (refs.box) refs.box.scrollTop = next
     })
   })
+  const previous = { start: -1, end: -1 }
   effect(() => {
-    p.onRangeChange?.(range.start, range.end)
+    const { start, end } = range
+    if (start === previous.start && end === previous.end) return
+    previous.start = start
+    previous.end = end
+    p.onRangeChange?.(start, end)
+  })
+  effect(() => {
+    // A reload may end at the same item count as the preceding list.
+    if (count !== refs.reached) refs.reached = undefined
   })
   return (
     <div
@@ -89,7 +98,7 @@ export function VirtualList(p: {
           try {
             sessionStorage.setItem('bx-scroll:' + p.storageKey, String(top))
           } catch {}
-        if (top + el.clientHeight >= el.scrollHeight - 1 && refs.reached !== count) {
+        if (count > 0 && top + el.clientHeight >= el.scrollHeight - 1 && refs.reached !== count) {
           refs.reached = count
           p.onEndReached?.()
         }
