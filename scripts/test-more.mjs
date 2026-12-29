@@ -175,7 +175,10 @@ export async function testMore(page, visit) {
     },
     async Dropdown() {
       const box = sample('DropdownDisabled')
-      await box.locator('.bx-dropdown > button').press('ArrowDown')
+      // The popup closes when its anchor is off screen. Settle scrolling before keyboard input.
+      const anchor = box.locator('.bx-dropdown > button')
+      await anchor.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+      await anchor.press('ArrowDown')
       await box.locator('.bx-dropdown-panel button:focus').waitFor()
       await key('ArrowDown')
       assert.equal((await box.locator('button:focus').innerText()).trim(), 'SVG')
