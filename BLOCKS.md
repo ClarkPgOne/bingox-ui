@@ -4,11 +4,11 @@
 
 10 类场景，共 60 个可交互区块。点击下方标题进入独立预览。使用区块页搜索框按场景或所用组件检索，也可按 ⌘ K 或 Ctrl K 全站搜索。
 
-在已配置 BingoX 的项目中安装 @bingox/ui 0.5.2-dev.0，点击「查看代码」复制完整 TSX。切换网站语言即可获取另一种语言的独立示例。代码包含引入样式、初始数据和事件处理逻辑。
+在已配置 BingoX 的项目中安装 @bingox/ui 0.5.2-dev.0.1，点击「查看代码」复制完整 TSX。切换网站语言即可获取另一种语言的独立示例。代码包含引入样式、初始数据和事件处理逻辑。
 
 示例仅在当前页面处理数据。重置预览、切换页面或语言都会恢复初始数据。登录、付款、邀请、上传和工单等操作没有连接业务服务，请使用虚构信息。报表导出会在本地生成 CSV。
 
-Browse 60 interactive blocks in 10 categories. Install @bingox/ui 0.5.2-dev.0 in a BingoX project. Open a title below, choose English and select View code to copy the complete TSX with styles, data and handlers.
+Browse 60 interactive blocks in 10 categories. Install @bingox/ui 0.5.2-dev.0.1 in a BingoX project. Open a title below, choose English and select View code to copy the complete TSX with styles, data and handlers.
 
 Use sample values only. Data stays on this page and resets on navigation, language change or preview reset. Transactions and submissions are simulated. The report example downloads a local CSV.
 

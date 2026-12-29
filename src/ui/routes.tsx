@@ -1,3 +1,4 @@
+import { ChoiceList } from './choice-list'
 import { useText } from './config'
 import { derived, effect, onCleanup, type Child } from 'bingox'
 import { Icon, type IconName } from './icon'
@@ -33,30 +34,32 @@ export function Segmented(
       aria-label={p.label}
       data-block={p.block ? '' : undefined}
     >
-      {p.options.map((o) => (
-        <label>
-          <input
-            type="radio"
-            checked={selected === o.value}
-            name={name}
-            value={o.value}
-            disabled={p.disabled || o.disabled}
-            onInput={update}
-            onChange={update}
-            ref={(el) =>
-              onFormReset(
-                el,
-                () => {
-                  el.defaultChecked = available(model.resetValue) === o.value
-                },
-                model.reset,
-              )
-            }
-          />
-          {o.icon && <Icon name={o.icon} size={15} />}
-          {o.label}
-        </label>
-      ))}
+      <ChoiceList each={p.options} by={(item) => item.value}>
+        {(o) => (
+          <label>
+            <input
+              type="radio"
+              checked={selected === o().value}
+              name={name}
+              value={o().value}
+              disabled={p.disabled || o().disabled}
+              onInput={update}
+              onChange={update}
+              ref={(el) =>
+                onFormReset(
+                  el,
+                  () => {
+                    el.defaultChecked = available(model.resetValue) === o().value
+                  },
+                  model.reset,
+                )
+              }
+            />
+            {o().icon && <Icon name={o().icon!} size={15} />}
+            {o().label}
+          </label>
+        )}
+      </ChoiceList>
     </div>
   )
 }

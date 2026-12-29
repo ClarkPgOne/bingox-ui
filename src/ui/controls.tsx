@@ -1,3 +1,4 @@
+import { ChoiceList } from './choice-list'
 import { derived, effect, For, nextTick, onCleanup, type Child } from 'bingox'
 import {
   internalEdit,
@@ -171,17 +172,19 @@ export function ToggleGroup(
         rove(el, 'button')
       }}
     >
-      {p.options.map((o) => (
-        <Toggle
-          size={p.size}
-          icon={o.icon}
-          disabled={p.disabled || o.disabled}
-          value={model.value.includes(o.value)}
-          onUpdateValue={() => select(o.value)}
-        >
-          {o.label}
-        </Toggle>
-      ))}
+      <ChoiceList each={p.options} by={(item) => item.value}>
+        {(o) => (
+          <Toggle
+            size={p.size}
+            icon={o().icon}
+            disabled={p.disabled || o().disabled}
+            value={model.value.includes(o().value)}
+            onUpdateValue={() => select(o().value)}
+          >
+            {o().label}
+          </Toggle>
+        )}
+      </ChoiceList>
       {p.name &&
         model.value.map((v) => (
           <input type="hidden" name={p.name} value={v} disabled={p.disabled} />

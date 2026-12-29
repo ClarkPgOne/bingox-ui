@@ -1,3 +1,4 @@
+import { ChoiceList } from './choice-list'
 import {
   afterFormReset,
   bindText,
@@ -40,6 +41,9 @@ export type InputProps = FieldProps &
     autocomplete?: string
     clearable?: boolean
     revealable?: boolean
+    inputMode?: 'none' | 'text' | 'decimal' | 'numeric' | 'tel' | 'search' | 'email' | 'url'
+    pattern?: string
+    minLength?: number
     maxLength?: number
     showCount?: boolean
     prefix?: string
@@ -72,6 +76,9 @@ export function Input(p: InputProps) {
         type={visible && p.type === 'password' ? 'text' : (p.type ?? 'text')}
         aria-invalid={p.invalid || undefined}
         readonly={p.readOnly}
+        inputmode={p.inputMode}
+        pattern={p.pattern}
+        minlength={p.minLength}
         maxlength={p.maxLength}
         aria-label={p.label ?? p.placeholder}
         name={p.name}
@@ -229,31 +236,33 @@ export function Radio(
       role="radiogroup"
       aria-label={p.label}
     >
-      {p.options.map((opt) => (
-        <label class="bx-choice">
-          <input
-            type="radio"
-            name={p.name}
-            value={opt.value}
-            disabled={p.disabled || opt.disabled}
-            required={p.required || inherited.value}
-            checked={model.value === opt.value}
-            onInput={update}
-            onChange={update}
-            ref={(el) =>
-              onFormReset(
-                el,
-                () => {
-                  el.defaultChecked = model.resetValue === opt.value
-                },
-                model.reset,
-              )
-            }
-          />
-          <span class="bx-dot" />
-          {opt.label}
-        </label>
-      ))}
+      <ChoiceList each={p.options} by={(item) => item.value}>
+        {(opt) => (
+          <label class="bx-choice">
+            <input
+              type="radio"
+              name={p.name}
+              value={opt().value}
+              disabled={p.disabled || opt().disabled}
+              required={p.required || inherited.value}
+              checked={model.value === opt().value}
+              onInput={update}
+              onChange={update}
+              ref={(el) =>
+                onFormReset(
+                  el,
+                  () => {
+                    el.defaultChecked = model.resetValue === opt().value
+                  },
+                  model.reset,
+                )
+              }
+            />
+            <span class="bx-dot" />
+            {opt().label}
+          </label>
+        )}
+      </ChoiceList>
     </span>
   )
 }
@@ -427,9 +436,9 @@ export function Form(p: {
     p.onSubmit?.(data)
   }
   const id = 'bx-form-error-' + ++formSequence
+  const nativeError = signal<FormControl | undefined>(undefined)
   let message = ''
   let target: HTMLElement | undefined
-  let invalidField: FormControl | undefined
   let row = 1
 
   const settings = useConfig()
@@ -519,6 +528,12 @@ export function Form(p: {
     }
   }
   const local = useText()
+  // Subscribe to locale changes only while showing a native validation error.
+  // Publish a string so observing the alert itself cannot retrigger a render.
+  effect(() => {
+    const field = nativeError.value
+    message = field ? validationText(field) : ''
+  })
   function validationText(field: FormControl) {
     const custom = p.validationMessage?.(field)
     if (custom || field.validity.customError) return custom || field.validationMessage
@@ -530,6 +545,8 @@ export function Form(p: {
     }
     if (field.validity.typeMismatch && field.type === 'email')
       return local('请输入有效的邮箱地址', 'Enter a valid email address.')
+    if (field.validity.tooShort && 'minLength' in field)
+      return local(`请至少输入 ${field.minLength} 个字符`, `Enter at least ${field.minLength} characters.`)
     if (field.validity.patternMismatch && !field.title)
       return local('请按要求的格式填写', 'Match the requested format.')
     return field.validationMessage
@@ -542,18 +559,17 @@ export function Form(p: {
     target?.removeAttribute('aria-invalid')
     target?.removeAttribute('aria-errormessage')
     target = undefined
-    invalidField = undefined
-    message = ''
+    nativeError.value = undefined
   }
   function clear() {
     cancel()
     clearField()
   }
   function refreshField() {
-    if (!invalidField) return
-    if (!invalidField.isConnected || !invalidField.willValidate || invalidField.validity.valid)
-      clearField()
-    else message = validationText(invalidField)
+    const field = nativeError.value
+    if (!field) return
+    if (!field.isConnected || !field.willValidate || field.validity.valid) clearField()
+    else message = validationText(field)
   }
   function edited(event: Event) {
     const edit = formEdits.get(event)
@@ -603,7 +619,6 @@ export function Form(p: {
       event.preventDefault()
       if (form.querySelector('input:invalid,select:invalid,textarea:invalid') !== field) return
       clear()
-      invalidField = field
       // Reserve a grid row directly after the invalid field (or its field group).
       const children = Array.from(form.children).filter(
         (el) => !el.classList.contains('bx-form-error'),
@@ -612,13 +627,13 @@ export function Form(p: {
       target = visibleControl(field)
       target.setAttribute('aria-invalid', 'true')
       target.setAttribute('aria-errormessage', id)
-      message = validationText(field)
+      nativeError.value = field
       observer ??= new MutationObserver(refreshField)
       observer.observe(form, {
         childList: true,
         subtree: true,
         attributes: true,
-        attributeFilter: ['required', 'disabled', 'min', 'max', 'pattern', 'aria-busy'],
+        attributeFilter: ['required', 'disabled', 'min', 'max', 'pattern', 'minlength', 'maxlength', 'type', 'aria-busy'],
       })
       target.focus()
     }

@@ -1,3 +1,4 @@
+import { ChoiceList } from './choice-list'
 import {
   bindInputReset,
   bindText,
@@ -669,21 +670,23 @@ export function CheckboxGroup(
           {local('全选', 'All')}
         </Checkbox>
       )}
-      {p.options.map((o) => (
-        <Checkbox
-          card={p.card}
-          name={p.name}
-          inputValue={o.value}
-          disabled={p.disabled || o.disabled}
-          required={(p.required || inherited.value) && !count}
-          value={selected.includes(o.value)}
-          onUpdateValue={(checked) =>
-            update(checked ? [...selected, o.value] : selected.filter((s) => s !== o.value))
-          }
-        >
-          {o.label}
-        </Checkbox>
-      ))}
+      <ChoiceList each={p.options} by={(item) => item.value}>
+        {(o) => (
+          <Checkbox
+            card={p.card}
+            name={p.name}
+            inputValue={o().value}
+            disabled={p.disabled || o().disabled}
+            required={(p.required || inherited.value) && !count}
+            value={selected.includes(o().value)}
+            onUpdateValue={(checked) =>
+              update(checked ? [...selected, o().value] : selected.filter((s) => s !== o().value))
+            }
+          >
+            {o().label}
+          </Checkbox>
+        )}
+      </ChoiceList>
     </div>
   )
 }

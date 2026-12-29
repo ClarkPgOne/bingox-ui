@@ -1,3 +1,4 @@
+import { ChoiceList } from './choice-list'
 import { derived, effect, nextTick, onCleanup } from 'bingox'
 import { Input, type FieldProps, type Model } from './forms'
 import { Icon } from './icon'
@@ -256,81 +257,83 @@ export function Tree(p: TreeProps) {
         aria-label={p.label ?? (zh ? '树形列表' : 'Tree')}
         aria-multiselectable={!!p.multiple}
       >
-        {rows.map((row, i) => (
-          <div
-            role="treeitem"
-            tabindex={row.node.disabled ? -1 : 0}
-            aria-level={row.level}
-            aria-expanded={row.folder ? row.open : undefined}
-            aria-selected={
-              !p.multiple && (!row.folder || p.checkStrictly)
-                ? selected.includes(key(row.node))
-                : undefined
-            }
-            aria-checked={p.multiple ? state(row) : undefined}
-            aria-disabled={!!row.node.disabled || atLimit(row)}
-            style={{ paddingInlineStart: (row.level - 1) * 18 + 5 + 'px' }}
-            onContextMenu={(e: MouseEvent) => {
-              if (p.onContextMenu && !row.node.disabled) {
-                e.preventDefault()
-                p.onContextMenu(row.node, e)
+        <ChoiceList each={rows} by={(item) => key(item.node)}>
+          {(row, i) => (
+            <div
+              role="treeitem"
+              tabindex={row().node.disabled ? -1 : 0}
+              aria-level={row().level}
+              aria-expanded={row().folder ? row().open : undefined}
+              aria-selected={
+                !p.multiple && (!row().folder || p.checkStrictly)
+                  ? selected.includes(key(row().node))
+                  : undefined
               }
-            }}
-            onDblClick={() => {
-              if (!row.node.disabled) p.onEdit?.(row.node)
-            }}
-            draggable={!!p.draggable && !query && !row.node.disabled}
-            onDragStart={(e: DragEvent) => {
-              refs.drag = row
-              e.dataTransfer?.setData('text/plain', key(row.node))
-            }}
-            onDragOver={(e: DragEvent) => {
-              if (p.crossLevel || refs.drag?.parent === row.parent) e.preventDefault()
-            }}
-            onDrop={(e: DragEvent) => {
-              e.preventDefault()
-              if (refs.drag) move(refs.drag, row)
-              refs.drag = undefined
-            }}
-            onDragEnd={() => {
-              refs.drag = undefined
-            }}
-            onKeyDown={(e) => keyboard(e, row, i)}
-            onClick={() => choose(row)}
-          >
-            {row.folder ? (
-              <span
-                class="bx-branch-toggle"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  void toggle(row)
-                }}
-              >
-                {busy.includes(key(row.node)) ? (
-                  <span class="bx-spinner" />
-                ) : (
-                  <Icon name={row.open ? 'down' : 'right'} size={14} />
-                )}
-              </span>
-            ) : (
-              <span class="bx-branch-toggle" />
-            )}
-            {p.multiple ? (
-              <span class="bx-tick">
-                {state(row) !== 'false' && (
-                  <Icon name={state(row) === 'true' ? 'check' : 'minus'} size={13} />
-                )}
-              </span>
-            ) : (
-              <Icon name={row.folder ? 'folder' : 'file'} size={15} />
-            )}
-            <span>{p.renderLabel ? p.renderLabel(row.node) : row.node.label}</span>
-            {error.includes(key(row.node)) && (
-              <small role="alert">{zh ? '加载失败，点击重试' : 'Load failed. Retry'}</small>
-            )}
-            {p.draggable && <Icon name="sort" size={14} />}
-          </div>
-        ))}
+              aria-checked={p.multiple ? state(row()) : undefined}
+              aria-disabled={!!row().node.disabled || atLimit(row())}
+              style={{ paddingInlineStart: (row().level - 1) * 18 + 5 + 'px' }}
+              onContextMenu={(e: MouseEvent) => {
+                if (p.onContextMenu && !row().node.disabled) {
+                  e.preventDefault()
+                  p.onContextMenu(row().node, e)
+                }
+              }}
+              onDblClick={() => {
+                if (!row().node.disabled) p.onEdit?.(row().node)
+              }}
+              draggable={!!p.draggable && !query && !row().node.disabled}
+              onDragStart={(e: DragEvent) => {
+                refs.drag = row()
+                e.dataTransfer?.setData('text/plain', key(row().node))
+              }}
+              onDragOver={(e: DragEvent) => {
+                if (p.crossLevel || refs.drag?.parent === row().parent) e.preventDefault()
+              }}
+              onDrop={(e: DragEvent) => {
+                e.preventDefault()
+                if (refs.drag) move(refs.drag, row())
+                refs.drag = undefined
+              }}
+              onDragEnd={() => {
+                refs.drag = undefined
+              }}
+              onKeyDown={(e) => keyboard(e, row(), i())}
+              onClick={() => choose(row())}
+            >
+              {row().folder ? (
+                <span
+                  class="bx-branch-toggle"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    void toggle(row())
+                  }}
+                >
+                  {busy.includes(key(row().node)) ? (
+                    <span class="bx-spinner" />
+                  ) : (
+                    <Icon name={row().open ? 'down' : 'right'} size={14} />
+                  )}
+                </span>
+              ) : (
+                <span class="bx-branch-toggle" />
+              )}
+              {p.multiple ? (
+                <span class="bx-tick">
+                  {state(row()) !== 'false' && (
+                    <Icon name={state(row()) === 'true' ? 'check' : 'minus'} size={13} />
+                  )}
+                </span>
+              ) : (
+                <Icon name={row().folder ? 'folder' : 'file'} size={15} />
+              )}
+              <span>{p.renderLabel ? p.renderLabel(row().node) : row().node.label}</span>
+              {error.includes(key(row().node)) && (
+                <small role="alert">{zh ? '加载失败，点击重试' : 'Load failed. Retry'}</small>
+              )}
+              {p.draggable && <Icon name="sort" size={14} />}
+            </div>
+          )}
+        </ChoiceList>
       </div>
       {!rows.length && <small role="status">{zh ? '无匹配项' : 'No matches'}</small>}
     </div>

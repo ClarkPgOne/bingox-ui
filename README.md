@@ -2,7 +2,7 @@
 
 BingoX UI is a standalone component library and documentation site built with BingoX 1.7.0, TypeScript, and Vite. The browser runtime uses no other UI framework.
 
-The **0.5.2-dev.0 local preview** includes 111 components, 968 runnable examples, and 60 application blocks. Each component has 8 to 20 examples. The English and Simplified Chinese versions of the examples and blocks provide 2,056 independently compilable TSX samples.
+The **0.5.2-dev.0.1 local preview** includes 111 components, 968 runnable examples, and 60 application blocks. Each component has 8 to 20 examples. The English and Simplified Chinese versions of the examples and blocks provide 2,056 independently compilable TSX samples.
 
 Browse the [component and example index](COMPONENT-GAPS.md) and the [application block guide](BLOCKS.md).
 
@@ -21,7 +21,7 @@ Component pages show every example. Each one has independent controls to view an
 
 ## Use the library in a BingoX app
 
-Download the package from the site's guide or copy `public/bingox-ui-0.5.2-dev.0.tgz` next to your application's `package.json`. Run `npm install ./bingox-ui-0.5.2-dev.0.tgz` from the application root. The component modules are precompiled. The host application supplies the BingoX runtime.
+Download the package from the site's guide or copy `public/bingox-ui-0.5.2-dev.0.1.tgz` next to your application's `package.json`. Run `npm install ./bingox-ui-0.5.2-dev.0.1.tgz` from the application root. The component modules are precompiled. The host application supplies the BingoX runtime.
 
 ```tsx
 import { mount } from 'bingox'
@@ -43,9 +43,9 @@ mount(App, '#app')
 
 The package provides a browser DOM entry point. It is distributed locally and has no public npm release, server rendering entry point, or hydration entry point.
 
-## Upgrading to 0.5.2-dev.0
+## Upgrading to 0.5.2-dev.0.1
 
-This preview accepts stable BingoX releases in the `^1.7.0` range and both `1.9.0-dev.0` and `1.9.0-dev.1` for local trials. Other prereleases require separate verification. Install the new UI archive before upgrading the runtime. Keep the matching Vite plugin, router and store from the same starter. Run `npm ls bingox --all` to verify the dependency tree after installation.
+This preview accepts stable BingoX releases in the `^1.7.0` range and `1.9.0-dev.0` through `1.9.0-dev.2` for local trials. Other prereleases require separate verification. Install the new UI archive before upgrading the runtime. Keep the matching Vite plugin, router and store from the same starter. Run `npm ls bingox --all` to verify the dependency tree after installation.
 
 - `InputNumber` reports the editable text, parsed value and state through `onDraftChange`. The state is `valid`, `empty`, or `invalid`. Only valid changes reach `onUpdateValue`. Blur keeps incomplete input available for correction.
 - A single `Select` displays an explicit empty-string option such as All. Without that option, an empty string still shows the placeholder.

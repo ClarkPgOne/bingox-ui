@@ -7,7 +7,7 @@ export async function testAdminControls(page) {
     stdin: {
       contents: `
    export { mount,signal,nextTick } from 'bingox'
-   export { Field,Form,Input,InputNumber,Select,Radio,CheckboxGroup,Sidebar,ResponsiveTable } from './lib/index.js'
+   export { ConfigProvider,Field,Form,Input,InputNumber,Select,Radio,CheckboxGroup,Segmented,ToggleGroup,Tree,Sidebar,ResponsiveTable } from './lib/index.js'
  `,
       resolveDir: process.cwd(),
     },
@@ -19,6 +19,7 @@ export async function testAdminControls(page) {
   await page.setContent('<!doctype html><main></main>')
   await page.addStyleTag({ path: 'lib/style.css' })
   await page.addScriptTag({ content: outputFiles[0].text })
+  await checkChoiceFocus(page)
   await page.evaluate(async () => {
     const {
       mount,
@@ -348,5 +349,133 @@ export async function testAdminControls(page) {
     (await combos.allInnerTexts()).map((text) => text.trim()),
     ['East', 'East', 'Choose'],
   )
+  await page.evaluate(() => probe.dispose())
+}
+
+// An immutable form draft often recreates every option after a keystroke.
+async function checkChoiceFocus(page) {
+  await page.evaluate(() => {
+    const {
+      mount,
+      signal,
+      CheckboxGroup,
+      Radio,
+      Segmented,
+      ToggleGroup,
+      Tree,
+      ConfigProvider,
+      Form,
+      Input,
+    } = adminUI
+    const locale = signal('en')
+    const draft = signal({ selected: [], suffix: '', disabled: false })
+    const options = () =>
+      ['a', 'b', 'b'].map((value) => ({
+        value,
+        label: value + draft.value.suffix,
+        disabled: value === 'b' && draft.value.disabled,
+      }))
+    const props = {
+      get options() {
+        return options()
+      },
+      get value() {
+        return draft.value.selected
+      },
+      onUpdateValue(selected) {
+        draft.value = { ...draft.value, selected }
+      },
+    }
+    const single = {
+      name: 'role',
+      get options() {
+        return options()
+      },
+      get value() {
+        return props.value[0] ?? ''
+      },
+      onUpdateValue(value) {
+        props.onUpdateValue([value])
+      },
+    }
+    const dispose = mount(
+      () => [
+        CheckboxGroup(props),
+        Radio(single),
+        Segmented(single),
+        ToggleGroup(props),
+        Tree({
+          multiple: true,
+          get nodes() {
+            return options()
+          },
+          get checkedKeys() {
+            return props.value
+          },
+          onCheckedChange: props.onUpdateValue,
+        }),
+        ConfigProvider({
+          get locale() {
+            return locale.value
+          },
+          get children() {
+            return Form({
+              children: Input({
+                name: 'code',
+                inputMode: 'numeric',
+                pattern: '[0-9]+',
+                minLength: 3,
+                required: true,
+              }),
+            })
+          },
+        }),
+      ],
+      document.querySelector('main'),
+    )
+    window.probe = { dispose, locale, draft }
+  })
+  for (const selector of [
+    '.bx-checks input',
+    '.bx-radio input',
+    '.bx-segmented input',
+    '.bx-toggles button',
+    '[role=treeitem]',
+  ]) {
+    const first = await page.locator(selector).first().elementHandle()
+    await first.focus()
+    await page.evaluate(async () => {
+      const { draft } = probe
+      draft.value = { selected: ['a'], suffix: ' updated', disabled: true }
+      await adminUI.nextTick()
+    })
+    assert.ok(
+      await first.evaluate((el) => el.isConnected && el === document.activeElement),
+      selector,
+    )
+  }
+  assert.equal(await page.locator('.bx-checks input').count(), 3)
+  assert.equal(await page.locator('.bx-checks input').last().isDisabled(), true)
+  assert.equal(await page.locator('.bx-radio input').first().isChecked(), true)
+  assert.equal((await page.locator('.bx-checks label').first().innerText()).trim(), 'a updated')
+  const input = page.locator('[name=code]')
+  assert.deepEqual(await input.evaluate((el) => [el.inputMode, el.pattern, el.minLength]), [
+    'numeric',
+    '[0-9]+',
+    3,
+  ])
+  await input.pressSequentially('12')
+  await input.evaluate((el) => el.form.requestSubmit())
+  const alert = page.locator('.bx-form-error')
+  await alert.filter({ hasText: 'Enter at least 3 characters.' }).waitFor()
+  const id = await alert.getAttribute('id')
+  await page.evaluate(() => {
+    probe.locale.value = 'zh-CN'
+  })
+  await alert.filter({ hasText: '请至少输入 3 个字符' }).waitFor()
+  assert.equal(await input.getAttribute('aria-errormessage'), id)
+  assert.ok(await input.evaluate((el) => el === document.activeElement))
+  await input.pressSequentially('3')
+  await alert.waitFor({ state: 'hidden' })
   await page.evaluate(() => probe.dispose())
 }

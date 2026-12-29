@@ -1,6 +1,6 @@
 {
   "name": "@bingox/ui",
-  "version": "0.5.2-dev.0",
+  "version": "0.5.2-dev.0.1",
   "private": true,
   "type": "module",
   "description": "BingoX UI · Native interface components and documentation",
@@ -35,7 +35,7 @@
     "node": ">=22.18.0"
   },
   "peerDependencies": {
-    "bingox": "^1.7.0 || 1.9.0-dev.0 || 1.9.0-dev.1"
+    "bingox": "^1.7.0 || 1.9.0-dev.0 || 1.9.0-dev.1 || 1.9.0-dev.2"
   },
   "devDependencies": {
     "@bingox/vite-plugin": "file:vendor/vite-plugin",
