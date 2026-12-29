@@ -1,6 +1,6 @@
 # BingoX UI 组件能力与示例索引
 
-本地预览版 0.5.2-dev.0.2 收录 111 个组件和 968 组可运行示例。每组提供中文和英文说明、预览与独立 TSX。点击名称跳转到对应示例。下表链接指向组件库域名，公网入口待上线。本地预览时，按 [README](README.md#run-the-documentation-site) 启动服务，将链接中 `#` 前的地址替换为本地地址。
+本地预览版 0.5.2-dev.0.3 收录 111 个组件和 968 组可运行示例。每组提供中文和英文说明、预览与独立 TSX。点击名称跳转到对应示例。下表链接指向组件库域名，公网入口待上线。本地预览时，按 [README](README.md#run-the-documentation-site) 启动服务，将链接中 `#` 前的地址替换为本地地址。
 
 [组件总览](https://ui.bingox.tech/#/) · [业务区块](https://ui.bingox.tech/#/blocks) · [主题编辑器](https://ui.bingox.tech/#/theme) · [使用指南](https://ui.bingox.tech/#/guide)
 

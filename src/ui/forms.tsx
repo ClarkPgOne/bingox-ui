@@ -6,6 +6,7 @@ import {
   groupRequirements,
   onFormReset,
   formEdits,
+  syncForm,
   updateRadio,
   useValueModel,
 } from './model'
@@ -414,7 +415,35 @@ function sameFormData(snapshot: FormData, latest: FormData) {
   return entries.next().done === true
 }
 
+export interface FormController {
+  sync(): void
+  getValue(name: string): FormDataEntryValue | null
+  getValues(): Record<string, unknown>
+}
+
+const owners = new WeakMap<FormController, HTMLFormElement>()
+
+/** Attach to one Form. Reads reconcile accepted control values before serialization. */
+export function createForm(): FormController {
+  function snapshot() {
+    const form = owners.get(controller)
+    if (!form) return new FormData()
+    syncForm(form)
+    return new FormData(form)
+  }
+  const controller: FormController = {
+    sync() {
+      const form = owners.get(controller)
+      if (form) syncForm(form)
+    },
+    getValue: (name) => snapshot().get(name),
+    getValues: () => formValues(snapshot()),
+  }
+  return controller
+}
+
 export function Form(p: {
+  controller?: FormController
   children?: Child
   label?: string
   onSubmit?: (data: FormData) => void
@@ -460,6 +489,10 @@ export function Form(p: {
   onCleanup(cancel)
   async function validate(form: HTMLFormElement, submit: boolean) {
     cancel()
+    if (submit) {
+      syncForm(form)
+      if (!form.checkValidity()) return
+    }
     const data = new FormData(form)
     if (!p.rules) {
       if (submit) finish(data)
@@ -606,6 +639,14 @@ export function Form(p: {
     refreshField()
   }
   function connect(form: HTMLFormElement) {
+    effect(() => {
+      const controller = p.controller
+      if (!controller) return
+      owners.set(controller, form)
+      onCleanup(() => {
+        if (owners.get(controller) === form) owners.delete(controller)
+      })
+    })
     // Native validation still blocks submission. Replace only the browser's floating hint.
     function invalid(event: Event) {
       const field = event.target

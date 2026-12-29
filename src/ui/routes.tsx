@@ -12,6 +12,10 @@ export function Segmented(
     options: (Option & { icon?: IconName })[]
     label: string
     block?: boolean
+    equalWidth?: boolean
+    wrap?: boolean
+    overflow?: 'truncate' | 'scroll'
+    size?: 'sm' | 'md' | 'lg'
     disabled?: boolean
   },
 ) {
@@ -33,6 +37,10 @@ export function Segmented(
       role="radiogroup"
       aria-label={p.label}
       data-block={p.block ? '' : undefined}
+      data-size={p.size}
+      data-equal={p.equalWidth ? '' : undefined}
+      data-nowrap={p.wrap === false || (p.wrap == null && (p.equalWidth || p.overflow)) ? '' : undefined}
+      data-overflow={p.overflow}
     >
       <ChoiceList each={p.options} by={(item) => item.value}>
         {(o) => (
@@ -56,7 +64,7 @@ export function Segmented(
               }
             />
             {o().icon && <Icon name={o().icon!} size={15} />}
-            {o().label}
+            {p.overflow === 'truncate' ? <span title={o().label}>{o().label}</span> : o().label}
           </label>
         )}
       </ChoiceList>

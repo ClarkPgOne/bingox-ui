@@ -1,6 +1,7 @@
 import { ChoiceList } from './choice-list'
 import {
   bindInputReset,
+  registerField,
   bindText,
   bindModelReset,
   compositeEdit,
@@ -1114,6 +1115,17 @@ export function PinInput(
   const model = useValueModel(p, p.defaultValue ?? '')
   const length = derived(() => clamp(p.length ?? 4, 1, 12))
   const code = derived(() => model.value)
+  function accept(input: HTMLInputElement) {
+    const next = input.value.replace(/[^0-9]/g, '').slice(0, length)
+    const before = model.value
+    try {
+      model.value = next
+    } finally {
+      if (input.value !== model.value) input.value = model.value
+    }
+    if (next !== before && next === model.value && next.length === length)
+      p.onComplete?.(next)
+  }
   return (
     <label class="bx-pin-input">
       <input
@@ -1128,7 +1140,12 @@ export function PinInput(
         name={p.name}
         disabled={p.disabled}
         value={code}
-        ref={(el) => bindInputReset(el, model, (v) => v)}
+        ref={(el) => {
+          bindInputReset(el, model, (v) => v)
+          registerField(el, () => {
+            if (el.value !== model.value) accept(el)
+          })
+        }}
         onPaste={(e: ClipboardEvent) => {
           const input = e.currentTarget as HTMLInputElement
           const source = e.clipboardData?.getData('text/plain')
@@ -1144,18 +1161,8 @@ export function PinInput(
           input.setRangeText(digits.slice(0, room), start, end, 'end')
           input.dispatchEvent(new Event('input', { bubbles: true }))
         }}
-        onInput={(e) => {
-          const next = e.currentTarget.value.replace(/[^0-9]/g, '').slice(0, length)
-          const input = e.currentTarget
-          const before = model.value
-          try {
-            model.value = next
-          } finally {
-            if (input.value !== model.value) input.value = model.value
-          }
-          if (next !== before && next === model.value && next.length === length)
-            p.onComplete?.(next)
-        }}
+        onInput={(e) => accept(e.currentTarget)}
+        onChange={(e) => accept(e.currentTarget)}
       />
       {Array.from({ length }, (_, i) => i).map((i) => (
         <span aria-hidden="true" data-active={i === code.length ? '' : undefined}>

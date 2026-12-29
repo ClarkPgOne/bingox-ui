@@ -97,7 +97,8 @@ try {
       write(id + '.tsx', snippet(raw, language))
       samples.push('export { ' + name + 'Example as ' + id + ' } from "./' + id + '"')
     }
-  write('entry.ts', samples.join('\n'))
+  write('account.tsx', readFileSync('scripts/fixtures/account.tsx', 'utf8'))
+  write('entry.ts', samples.join('\n') + "\nexport * from './account'")
   write(
     'tsconfig.json',
     JSON.stringify({

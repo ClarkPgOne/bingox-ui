@@ -167,6 +167,21 @@ export function compositeEdit(event: Event) {
   if (!formEdits.has(event)) formEdits.set(event, 'defer')
 }
 
+// Password managers may fill the native value without firing input/change.
+// Keep this explicit: observing a getter must never initiate a perpetual poll.
+const synchronizers = new WeakMap<Element, () => void>()
+export function registerField(el: Element, read: () => void) {
+  synchronizers.set(el, read)
+  onCleanup(() => synchronizers.delete(el))
+}
+
+export function syncForm(form: HTMLFormElement) {
+  for (const control of Array.from(form.elements)) {
+    if (control.matches(':disabled')) continue
+    synchronizers.get(control)?.()
+  }
+}
+
 export function bindText(
   el: HTMLInputElement | HTMLTextAreaElement,
   model: ValueModel<string>,
@@ -178,9 +193,12 @@ export function bindText(
   const initial =
     el instanceof HTMLTextAreaElement ? el.defaultValue.replace(/\r\n?/g, '\n') : el.defaultValue
   let pending = el.value !== initial
+  let rendered = model.value
   function sync() {
     const value = model.value
-    if (!pending && !composing && el.value !== value) el.value = value
+    if (pending || composing) return
+    rendered = value
+    if (el.value !== value) el.value = value
   }
   function commit() {
     try {
@@ -239,12 +257,24 @@ export function bindText(
       }
     })
   }
+  function reconcile(event?: Event) {
+    if (composing || pending || el.readOnly) return
+    // A parent update queued for this tick wins over stale displayed text.
+    if (rendered !== model.value) return sync()
+    if (el.value === model.value) return
+    echo = undefined
+    commit()
+    if (event) formEdits.set(event, 'commit')
+  }
+  registerField(el, reconcile)
   effect(sync)
+  el.addEventListener('change', reconcile)
   el.addEventListener('compositionstart', start)
   el.addEventListener('compositionend', end)
   el.addEventListener('input', input)
   onCleanup(() => {
     pending = false
+    el.removeEventListener('change', reconcile)
     el.removeEventListener('compositionstart', start)
     el.removeEventListener('compositionend', end)
     el.removeEventListener('input', input)

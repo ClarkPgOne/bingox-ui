@@ -872,6 +872,13 @@ const more: Record<string, [string, string]> = {
     '返回实际打开的图片索引。父组件拒绝切换时不触发',
     'Report the image index actually opened. Rejected changes do not trigger selection.',
   ],
+  'Button.ariaDisabled': ['保留键盘焦点并阻止激活', 'Keep focus while preventing activation'],
+  'Form.controller': ['通过 createForm() 同步和读取表单值', 'Synchronize and read fields using createForm()'],
+  'Segmented.equalWidth': ['选项等宽', 'Allocate equal space to options'],
+  'Segmented.wrap': ['空间不足时允许换行', 'Allow options to wrap when space is limited'],
+  'Segmented.overflow': ['超出后省略文字或横向滚动', 'Truncate labels or scroll horizontally'],
+  'ResponsiveTable.responsive': ['自动测量列宽或使用断点', 'Measure column widths or use a breakpoint'],
+  'ResponsiveTable.columns': ['标题或带宽度、最小宽度和右侧固定配置的列', 'Titles or columns with width, minWidth and fixed right positioning'],
   'Segmented.value': [
     '受控选项值。父组件未接受变更时保留原选项',
     'Controlled option value. The previous selection stays checked if the parent declines a change.',

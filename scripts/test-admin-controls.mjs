@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { build } from 'esbuild'
+import { testAccount } from './test-account.mjs'
 
 // Exercise compiled exports, not the documentation site's own controls.
 export async function testAdminControls(page) {
@@ -7,7 +8,7 @@ export async function testAdminControls(page) {
     stdin: {
       contents: `
    export { mount,signal,nextTick } from 'bingox'
-   export { ConfigProvider,Field,Form,Input,InputNumber,Select,Radio,CheckboxGroup,Segmented,ToggleGroup,Tree,Sidebar,ResponsiveTable } from './lib/index.js'
+   export { ConfigProvider,Field,Form,Input,InputNumber,Select,Radio,CheckboxGroup,Segmented,ToggleGroup,Tree,Sidebar,ResponsiveTable,createForm,PasswordInput,VerificationCode,PermissionTree,RolePicker,UserPicker } from './lib/index.js'
  `,
       resolveDir: process.cwd(),
     },
@@ -19,6 +20,7 @@ export async function testAdminControls(page) {
   await page.setContent('<!doctype html><main></main>')
   await page.addStyleTag({ path: 'lib/style.css' })
   await page.addScriptTag({ content: outputFiles[0].text })
+  await testAccount(page)
   await checkChoiceFocus(page)
   await page.evaluate(async () => {
     const {

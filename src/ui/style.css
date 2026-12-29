@@ -4684,3 +4684,84 @@ button.bx-cell-edit {
 [data-bx-motion='reduced'] .bx-marquee > * {
   animation: none !important;
 }
+
+/* Native autofill is painted on the inner input. Match the rest of its field,
+   retaining the outer focus ring, validation border and forced system colors. */
+@media (forced-colors: none) {
+  .bx-input input:is(:autofill, :-webkit-autofill) {
+    box-shadow: inset 0 0 0 3em var(--bx-autofill-bg, var(--bx-bg));
+    -webkit-text-fill-color: var(--bx-text);
+    caret-color: var(--bx-text);
+  }
+  .bx-input[data-variant='filled'], .bx-input:has(input:disabled) {
+    --bx-autofill-bg: var(--bx-low);
+  }
+  .bx-input[data-variant='plain']:has(input:is(:autofill, :-webkit-autofill)) {
+    background-color: var(--bx-autofill-bg, var(--bx-bg));
+  }
+}
+.bx-segmented[data-nowrap] {
+  flex-wrap: nowrap;
+}
+.bx-segmented[data-equal] label {
+  min-width: 0;
+  flex: 1 1 0;
+  padding-inline: 4px;
+}
+.bx-segmented[data-equal]:not([data-nowrap]) label {
+  flex-basis: 8em;
+}
+.bx-segmented[data-size='sm'] { --bx-control: 32px; }
+.bx-segmented[data-size='lg'] { --bx-control: 44px; }
+.bx-segmented[data-overflow='truncate'] label {
+  min-width: 0;
+  flex-shrink: 1;
+}
+.bx-segmented[data-overflow='truncate'] label > span {
+  position: relative;
+  z-index: 2;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.bx-segmented[data-overflow='scroll'] {
+  overflow-x: auto;
+}
+.bx-segmented[data-overflow='scroll'] label {
+  min-width: max-content;
+  white-space: nowrap;
+}
+.bx-verification, .bx-user-picker, .bx-role-picker {
+  min-width: 0;
+  max-width: 100%;
+}
+.bx-verification {
+  container-type: inline-size;
+  width: 100%;
+}
+.bx-verification-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+.bx-verification-row .bx-btn { min-height: 42px; }
+.bx-verification-row .bx-pin-input, .bx-verification-row .bx-pin-input span { min-width: 0; }
+.bx-btn[aria-disabled='true'] { opacity: .65; cursor: not-allowed; }
+.bx-verification small { color: var(--bx-danger); }
+@container (max-width: 355px) {
+  .bx-verification-row { grid-template-columns: minmax(0, 1fr); }
+}
+.bx-permissions.bx-checks {
+  display: grid;
+  gap: 12px;
+}
+.bx-permissions > div > .bx-choice { font-weight: 600; }
+.bx-permissions > div > .bx-checks {
+  padding-inline-start: 24px;
+  margin-top: 6px;
+}
+.bx-responsive-table[data-columns] .bx-table[data-sized] :is(td, th):not(.bx-table-state) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.bx-responsive-table[data-columns] .bx-table[data-sized] th { text-wrap: balance; }

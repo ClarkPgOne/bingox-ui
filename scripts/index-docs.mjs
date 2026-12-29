@@ -82,6 +82,8 @@ const blockLines = [
     blockCount +
     ' 个可交互区块。点击下方标题进入独立预览。使用区块页搜索框按场景或所用组件检索，也可按 ⌘ K 或 Ctrl K 全站搜索。',
   '',
+  '[账号与权限组件示例 · Account and access example](scripts/fixtures/account.tsx)',
+  '',
   '在已配置 BingoX 的项目中安装 @bingox/ui ' +
     version +
     '，点击「查看代码」复制完整 TSX。切换网站语言即可获取另一种语言的独立示例。代码包含引入样式、初始数据和事件处理逻辑。',

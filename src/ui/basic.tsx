@@ -27,6 +27,8 @@ export interface ButtonProps extends Content {
   type?: 'button' | 'submit' | 'reset'
   icon?: IconName
   disabled?: boolean
+  /** Keep an unavailable action in the tab order, for example during a countdown. */
+  ariaDisabled?: boolean
   loading?: boolean
   label?: string
   onClick?: (event: MouseEvent) => void
@@ -65,9 +67,14 @@ export function Button(p: ButtonProps) {
       data-trailing={p.iconPosition === 'end' ? '' : undefined}
       type={p.type ?? 'button'}
       disabled={p.disabled || p.loading}
+      aria-disabled={p.ariaDisabled || undefined}
       aria-busy={!!p.loading}
       aria-label={p.label}
       onClick={(event) => {
+        if (p.ariaDisabled) {
+          event.preventDefault()
+          return
+        }
         // Pointer activation in WebKit may leave no return focus for showModal().
         if (event.currentTarget !== document.activeElement)
           event.currentTarget.focus({ preventScroll: true })
