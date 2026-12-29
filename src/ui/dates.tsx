@@ -1,3 +1,13 @@
+import {
+  compositeEdit,
+  internalEdit,
+  useValueModel,
+  timeValue,
+  bindInputReset,
+  bindModelReset,
+  onFormReset,
+  notifyFieldChange,
+} from './model'
 import { useConfig } from './config'
 import { derived, effect, nextTick } from 'bingox'
 import { Icon } from './icon'
@@ -158,21 +168,73 @@ export function Calendar(
     </div>
   )
 }
-export function DatePicker(p: PickerProps & Model<string>) {
+function periodValue(date: string, mode?: string) {
+  if (!date) return ''
+  const d = dateFor(date)
+  if (mode === 'year') return date.slice(0, 4)
+  if (mode === 'month') return date.slice(0, 7)
+  if (mode === 'quarter') return date.slice(0, 4) + '-Q' + (1 + Math.floor(d.getMonth() / 3))
+  if (mode === 'week') {
+    const utc = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()))
+    utc.setUTCDate(utc.getUTCDate() + 4 - (utc.getUTCDay() || 7))
+    const year = utc.getUTCFullYear()
+    return year + '-W' + pad(Math.ceil(((+utc - Date.UTC(year, 0, 1)) / 86400000 + 1) / 7))
+  }
+  return date
+}
+function periodDate(value: string) {
+  if (/^\d{4}$/.test(value)) return value + '-01-01'
+  if (/^\d{4}-\d{2}$/.test(value)) return value + '-01'
+  if (/-Q[1-4]$/.test(value))
+    return value.slice(0, 4) + '-' + pad(Number(value.slice(-1)) * 3 - 2) + '-01'
+  if (/-W\d{2}$/.test(value)) {
+    const d = dateFor(value.slice(0, 4) + '-01-04')
+    d.setDate(5 - (d.getDay() || 7) + (Number(value.slice(-2)) - 1) * 7)
+    return iso(d)
+  }
+  return value
+}
+export function DatePicker(
+  p: PickerProps &
+    Model<string> & {
+      picker?: 'date' | 'year' | 'month' | 'week' | 'quarter'
+      dates?: string[]
+      onDatesChange?: (dates: string[]) => void
+    },
+) {
   const zh = useChinese()
   let open = false
-  let current = p.defaultValue ?? ''
-  const value = derived(() => p.value ?? current)
+  const model = useValueModel(p, p.defaultValue ?? '')
+  const value = derived(() => model.value)
+  const submitted = (v: string) => p.dates?.join(',') ?? v
   const refs = {} as { button: HTMLButtonElement; field: HTMLInputElement }
   function close() {
     open = false
     refs.button.focus({ preventScroll: true })
   }
-  function pick(next: string) {
-    current = next
-    p.onUpdateValue?.(next)
-    close()
-    nextTick().then(() => refs.field.dispatchEvent(new Event('input', { bubbles: true })))
+  function pick(day: string) {
+    const previous = submitted(value)
+    if (p.dates) {
+      p.onDatesChange?.(
+        !day
+          ? []
+          : p.dates.includes(day)
+            ? p.dates.filter((d) => d !== day)
+            : [...p.dates, day].sort(),
+      )
+    } else {
+      model.value = periodValue(day, p.picker)
+      close()
+    }
+    notifyFieldChange(
+      refs.field,
+      {
+        get value() {
+          return submitted(model.value)
+        },
+      },
+      previous,
+    )
   }
   function show() {
     if (p.disabled) return
@@ -203,9 +265,12 @@ export function DatePicker(p: PickerProps & Model<string>) {
         class="bx-proxy"
         ref={(el) => {
           refs.field = el
+          bindInputReset(el, model, submitted, () => {
+            open = false
+          })
         }}
         name={p.name}
-        value={value}
+        value={submitted(value)}
         required={p.required}
         disabled={p.disabled}
         onFocus={() => refs.button.focus()}
@@ -225,13 +290,13 @@ export function DatePicker(p: PickerProps & Model<string>) {
       >
         <Icon name="calendar" size={16} />
         <span>
-          {(value && (p.formatDate?.(value) ?? value)) ||
+          {(p.dates ? p.dates.join(', ') : value && (p.formatDate?.(value) ?? value)) ||
             p.placeholder ||
             (zh() ? '选择日期' : 'Select date')}
         </span>
         <Icon name="down" size={15} />
       </button>
-      {p.clearable && value && (
+      {p.clearable && !!submitted(value) && (
         <button
           class="bx-clear-date"
           type="button"
@@ -261,10 +326,10 @@ export function DatePicker(p: PickerProps & Model<string>) {
           }
         >
           <Calendar
-            value={value}
+            value={p.dates?.[0] ?? periodDate(value)}
             onUpdateValue={pick}
             disabledDate={p.disabledDate}
-            marked={p.marked}
+            marked={p.dates ?? p.marked}
             min={p.min}
             max={p.max}
             weekStart={p.weekStart}
@@ -275,27 +340,51 @@ export function DatePicker(p: PickerProps & Model<string>) {
   )
 }
 export function TimePicker(
-  p: Model<string> & FieldProps & { minuteStep?: number; seconds?: boolean },
+  p: Model<string> &
+    FieldProps & {
+      minuteStep?: number
+      seconds?: boolean
+      hour12?: boolean
+      disabledHour?: (hour: number) => boolean
+      disabledMinute?: (minute: number, hour: number) => boolean
+    },
 ) {
   const zh = useChinese()
-  let current = p.defaultValue ?? '00:00'
-  const parts = derived(() => (p.value ?? current).split(':'))
+  const model = useValueModel(p, p.defaultValue ?? '00:00')
+  const submitted = derived(() => timeValue(model.value, p.seconds))
+  const parts = derived(() => submitted.split(':'))
   const labels = derived(() => (zh() ? ['时', '分', '秒'] : ['Hours', 'Minutes', 'Seconds']))
   function set(i: number, v: string) {
     const next = Array.from({ length: p.seconds ? 3 : 2 }, (_, n) =>
       n === i ? v : parts[n] || '00',
     ).join(':')
-    current = next
-    p.onUpdateValue?.(next)
+    model.value = next
   }
   function options(i: number) {
     const step = i === 1 ? Math.min(60, Math.max(1, Math.floor(p.minuteStep ?? 1))) : 1
     const values = Array.from({ length: Math.ceil((i ? 60 : 24) / step) }, (_, n) => pad(n * step))
     if (parts[i] && !values.includes(parts[i])) values.push(parts[i])
-    return values.sort().map((v) => ({ label: v, value: v }))
+    return values.sort().map((v) => ({
+      label:
+        !i && p.hour12 ? String(Number(v) % 12 || 12) + ' ' + (Number(v) < 12 ? 'AM' : 'PM') : v,
+      value: v,
+      disabled:
+        i === 0
+          ? p.disabledHour?.(Number(v))
+          : i === 1
+            ? p.disabledMinute?.(Number(v), Number(parts[0]))
+            : false,
+    }))
   }
   return (
-    <span class="bx-time" role="group" aria-label={p.label ?? (zh() ? '时间' : 'Time')}>
+    <span
+      class="bx-time"
+      onInput={compositeEdit}
+      ref={(el) => bindModelReset(el, model)}
+      data-clock={p.hour12 ? '12' : undefined}
+      role="group"
+      aria-label={p.label ?? (zh() ? '时间' : 'Time')}
+    >
       {labels.slice(0, p.seconds ? 3 : 2).map((label, i) => (
         <span>
           {i > 0 && ':'}
@@ -309,12 +398,7 @@ export function TimePicker(
           />
         </span>
       ))}
-      <input
-        type="hidden"
-        name={p.name}
-        disabled={p.disabled}
-        value={Array.from({ length: p.seconds ? 3 : 2 }, (_, i) => parts[i] || '00').join(':')}
-      />
+      <input type="hidden" name={p.name} disabled={p.disabled} value={submitted} />
     </span>
   )
 }
@@ -344,7 +428,7 @@ export function DateRangePicker(
       needConfirm?: boolean
     },
 ) {
-  let current: DateRange = p.defaultValue ?? []
+  const model = useValueModel<DateRange>(p, p.defaultValue ?? [])
   return (
     <DatePanel
       range={true}
@@ -368,11 +452,11 @@ export function DateRangePicker(
       maxDays={p.maxDays}
       needConfirm={p.needConfirm}
       separator={p.separator}
-      value={p.value ?? current}
+      value={model.value}
+      resetValue={model.resetValue[0] ?? ''}
+      reset={model.reset}
       onPick={(dates) => {
-        const next: DateRange = dates.length ? [dates[0], dates[1]] : []
-        current = next
-        p.onUpdateValue?.(next)
+        model.value = dates.length ? [dates[0], dates[1]] : []
       }}
     />
   )
@@ -388,8 +472,8 @@ export function DateTimePicker(
       showNow?: boolean
     },
 ) {
-  let current = p.defaultValue ?? ''
-  const value = derived(() => p.value ?? current)
+  const model = useValueModel(p, p.defaultValue ?? '')
+  const value = derived(() => model.value)
   return (
     <DatePanel
       name={p.name}
@@ -415,9 +499,10 @@ export function DateTimePicker(
       showNow={p.showNow}
       seconds={p.seconds}
       value={value ? [value] : []}
+      resetValue={model.resetValue}
+      reset={model.reset}
       onPick={(dates) => {
-        current = dates[0] ?? ''
-        p.onUpdateValue?.(current)
+        model.value = dates[0] ?? ''
       }}
     />
   )
@@ -433,6 +518,8 @@ function DatePanel(
     defaultTime?: string
     showNow?: boolean
     value: string[]
+    resetValue: string
+    reset: () => void
     onPick: (dates: string[]) => void
     presets?: DatePreset[]
     minuteStep?: number
@@ -500,9 +587,10 @@ function DatePanel(
     refs.button.focus({ preventScroll: true })
   }
   function commit(dates: string[]) {
+    const previous = p.value
     p.onPick(dates)
     close()
-    nextTick().then(() => refs.field.dispatchEvent(new Event('input', { bubbles: true })))
+    notifyFieldChange(refs.field, p, previous)
   }
   function show() {
     const [d, t] = (p.value[0] ?? '').split('T')
@@ -556,6 +644,17 @@ function DatePanel(
         disabled={p.disabled}
         ref={(el) => {
           refs.field = el
+          onFormReset(
+            el,
+            () => {
+              el.defaultValue = p.resetValue
+            },
+            () => {
+              open = false
+              p.reset()
+              el.value = p.value[0] ?? ''
+            },
+          )
         }}
         onFocus={() => refs.button.focus()}
       />
@@ -596,6 +695,8 @@ function DatePanel(
           popover="manual"
           aria-label={p.label ?? hint}
           class="bx-float bx-date-panel bx-combo-panel"
+          onInput={internalEdit}
+          onChange={internalEdit}
           ref={(el) =>
             attachMenu(
               el,

@@ -1,0 +1,672 @@
+[
+  {
+    "id": "admin",
+    "zh": "后台管理",
+    "en": "Administration",
+    "items": [
+      {
+        "name": "Orders",
+        "slug": "orders",
+        "zh": "订单管理",
+        "en": "Orders",
+        "desc": "组合订单号、方案和状态筛选，点击金额排序。",
+        "help": "Combine search with status filters and sort by amount.",
+        "note": "将查询、排序和页码一并发给订单接口，筛选变化时回到第一页。",
+        "guide": "Send filters, sort and page to the orders API. Reset paging when filters change."
+      },
+      {
+        "name": "Dashboard",
+        "slug": "dashboard",
+        "zh": "数据看板",
+        "en": "Dashboard",
+        "desc": "切换最近 7 天和 14 天，比较访问趋势。",
+        "help": "Switch between 7 and 14 days to compare visits.",
+        "note": "按站点时区汇总每天的访问量，补齐没有访问的日期。",
+        "guide": "Aggregate visits by site time zone and fill days without traffic."
+      },
+      {
+        "name": "Workspace",
+        "slug": "workspace",
+        "zh": "工作台",
+        "en": "Workspace",
+        "desc": "切换项目查看工作摘要，逐项处理待办。",
+        "help": "Switch projects and clear outstanding work.",
+        "note": "按项目 ID 保存各自的进度，避免切换项目后状态串联。",
+        "guide": "Store completion by project ID so switching projects preserves progress."
+      },
+      {
+        "name": "Customers",
+        "slug": "customers",
+        "zh": "客户管理",
+        "en": "Customer directory",
+        "desc": "搜索客户，在弹窗里新增或编辑联系人。",
+        "help": "Search customers, then add or edit contacts in a dialog.",
+        "note": "用服务端返回的唯一标识更新列表，保存失败时保留输入。",
+        "guide": "Update rows using server IDs and keep drafts on failed saves."
+      },
+      {
+        "name": "Batch",
+        "slug": "batch",
+        "zh": "批量归档",
+        "en": "Bulk archive",
+        "desc": "勾选多条记录，归档后可撤销最近一次操作。",
+        "help": "Select multiple records, archive them and undo the last batch.",
+        "note": "传递稳定的记录 ID，按接口返回的成功列表更新选中项。",
+        "guide": "Submit stable IDs and remove only successfully archived rows."
+      },
+      {
+        "name": "Audit",
+        "slug": "audit",
+        "zh": "审计日志",
+        "en": "Audit log",
+        "desc": "筛选操作人，在抽屉中对照变更前后的值。",
+        "help": "Filter by operator and inspect before and after values in a drawer.",
+        "note": "日志列表仅返回摘要，展开时按事件 ID 获取可见字段。",
+        "guide": "Fetch summary rows first and load permitted fields by event ID on demand."
+      }
+    ]
+  },
+  {
+    "id": "account",
+    "zh": "账号与团队",
+    "en": "Accounts & teams",
+    "items": [
+      {
+        "name": "Login",
+        "slug": "login",
+        "zh": "账号登录",
+        "en": "Sign in",
+        "desc": "输入示例邮箱与虚构密码，体验必填与格式校验。",
+        "help": "Try a sample email and a fictitious password to check validation.",
+        "note": "示例只展示校验结果。上线时由登录服务处理凭据和会话。",
+        "guide": "This example validates locally. Use your sign-in service to handle credentials and sessions."
+      },
+      {
+        "name": "Register",
+        "slug": "register",
+        "zh": "创建团队",
+        "en": "Create a team",
+        "desc": "填写团队名与邮箱，同意条款后预览注册结果。",
+        "help": "Add a team name and email, accept the terms and preview registration.",
+        "note": "提交时复核名称是否可用，将冲突提示保留在表单内。",
+        "guide": "Check name availability on submit and display conflicts inside the form."
+      },
+      {
+        "name": "Recovery",
+        "slug": "recovery",
+        "zh": "找回账号",
+        "en": "Account recovery",
+        "desc": "模拟发送找回邮件，支持修改地址和再次发送。",
+        "help": "Simulate a recovery email, resend or correct the address.",
+        "note": "接入找回服务后统一展示提交结果，重发时间取自服务端。",
+        "guide": "Show a consistent response and use the retry interval returned by your recovery service."
+      },
+      {
+        "name": "Verification",
+        "slug": "verification",
+        "zh": "验证码确认",
+        "en": "Code verification",
+        "desc": "粘贴示例码 2468，或输入其他数字查看错误反馈。",
+        "help": "Paste the sample code 2468 or try other digits to see the error state.",
+        "note": "固定数字仅用于预览。实际验证必须交给服务端。",
+        "guide": "The fixed value is for preview only. Verify submitted codes on the server."
+      },
+      {
+        "name": "Profile",
+        "slug": "profile",
+        "zh": "个人中心",
+        "en": "Profile",
+        "desc": "就地修改昵称，切换周报与附图偏好。",
+        "help": "Edit your name inline and toggle weekly reports and charts.",
+        "note": "分别保存资料和通知偏好，关闭周报时忽略附图选项。",
+        "guide": "Save profile and notification preferences separately. Ignore charts if reports are off."
+      },
+      {
+        "name": "Members",
+        "slug": "members",
+        "zh": "团队邀请",
+        "en": "Team invitations",
+        "desc": "增删邮箱并校验格式，预览邀请名单。",
+        "help": "Add or remove emails and review the validated invitation list.",
+        "note": "批量邀请前合并重复邮箱，提交后标出未送达的条目。",
+        "guide": "Deduplicate addresses before inviting and flag undelivered invitations."
+      }
+    ]
+  },
+  {
+    "id": "forms",
+    "zh": "表单与审批",
+    "en": "Forms & approvals",
+    "items": [
+      {
+        "name": "Wizard",
+        "slug": "wizard",
+        "zh": "分步创建",
+        "en": "Project wizard",
+        "desc": "输入项目名，返回修改后再确认创建。",
+        "help": "Enter a project name, go back to edit and confirm creation.",
+        "note": "在最后一步提交，保留上一步的草稿便于修改。",
+        "guide": "Submit at the final step and keep drafts when moving back."
+      },
+      {
+        "name": "Expense",
+        "slug": "expense",
+        "zh": "费用报销",
+        "en": "Expense claim",
+        "desc": "增删费用行，按实际金额合计并预览报销单。",
+        "help": "Add or remove expenses and review the running total.",
+        "note": "金额以最小货币单位传递，提交时由服务端重新合计。",
+        "guide": "Send amounts in minor units and recompute the total on the server."
+      },
+      {
+        "name": "Booking",
+        "slug": "booking",
+        "zh": "会议预约",
+        "en": "Meeting booking",
+        "desc": "切换日期和时段，确认或取消会议室预约。",
+        "help": "Choose a date and time, confirm or cancel a room booking.",
+        "note": "日期变化后刷新可用时段，确认时再次检查冲突。",
+        "guide": "Reload availability on date change and check for collisions at confirmation."
+      },
+      {
+        "name": "Approval",
+        "slug": "approval",
+        "zh": "审批详情",
+        "en": "Approval detail",
+        "desc": "查看采购明细与流程，通过申请或填写退回原因。",
+        "help": "Review the purchase history, approve or send it back with a reason.",
+        "note": "按单据版本提交决定，若其他人已处理则刷新流程。",
+        "guide": "Send the decision with the request version and refresh if another reviewer acted first."
+      },
+      {
+        "name": "Survey",
+        "slug": "survey",
+        "zh": "满意度问卷",
+        "en": "Feedback survey",
+        "desc": "低分时要求填写改进意见，提交后可修改评分。",
+        "help": "Require a comment for low ratings and allow edits after submission.",
+        "note": "将题目版本与评分一并保存，便于比较不同批次。",
+        "guide": "Save the question version with each score for comparable results."
+      },
+      {
+        "name": "Quote",
+        "slug": "quote",
+        "zh": "项目报价",
+        "en": "Project estimate",
+        "desc": "选择服务档位、工期与附加项，实时生成报价摘要。",
+        "help": "Select a service, duration and add-ons to calculate an estimate.",
+        "note": "保存生效日期与报价版本，避免价目表更新后历史金额改变。",
+        "guide": "Store effective dates and price versions to preserve past estimates."
+      }
+    ]
+  },
+  {
+    "id": "team",
+    "zh": "团队协作",
+    "en": "Collaboration",
+    "items": [
+      {
+        "name": "Kanban",
+        "slug": "kanban",
+        "zh": "项目看板",
+        "en": "Kanban board",
+        "desc": "用卡片上的箭头将任务前移或退回，列统计同步变化。",
+        "help": "Move tasks between columns and watch the counts update.",
+        "note": "用任务 ID 和目标列保存变更，请求失败时回滚原位置。",
+        "guide": "Persist task ID and destination, restoring its position if saving fails."
+      },
+      {
+        "name": "Schedule",
+        "slug": "schedule",
+        "zh": "团队日程",
+        "en": "Team calendar",
+        "desc": "切换日期查看标记的日程，为当天添加安排。",
+        "help": "Select a marked date or add a new event on any day.",
+        "note": "按团队时区计算日期键，切月时补充新月份的数据。",
+        "guide": "Key days by team time zone and fetch events as the month changes."
+      },
+      {
+        "name": "Tasks",
+        "slug": "tasks",
+        "zh": "任务清单",
+        "en": "Task list",
+        "desc": "新建任务，勾选完成，按进行中状态筛选。",
+        "help": "Create tasks, check them off and filter outstanding work.",
+        "note": "区分本地临时键与正式 ID，避免重复创建。",
+        "guide": "Replace temporary keys with persistent IDs when new tasks are saved."
+      },
+      {
+        "name": "Inbox",
+        "slug": "inbox",
+        "zh": "消息中心",
+        "en": "Notification inbox",
+        "desc": "查看未读通知，逐条切换或一键全部标为已读。",
+        "help": "View unread notifications and mark one or all as read.",
+        "note": "批量已读按当前时间截点处理，保留之后到达的新消息。",
+        "guide": "Use a cutoff for bulk updates so newer notifications remain unread."
+      },
+      {
+        "name": "Chat",
+        "slug": "chat",
+        "zh": "团队会话",
+        "en": "Team chat",
+        "desc": "输入消息或选择快捷回复，发送后可撤回自己的末条消息。",
+        "help": "Compose a message or use a quick reply and undo your last send.",
+        "note": "按会话 ID 分开存储消息，发送成功后使用服务端时间排序。",
+        "guide": "Partition messages by conversation and sort by server timestamps."
+      },
+      {
+        "name": "Poll",
+        "slug": "poll",
+        "zh": "会议投票",
+        "en": "Meeting poll",
+        "desc": "选择一个时间投票，改选时票数和比例随之更新。",
+        "help": "Vote for a time and change your choice to recalculate shares.",
+        "note": "按成员与投票 ID 更新唯一选票，避免重复计数。",
+        "guide": "Upsert one vote per member and poll to prevent duplicate counts."
+      }
+    ]
+  },
+  {
+    "id": "analytics",
+    "zh": "数据分析",
+    "en": "Analytics",
+    "items": [
+      {
+        "name": "Reports",
+        "slug": "reports",
+        "zh": "报表导出",
+        "en": "Report export",
+        "desc": "按季度筛选经营数据，下载当前结果的 CSV 文件。",
+        "help": "Filter performance by quarter and download the filtered CSV.",
+        "note": "导出沿用当前筛选条件，大批量数据可在后台生成文件。",
+        "guide": "Reuse the applied filters for export and queue large files on the server."
+      },
+      {
+        "name": "Funnel",
+        "slug": "funnel",
+        "zh": "转化漏斗",
+        "en": "Conversion funnel",
+        "desc": "切换渠道，对比每个阶段相对首步的转化率。",
+        "help": "Compare stage conversion from the first step by channel.",
+        "note": "明确每个阶段的去重口径，首步为零时隐藏百分比。",
+        "guide": "Define unique visitors per stage and omit ratios when the baseline is zero."
+      },
+      {
+        "name": "Channels",
+        "slug": "channels",
+        "zh": "渠道分布",
+        "en": "Traffic mix",
+        "desc": "切换流量和成交口径，点选图表查看渠道详情。",
+        "help": "Switch between visits and sales and select a channel for details.",
+        "note": "让图例和扇区使用相同渠道 ID，并在图表旁提供文本值。",
+        "guide": "Use matching channel IDs for legend and sectors and expose text values."
+      },
+      {
+        "name": "Quota",
+        "slug": "quota",
+        "zh": "资源用量",
+        "en": "Resource usage",
+        "desc": "调整存储用量，查看容量预警与扩容效果。",
+        "help": "Adjust storage use to trigger warnings and expand capacity.",
+        "note": "统一已用量和配额的单位，扩容成功后刷新配额。",
+        "guide": "Use the same units for usage and capacity and refresh after upgrades."
+      },
+      {
+        "name": "Monitor",
+        "slug": "monitor",
+        "zh": "服务监控",
+        "en": "Service health",
+        "desc": "筛选异常服务，模拟重试并检查状态恢复。",
+        "help": "Isolate failed checks and simulate a successful retry.",
+        "note": "将上次检查时间和延迟一起更新，重试期间避免并发探测。",
+        "guide": "Update timestamps and latency together and prevent overlapping retries."
+      },
+      {
+        "name": "Ranking",
+        "slug": "ranking",
+        "zh": "销售排行",
+        "en": "Sales leaderboard",
+        "desc": "按营收或成交数重新排列成员名次。",
+        "help": "Rank team members by revenue or closed deals.",
+        "note": "保持统计区间一致，为相同成绩设置稳定的次排序字段。",
+        "guide": "Use a consistent time range and a stable tie breaker for equal scores."
+      }
+    ]
+  },
+  {
+    "id": "commerce",
+    "zh": "商品与交易",
+    "en": "Commerce",
+    "items": [
+      {
+        "name": "Products",
+        "slug": "products",
+        "zh": "商品列表",
+        "en": "Product catalog",
+        "desc": "切换品类、收藏商品，查看已收藏清单。",
+        "help": "Filter by category, save products and view your wishlist.",
+        "note": "用商品 ID 关联收藏记录，让筛选与收藏互不覆盖。",
+        "guide": "Key saved items by product ID and combine category and wishlist filters."
+      },
+      {
+        "name": "Product",
+        "slug": "product",
+        "zh": "商品详情",
+        "en": "Product detail",
+        "desc": "选择规格和数量，查看价格、库存与加入购物车反馈。",
+        "help": "Pick a variant and quantity to see price, stock and cart feedback.",
+        "note": "按 SKU 获取库存与单价，规格变化后重新限制数量。",
+        "guide": "Fetch stock and price per SKU and revalidate quantities when switching variants."
+      },
+      {
+        "name": "Cart",
+        "slug": "cart",
+        "zh": "购物车",
+        "en": "Shopping cart",
+        "desc": "勾选结算项、调整数量或移除商品，实时查看小计。",
+        "help": "Select, edit or remove items and check the subtotal.",
+        "note": "结算前以服务端返回的价格和可售数量为准。",
+        "guide": "Reconcile prices and stock with the server before checkout."
+      },
+      {
+        "name": "Checkout",
+        "slug": "checkout",
+        "zh": "订单结算",
+        "en": "Checkout",
+        "desc": "选择配送方式和地址，核对运费后生成模拟订单。",
+        "help": "Choose delivery and address, review fees and create a demo order.",
+        "note": "校验配送范围与运费，创建订单时处理重复提交。",
+        "guide": "Validate shipping zones and fees and prevent duplicate orders."
+      },
+      {
+        "name": "Tracking",
+        "slug": "tracking",
+        "zh": "物流追踪",
+        "en": "Shipment tracking",
+        "desc": "在多个包裹间切换，查看运单和配送时间线。",
+        "help": "Switch parcels and view their tracking milestones.",
+        "note": "用运单号关联物流事件，按当地时间展示最新进度。",
+        "guide": "Group events by tracking number and localize event timestamps."
+      },
+      {
+        "name": "Returns",
+        "slug": "returns",
+        "zh": "退货退款",
+        "en": "Returns",
+        "desc": "选择数量和售后原因，预览可退金额并提交申请。",
+        "help": "Pick a quantity and reason, review the amount and file a return.",
+        "note": "可退金额需扣除优惠和已退部分，并核对退货时限。",
+        "guide": "Account for discounts and prior refunds and check the return window."
+      }
+    ]
+  },
+  {
+    "id": "billing",
+    "zh": "订阅与财务",
+    "en": "Billing",
+    "items": [
+      {
+        "name": "Pricing",
+        "slug": "pricing",
+        "zh": "价格方案",
+        "en": "Pricing plans",
+        "desc": "按月或按年对比各档价格，选择适合的方案。",
+        "help": "Compare monthly and annual prices and pick a plan.",
+        "note": "展示账期总价和币种，明确年付优惠适用范围。",
+        "guide": "Display currency and the full period charge and specify eligible discounts."
+      },
+      {
+        "name": "Subscription",
+        "slug": "subscription",
+        "zh": "订阅管理",
+        "en": "Subscription seats",
+        "desc": "调整授权席位，核对每月差额后确认变更。",
+        "help": "Adjust seats, review the monthly difference and confirm.",
+        "note": "限制最低席位数，实际生效时间和补差金额以账单系统为准。",
+        "guide": "Enforce occupied seats and fetch effective dates and prorated charges from billing."
+      },
+      {
+        "name": "Invoices",
+        "slug": "invoices",
+        "zh": "账单中心",
+        "en": "Invoices",
+        "desc": "按付款状态筛选，打开账单查看项目和到期日。",
+        "help": "Filter by payment status and inspect line items and due dates.",
+        "note": "明细按账单编号加载，历史账单保留当时的价格快照。",
+        "guide": "Load details by invoice number and preserve historical rates."
+      },
+      {
+        "name": "Payment",
+        "slug": "payment",
+        "zh": "支付结果",
+        "en": "Payment status",
+        "desc": "模拟支付失败、重新查询和支付成功后的凭据展示。",
+        "help": "Simulate a failed payment, recheck its status and display the receipt.",
+        "note": "按支付流水查询最终状态，避免因界面重试而重复扣款。",
+        "guide": "Look up the original payment when retrying a status check to avoid repeat charges."
+      },
+      {
+        "name": "Addresses",
+        "slug": "addresses",
+        "zh": "地址簿",
+        "en": "Address book",
+        "desc": "新增配送地址并切换默认项，删除时自动补位。",
+        "help": "Add destinations, set the default and remove addresses.",
+        "note": "使用地址 ID 标记默认项，删除后保证最多一个默认地址。",
+        "guide": "Track the default by address ID and maintain a single default after removal."
+      },
+      {
+        "name": "Ledger",
+        "slug": "ledger",
+        "zh": "资金流水",
+        "en": "Transactions",
+        "desc": "按收支方向过滤流水，查看筛选后的净额。",
+        "help": "Filter by inflow or outflow and review the net amount.",
+        "note": "区分交易币种和到账日期，跨币种流水分别汇总。",
+        "guide": "Separate currencies and settlement dates and total each currency independently."
+      }
+    ]
+  },
+  {
+    "id": "content",
+    "zh": "内容与文件",
+    "en": "Content & files",
+    "items": [
+      {
+        "name": "Assets",
+        "slug": "assets",
+        "zh": "图片上传",
+        "en": "Image upload",
+        "desc": "选择或拖入本地图片，预览并移除缩略图，最多 5 张。",
+        "help": "Choose or drop up to five local images and remove previews.",
+        "note": "预览使用本地文件。接入上传服务后，保存返回的资源标识。",
+        "guide": "Previews use local files. Save asset IDs after uploading."
+      },
+      {
+        "name": "Files",
+        "slug": "files",
+        "zh": "文件管理",
+        "en": "File manager",
+        "desc": "切换文件夹，搜索并就地重命名文件。",
+        "help": "Switch folders, search and rename files inline.",
+        "note": "以文件 ID 更新名称，检查同一目录中的重名冲突。",
+        "guide": "Rename by file ID and check for conflicting names within the folder."
+      },
+      {
+        "name": "Editor",
+        "slug": "editor",
+        "zh": "文章编辑",
+        "en": "Article editor",
+        "desc": "填写标题和正文，切换排版预览，保存本页草稿。",
+        "help": "Write a title and body, preview the layout and save a local draft.",
+        "note": "保存时记录草稿版本，发布前检查是否有更新。",
+        "guide": "Track draft versions on save and check for updates before publishing."
+      },
+      {
+        "name": "Articles",
+        "slug": "articles",
+        "zh": "知识库",
+        "en": "Knowledge base",
+        "desc": "按关键词查找文章，展开正文并收藏常用文档。",
+        "help": "Find articles, expand their content and bookmark useful guides.",
+        "note": "分别查询文章摘要与详情，索引标题和正文关键词。",
+        "guide": "Fetch summaries and content separately and index both for search."
+      },
+      {
+        "name": "Comments",
+        "slug": "comments",
+        "zh": "评论与回复",
+        "en": "Comment thread",
+        "desc": "针对某条评论回复，或单独发布新评论。",
+        "help": "Reply to an existing comment or start a new thread.",
+        "note": "保存父评论 ID，新消息按时间插入对应讨论串。",
+        "guide": "Persist the parent ID and insert new replies by timestamp."
+      },
+      {
+        "name": "Import",
+        "slug": "import",
+        "zh": "批量导入",
+        "en": "Bulk import",
+        "desc": "每行粘贴名称和整数数量，修正错误行后导入。",
+        "help": "Paste a name and integer count on each line and fix invalid rows.",
+        "note": "示例仅接受逗号分隔的两列纯文本。复杂 CSV 请接入专用解析器。",
+        "guide": "This example accepts two plain comma-separated fields. Use a dedicated parser for full CSV support."
+      }
+    ]
+  },
+  {
+    "id": "system",
+    "zh": "权限与系统",
+    "en": "System",
+    "items": [
+      {
+        "name": "Settings",
+        "slug": "settings",
+        "zh": "权限设置",
+        "en": "Project visibility",
+        "desc": "选择项目访问范围，切换允许评论后保存或重置。",
+        "help": "Choose visibility, toggle comments and save or reset.",
+        "note": "私有项目禁用评论，保存时同步校验两个字段。",
+        "guide": "Disable comments on private projects and validate both fields on save."
+      },
+      {
+        "name": "Roles",
+        "slug": "roles",
+        "zh": "角色权限矩阵",
+        "en": "Role permissions",
+        "desc": "按角色勾选权限，保存或撤销本轮修改。",
+        "help": "Toggle capabilities per role, then save or discard changes.",
+        "note": "矩阵只编辑授权配置，实际权限检查放在服务端。",
+        "guide": "Use the matrix to edit permissions and enforce access on the server."
+      },
+      {
+        "name": "Preferences",
+        "slug": "preferences",
+        "zh": "通知设置",
+        "en": "Notification preferences",
+        "desc": "按通知渠道选择接收内容，关闭总开关暂停全部通知。",
+        "help": "Choose channels and pause all notifications with a master switch.",
+        "note": "保存各渠道偏好，暂停通知后仍保留之前的选择。",
+        "guide": "Keep individual channel choices when delivery is paused."
+      },
+      {
+        "name": "Sessions",
+        "slug": "sessions",
+        "zh": "登录设备",
+        "en": "Active devices",
+        "desc": "查看最近的设备，二次确认后移除其他设备。",
+        "help": "Review recent devices and confirm removal of other sessions.",
+        "note": "展示当前设备与最后活动时间，移除后重新拉取设备列表。",
+        "guide": "Show the current device and last activity and refresh the list after removal."
+      },
+      {
+        "name": "Projects",
+        "slug": "projects",
+        "zh": "项目空状态",
+        "en": "Project empty state",
+        "desc": "载入示例项目，移除全部标签后恢复空状态。",
+        "help": "Load sample projects and remove all tags to restore the empty state.",
+        "note": "区分尚未加载、零条记录和加载失败三种状态。",
+        "guide": "Distinguish a pending request, an empty result and a failed request."
+      },
+      {
+        "name": "Exception",
+        "slug": "exception",
+        "zh": "异常页面",
+        "en": "Error pages",
+        "desc": "切换 403、404 和 500，体验申请权限、返回或重试。",
+        "help": "Switch between 403, 404 and 500 and try recovery actions.",
+        "note": "根据响应状态选择操作，保留原始地址供恢复访问。",
+        "guide": "Match actions to response codes and keep the original route for recovery."
+      }
+    ]
+  },
+  {
+    "id": "support",
+    "zh": "营销与支持",
+    "en": "Marketing & support",
+    "items": [
+      {
+        "name": "Hero",
+        "slug": "hero",
+        "zh": "产品首屏",
+        "en": "Product hero",
+        "desc": "打开功能导览，切换介绍或预览试用入口。",
+        "help": "Open the feature tour and explore the trial entry point.",
+        "note": "将主按钮连接注册流程，次按钮引导用户了解关键功能。",
+        "guide": "Connect the primary action to onboarding and the secondary one to product highlights."
+      },
+      {
+        "name": "Contact",
+        "slug": "contact",
+        "zh": "销售咨询",
+        "en": "Contact sales",
+        "desc": "填写工作邮箱和咨询需求，校验通过后生成线索摘要。",
+        "help": "Validate a work email and request, then preview the lead.",
+        "note": "按咨询类型路由到对应团队，显示提交后的跟进方式。",
+        "guide": "Route leads by topic and show next steps after submission."
+      },
+      {
+        "name": "Newsletter",
+        "slug": "newsletter",
+        "zh": "邮件订阅",
+        "en": "Newsletter",
+        "desc": "选择订阅频率，确认邮箱格式并预览取消订阅。",
+        "help": "Choose frequency, validate an email and try unsubscribing.",
+        "note": "真实订阅需确认邮箱归属，保留退订和调整频率入口。",
+        "guide": "Verify email ownership and keep unsubscribe and frequency controls available."
+      },
+      {
+        "name": "Testimonials",
+        "slug": "testimonials",
+        "zh": "客户案例",
+        "en": "Customer stories",
+        "desc": "切换轮播卡片，查看不同团队的使用场景。",
+        "help": "Navigate the carousel to compare team use cases.",
+        "note": "使用已获授权的引述和署名，保留手动切换方式。",
+        "guide": "Use approved quotes and attributions and keep manual navigation available."
+      },
+      {
+        "name": "Faq",
+        "slug": "faq",
+        "zh": "常见问题",
+        "en": "FAQ",
+        "desc": "输入关键词筛选问题，展开查看答案。",
+        "help": "Filter questions by keyword and expand matching answers.",
+        "note": "按问题 ID 维护展开状态，搜索时同步清除失效选项。",
+        "guide": "Track expanded items by question ID and clear stale selections on search."
+      },
+      {
+        "name": "Tickets",
+        "slug": "tickets",
+        "zh": "客服工单",
+        "en": "Support ticket",
+        "desc": "查看工单处理过程，追加说明、关闭或重新打开。",
+        "help": "Follow a ticket, add a reply, close it or reopen it.",
+        "note": "根据允许的状态流转显示操作，回复记录保留作者和时间。",
+        "guide": "Render permitted transitions and keep author and timestamp with every reply."
+      }
+    ]
+  }
+]

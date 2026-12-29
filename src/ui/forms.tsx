@@ -1,13 +1,15 @@
 import {
+  afterFormReset,
   bindText,
   bindToggle,
   groupRequirements,
   onFormReset,
-  textEdits,
+  formEdits,
+  updateRadio,
   useValueModel,
 } from './model'
 import { useConfig, useText } from './config'
-import { derived, effect, onCleanup, signal, type Child } from 'bingox'
+import { derived, effect, nextTick, onCleanup, signal, type Child } from 'bingox'
 import { Icon, type IconName } from './icon'
 
 export type Model<T> =
@@ -30,6 +32,8 @@ export interface FieldProps {
 }
 export type InputProps = FieldProps &
   Model<string> & {
+    readOnly?: boolean
+    formatter?:(value:string)=>string
     placeholder?: string
     icon?: IconName
     type?: 'text' | 'email' | 'password' | 'search'
@@ -67,6 +71,7 @@ export function Input(p: InputProps) {
       <input
         type={visible && p.type === 'password' ? 'text' : (p.type ?? 'text')}
         aria-invalid={p.invalid || undefined}
+        readonly={p.readOnly}
         maxlength={p.maxLength}
         aria-label={p.label ?? p.placeholder}
         name={p.name}
@@ -76,10 +81,30 @@ export function Input(p: InputProps) {
         placeholder={p.placeholder}
         ref={(el) => {
           refs.input = el
-          bindText(el, model, () => p.type === 'password')
+          bindText(
+            el,
+            {
+              get value() {
+                return model.value
+              },
+              set value(v: string) {
+                model.value = p.formatter ? p.formatter(v) : v
+              },
+              get resetValue() {
+                return model.resetValue
+              },
+              reset: model.reset,
+            },
+            {
+              password: () => p.type === 'password',
+              onReset: () => {
+                visible = false
+              },
+            },
+          )
         }}
       />
-      {p.clearable && text && !p.disabled && (
+      {p.clearable && text && !p.disabled && !p.readOnly && (
         <button
           type="button"
           aria-label={zh ? '清空' : 'Clear'}
@@ -191,15 +216,7 @@ export function Radio(
   const inherited = signal(false)
   function update(e: Event) {
     const input = e.currentTarget as HTMLInputElement
-    if (!input.checked || input.value === model.value) return
-    // A radio click unchecks the previously selected sibling as well.
-    const group = input.closest('.bx-radio')!
-    try {
-      model.value = input.value
-    } finally {
-      for (const option of group.querySelectorAll<HTMLInputElement>('input[type=radio]'))
-        option.checked = option.value === model.value
-    }
+    updateRadio(input, model, input.value)
   }
   return (
     <span
@@ -247,6 +264,7 @@ function visibleControl(field: FormControl) {
   return (
     field.closest('.bx-select')?.querySelector<HTMLElement>('[role="combobox"]') ??
     field.closest('.bx-date')?.querySelector<HTMLElement>('button') ??
+    field.closest('.bx-number')?.querySelector<HTMLElement>('input:not([type=hidden])') ??
     field
   )
 }
@@ -340,14 +358,74 @@ export type FormRule = (
   data: FormData,
   signal: AbortSignal,
 ) => string | Promise<string>
+// Keep File entries and repeated controls. Dotted names and numeric indexes
+// expand only when consumers ask for a structured value object.
+export function formValues(data: FormData){
+ const root:Record<string,unknown>=Object.create(null)
+ for (const name of new Set(data.keys())){
+   const path=name.replace(/\[(\d+)\]/g,'.$1').replace(/\[\]$/,'').split('.')
+   if(path.some(k=>!k || ['__proto__','constructor','prototype'].includes(k)))continue
+   let obj=root
+   for(const [i,key] of path.entries()){
+     if(Array.isArray(obj)&&!/^(0|[1-9]\d{0,4})$/.test(key))break
+     if(i===path.length-1){
+       const values=data.getAll(name)
+       obj[key]=values.length>1||name.endsWith('[]')?values:values[0]
+     }else{
+       if(!Object.hasOwn(obj,key))obj[key]=/^\d+$/.test(path[i+1])?[]:Object.create(null)
+       if(!obj[key]||typeof obj[key]!=='object'||obj[key] instanceof File)break
+       obj=obj[key] as Record<string,unknown>
+     }
+   }
+ }
+ return root
+}
+
+// A rule receives all fields, including repeated names and unruled dependencies.
+// Ignore its result if any value or its position changed without an input event.
+function sameFormData(snapshot: FormData, latest: FormData) {
+  const entries = latest.entries()
+  for (const [name, value] of snapshot) {
+    const entry = entries.next()
+    if (entry.done || entry.value[0] !== name) return false
+    const current = entry.value[1]
+    if (current === value) continue
+    // Empty file controls produce a fresh unnamed File on every read.
+    if (
+      value instanceof File &&
+      current instanceof File &&
+      !value.name &&
+      !current.name &&
+      !value.size &&
+      !current.size
+    )
+      continue
+    return false
+  }
+  return entries.next().done === true
+}
+
 export function Form(p: {
   children?: Child
   label?: string
-  onSubmit: (data: FormData) => void
+  onSubmit?: (data: FormData) => void
+  onValues?: (values:Record<string,unknown>)=>void
+  onValuesChange?: (data:FormData)=>void
+  onDirtyChange?:(dirty:boolean)=>void
+  serverError?:string
+  disabled?: boolean
+  layout?:'inline'|'vertical'
+  submitting?:boolean
   rules?: Record<string, FormRule>
   validateOn?: 'submit' | 'blur' | 'input'
   validationMessage?: (field: FormControl) => string
 }) {
+  let dirty=false
+  function finish(data:FormData){
+    if(p.disabled||p.submitting)return
+    if(p.onValues)p.onValues(formValues(data))
+    p.onSubmit?.(data)
+  }
   const id = 'bx-form-error-' + ++formSequence
   let message = ''
   let target: HTMLElement | undefined
@@ -356,7 +434,7 @@ export function Form(p: {
 
   const settings = useConfig()
   const errors = new Map<HTMLElement, HTMLElement>()
-  const validation: { request?: AbortController } = {}
+  const validation: { request?: AbortController; reset?: Promise<void> } = {}
   let pending = false
   function cancel() {
     validation.request?.abort()
@@ -375,7 +453,7 @@ export function Form(p: {
     cancel()
     const data = new FormData(form)
     if (!p.rules) {
-      if (submit) p.onSubmit(data)
+      if (submit) finish(data)
       return
     }
     const request = new AbortController()
@@ -415,13 +493,10 @@ export function Form(p: {
     )
     if (request.signal.aborted || !form.isConnected) return
     pending = false
-    const latest = new FormData(form)
-    if (
-      fields.some(
-        (field) => !form.contains(field) || latest.get(field.name) !== data.get(field.name),
-      )
-    )
+    if (fields.some((field) => !form.contains(field)) || !sameFormData(data, new FormData(form)))
       return
+    // A pending file check can invalidate the form without changing its accepted values.
+    if (submit && !form.checkValidity()) return
     results.forEach((msg, i) => {
       if (!msg) return
       const field = fields[i],
@@ -440,7 +515,7 @@ export function Form(p: {
     })
     if (submit) {
       if (errors.size) errors.keys().next().value?.focus()
-      else p.onSubmit(data)
+      else finish(data)
     }
   }
   const local = useText()
@@ -481,16 +556,37 @@ export function Form(p: {
     else message = validationText(invalidField)
   }
   function edited(event: Event) {
-    const edit = textEdits.get(event)
+    const edit = formEdits.get(event)
+    if (edit === 'internal') return
+    const form = event.currentTarget as HTMLFormElement
     // Firefox can update validity only on the input after compositionend.
     // Refresh the native error without repeating a rule or canceling its result.
     if (edit === 'echo') return refreshField()
     if (event.type === 'compositionend' && !edit) return
     if (edit === 'draft' || (event instanceof InputEvent && event.isComposing)) return cancel()
-    if (p.rules && p.validateOn === 'input') {
-      if (event.type === 'input' || edit === 'commit')
-        void validate(event.currentTarget as HTMLFormElement, false)
-    } else cancel()
+    if (edit === 'defer') {
+      cancel()
+      nextTick().then(() => {
+        if (form.isConnected) changed(form)
+      })
+      return
+    }
+    if (
+      event.type === 'input' ||
+      edit === 'commit' ||
+      (event.type === 'change' && event.target instanceof HTMLInputElement && event.target.type === 'file')
+    ) return changed(form)
+    if (!p.rules || p.validateOn !== 'input') cancel()
+    refreshField()
+  }
+  function changed(form: HTMLFormElement) {
+    if (!dirty) {
+      dirty = true
+      p.onDirtyChange?.(true)
+    }
+    p.onValuesChange?.(new FormData(form))
+    if (p.rules && p.validateOn === 'input') void validate(form, false)
+    else cancel()
     refreshField()
   }
   function connect(form: HTMLFormElement) {
@@ -522,7 +618,7 @@ export function Form(p: {
         childList: true,
         subtree: true,
         attributes: true,
-        attributeFilter: ['required', 'disabled', 'min', 'max', 'pattern'],
+        attributeFilter: ['required', 'disabled', 'min', 'max', 'pattern', 'aria-busy'],
       })
       target.focus()
     }
@@ -544,19 +640,43 @@ export function Form(p: {
     <form
       class="bx-form"
       ref={connect}
-      aria-busy={pending}
+      data-layout={p.layout}
+      inert={p.disabled||p.submitting?true:undefined}
+      aria-disabled={p.disabled}
+      aria-busy={pending||!!p.submitting}
       aria-label={p.label}
       onInput={edited}
       onCompositionEnd={edited}
       onChange={edited}
-      onReset={clear}
-      onSubmit={(event) => {
+      onReset={(event: Event) => {
+        const form = event.currentTarget as HTMLFormElement
+        const request = validation.request
+        const reset = afterFormReset(event, () => {
+          if (!form.isConnected) return
+          if (request === validation.request) clear()
+          dirty = false
+          p.onDirtyChange?.(false)
+        }).then(() => nextTick())
+        validation.reset = reset
+        reset.then(() => {
+          if (validation.reset === reset) validation.reset = undefined
+        })
+      }}
+      onSubmit={async (event) => {
         event.preventDefault()
+        const form = event.currentTarget
+        // reset() followed immediately by requestSubmit() must include restored
+        // repeated fields, which may still be mounting when submit fires.
+        if (validation.reset) {
+          await validation.reset
+          if (!form.isConnected || !form.checkValidity()) return
+        }
         clear()
-        void validate(event.currentTarget, true)
+        void validate(form, true)
       }}
     >
       {p.children}
+      {p.serverError&&<span class="bx-form-error" role="alert">{p.serverError}</span>}
       {message && (
         <span id={id} class="bx-form-error" style={{ gridRow: String(row) }} role="alert">
           <Icon name="info" size={16} />

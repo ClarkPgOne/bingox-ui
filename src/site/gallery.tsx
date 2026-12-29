@@ -2,14 +2,44 @@ import { onCleanup } from 'bingox'
 import { Icon } from '../ui'
 import { Code } from './code'
 import { snippet } from './snippet'
-import sources from '../../generated/sources.json'
-import { Example } from './overview'
+import type { Child } from 'bingox'
+export type Examples = {
+  sources: Record<string, string>
+  Live: (p: { values: Record<string, unknown> }) => Child
+  knobs: Record<string, string[]>
+}
+const loaders = import.meta.glob<Examples>('../../generated/pages/*.tsx')
+const registry = new Map<string, Examples>()
+const sources: Record<string, string> = {}
+const demos: Record<string, unknown> = {}
+export function loaded(name: string) {
+  return registry.get(name)
+}
+export async function loadExamples(name: string) {
+  const page = await loaders['../../generated/pages/' + name + '.tsx']()
+  registry.set(name, page)
+  Object.assign(sources, page.sources)
+  Object.assign(demos, page)
+  return page
+}
+export function Example(p: { name: string }) {
+  const Demo = demos[p.name + 'Example'] as () => Child
+  return <Demo />
+}
 import { dark, locale, t, themeTokens, url, type Entry } from './state'
 
 type Sample = Entry['variants'][number]
 type Page = { entry: Entry; samples: Sample[] }
 const singleColumn = new Set([
   'Masonry',
+  'FormList',
+  'TimeRangePicker',
+  'Chart',
+  'InputGroup',
+  'InfiniteScroll',
+  'NavigationMenu',
+  'AspectRatioGallery',
+  'ImagePreviewGroup',
   'Sidebar',
   'Tour',
   'Table',

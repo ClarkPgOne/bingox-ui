@@ -5,6 +5,106 @@ export async function testReview(page, visit) {
   const width = (control) => control.evaluate((el) => el.getBoundingClientRect().width)
   const feedback = (name) => stage(name).locator('output').textContent()
 
+  const readStyle = (box) =>
+    box.evaluate(async (el) => {
+      await Promise.all(el.getAnimations().map((animation) => animation.finished))
+      const s = getComputedStyle(el)
+      return {
+        sides: [s.borderTopColor, s.borderRightColor, s.borderLeftColor],
+        bottom: s.borderBottomColor,
+        outline: s.outlineStyle,
+        shadow: s.boxShadow,
+        background: s.backgroundColor,
+      }
+    })
+
+  // Picker focus moves into the panel. The trigger must stay underlined until it closes.
+  for (const [route, demo] of [
+    ['input', 'InputDemo1'],
+    ['mentions', 'MentionsAppearance'],
+    ['datepicker', 'DatePickerVariants'],
+    ['daterangepicker', 'DateRangePickerAppearance'],
+    ['datetimepicker', 'DateTimePickerAppearance'],
+    ['treeselect', 'TreeSelectLooks'],
+  ]) {
+    await visit('components/' + route)
+    const plain = stage(demo).locator(
+      '.bx-input[data-variant="plain"], [data-variant="borderless"] > :is(.bx-btn, textarea)',
+    )
+    const target = route === 'input' ? plain.locator('input') : plain
+    const checkLine = async (visible) => {
+      const style = await readStyle(plain)
+      const clear = 'rgba(0, 0, 0, 0)'
+      assert.deepEqual(style.sides, [clear, clear, clear], demo)
+      assert.equal(style.background, clear, demo)
+      assert.equal(style.outline, 'none', demo)
+      assert.equal(style.bottom !== clear, visible, demo)
+      assert.ok(style.shadow === 'none' || style.shadow.includes('inset'), demo)
+    }
+    await target.hover()
+    await checkLine(false)
+    await target.click()
+    await checkLine(true)
+    await page.mouse.move(1, 1)
+    if (await target.getAttribute('aria-haspopup')) {
+      assert.equal(await target.getAttribute('aria-expanded'), 'true')
+      await checkLine(true)
+      await page.keyboard.press('Escape')
+      assert.equal(await target.getAttribute('aria-expanded'), 'false')
+    } else {
+      await page.keyboard.press('Shift+Tab')
+      await checkLine(false)
+      await page.keyboard.press('Tab')
+    }
+    assert.ok(await target.evaluate((el) => el === document.activeElement), demo)
+    await checkLine(true)
+    await page.keyboard.press('Shift+Tab')
+    await checkLine(false)
+  }
+
+  await visit('components/input')
+  const invalid = stage('InputDemo7').locator('.bx-input[data-invalid]')
+  const errorColor = (await readStyle(invalid)).bottom
+  await invalid.hover()
+  assert.equal((await readStyle(invalid)).bottom, errorColor)
+  await invalid.locator('input').click()
+  assert.equal((await readStyle(invalid)).bottom, errorColor)
+  await invalid.locator('input').fill('BingoX')
+  assert.notEqual(
+    (await readStyle(stage('InputDemo7').locator('.bx-input').first())).bottom,
+    errorColor,
+  )
+
+  await visit('components/formlist')
+  const row = stage('FormListRowValidation')
+    .locator('.bx-formlist input:not([type=hidden])')
+    .first()
+  await row.click()
+  await row.fill('invalid')
+  const invalidRow = await readStyle(row)
+  assert.equal(invalidRow.bottom, errorColor)
+  assert.equal(invalidRow.outline, 'none')
+  await row.fill('test@example.com')
+  assert.notEqual((await readStyle(row)).bottom, errorColor)
+
+  await visit('components/upload')
+  const lock = stage('UploadLock')
+  await lock.locator('.bx-switch input').click()
+  const dropzone = lock.locator('.bx-upload label')
+  assert.ok(await dropzone.locator('input').isDisabled())
+  const disabledStyle = await readStyle(dropzone)
+  await dropzone.hover()
+  assert.deepEqual(await readStyle(dropzone), disabledStyle)
+
+  await visit('components/treeselect')
+  const tree = stage('TreeSelectLines')
+  await tree.locator('.bx-date > button').click()
+  const disabledNode = tree.locator('[role=treeitem][aria-disabled=true]')
+  const nodeStyle = await readStyle(disabledNode)
+  await disabledNode.hover()
+  assert.deepEqual(await readStyle(disabledNode), nodeStyle)
+  await page.keyboard.press('Escape')
+
   await visit('components/button')
   await stage('ButtonDemo1').getByText('危险').click()
   assert.equal(await feedback('ButtonDemo1'), 'variant="danger"')
@@ -34,8 +134,73 @@ export async function testReview(page, visit) {
   assert.equal(await menu.locator('[aria-current]').innerText(), 'Core')
 
   await visit('components/tabs')
+  // Scrolling the strip is independent of selection. Activating a tab must reveal it
+  // without moving the document, even with a narrow list or right-to-left layout.
+  const strip = stage('TabsScrollingTabs')
+  const list = strip.getByRole('tablist')
+  const controls = strip.locator('.bx-tab-scroll')
+  const labels = list.getByRole('tab')
+  await controls.last().waitFor()
+  await list.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+  assert.equal(await list.evaluate((el) => getComputedStyle(el).scrollbarWidth), 'none')
+  const first = await labels.first().innerText()
+  const last = await labels.last().innerText()
+  const active = list.locator('[aria-selected=true]')
+  const visible = async (label) => {
+    await page.waitForFunction((expected) => {
+      const list = document.querySelector('[data-name="TabsScrollingTabs"] .stage [role="tablist"]')
+      const tab = list.querySelector('[aria-selected=true]')
+      const bounds = list.getBoundingClientRect()
+      const box = tab.getBoundingClientRect()
+      return (
+        tab.textContent === expected && box.left >= bounds.left - 1 && box.right <= bounds.right + 1
+      )
+    }, label)
+  }
+  await visible(first)
+  assert.ok(await controls.first().isDisabled())
+  await controls.last().click()
+  assert.ok(await controls.first().isEnabled())
+  assert.equal(await active.innerText(), first)
+  await controls.first().click()
+  await visible(first)
+  const top = await page.evaluate(() => window.scrollY)
+  await labels.nth(9).evaluate((el) => el.click())
+  await visible(await labels.nth(9).innerText())
+  await page.keyboard.press('End')
+  await visible(last)
+  assert.ok(await controls.last().isDisabled())
+  assert.equal(await page.evaluate(() => window.scrollY), top)
+  await page.keyboard.press('Home')
+  await visible(first)
+  await strip.locator('.bx-tabs').evaluate((el) => {
+    el.dir = 'rtl'
+    el.style.width = '230px'
+  })
+  await labels.first().press('End')
+  await visible(last)
+  await strip.locator('.bx-tabs').evaluate((el) => {
+    el.dir = 'ltr'
+    el.style.width = ''
+  })
+  await visible(last)
+  assert.equal(await stage('TabsDemo3').locator('.bx-tab-scroll').count(), 0)
+
   const tabs = stage('TabsDemo4')
-  await tabs.getByText('新增').click()
+  for (let n = 1; n <= 12; n++) await tabs.getByText('新增').click()
+  await tabs.locator('.bx-tab-scroll').last().waitFor()
+  await page.waitForFunction(() => {
+    const stage = document.querySelector('[data-name="TabsDemo4"] .stage')
+    const list = stage.querySelector('[role=tablist]')
+    const active = list.querySelector('[aria-selected=true]')
+    return (
+      active.textContent === 'Tab 12' &&
+      stage.scrollWidth <= stage.clientWidth + 1 &&
+      active.getBoundingClientRect().right <= list.getBoundingClientRect().right + 1
+    )
+  })
+  for (let n = 12; n > 1; n--) await tabs.locator('.bx-tab-remove').click()
+  await tabs.locator('.bx-tab-scroll').last().waitFor({ state: 'detached' })
   await tabs.getByRole('tab').first().press('End')
   for (const label of ['Core', 'UI']) {
     await page.keyboard.press('Delete')

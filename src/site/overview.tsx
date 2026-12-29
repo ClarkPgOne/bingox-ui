@@ -1,13 +1,11 @@
 import { derived, nextTick } from 'bingox'
 import { Icon } from '../ui'
-import * as original from './examples'
-import * as added from './showcase'
+import * as demos from '../../generated/basics'
 import { Assembly } from './assembly'
 import { previews, captions } from './previews'
 import './previews/overview.css'
 import { components, groups, label, saved, save, t, url, type Entry } from './state'
 
-const demos = { ...original, ...added }
 const demoCount = components.reduce((sum, item) => sum + 1 + item.variants.length, 0)
 
 export function Example(p: { name: string }) {

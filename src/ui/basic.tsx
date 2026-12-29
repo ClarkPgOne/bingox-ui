@@ -1,4 +1,4 @@
-import type { Child } from 'bingox'
+import { effect, onCleanup, type Child } from 'bingox'
 import { Icon, type IconName } from './icon'
 
 export interface Content {
@@ -6,11 +6,24 @@ export interface Content {
 }
 export interface ButtonProps extends Content {
   variant?:
-    'primary' | 'default' | 'text' | 'danger' | 'soft' | 'outline' | 'dashed' | 'ghost' | 'link'
+    | 'primary'
+    | 'solid'
+    | 'default'
+    | 'text'
+    | 'danger'
+    | 'soft'
+    | 'outline'
+    | 'dashed'
+    | 'ghost'
+    | 'link'
   shape?: 'default' | 'round' | 'circle'
   block?: boolean
   iconPosition?: 'start' | 'end'
-  size?: 'sm' | 'md' | 'lg'
+  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl'
+  color?: 'blue' | 'green' | 'red' | 'orange' | 'purple' | 'gray'
+  highContrast?: boolean
+  loadingDelay?: number
+  loadingIcon?: IconName
   type?: 'button' | 'submit' | 'reset'
   icon?: IconName
   disabled?: boolean
@@ -18,11 +31,36 @@ export interface ButtonProps extends Content {
   label?: string
   onClick?: (event: MouseEvent) => void
 }
+const hues = {
+  blue: '#1d5ecb',
+  green: '#107553',
+  red: '#bd3434',
+  orange: '#a8490b',
+  purple: '#7841b4',
+  gray: '#495568',
+}
 export function Button(p: ButtonProps) {
+  let spinning = false
+  effect(() => {
+    spinning = !!p.loading && !p.loadingDelay
+    if (!p.loading || !p.loadingDelay) return
+    const timer = setTimeout(() => {
+      spinning = true
+    }, p.loadingDelay)
+    onCleanup(() => clearTimeout(timer))
+  })
   return (
     <button
-      class={'bx-btn bx-btn-' + (p.variant ?? 'primary') + ' bx-' + (p.size ?? 'md')}
+      class={
+        'bx-btn bx-btn-' +
+        (p.variant === 'solid' ? 'primary' : (p.variant ?? 'primary')) +
+        ' bx-' +
+        (p.size ?? 'md')
+      }
       data-shape={p.shape}
+      data-hue={p.color}
+      data-contrast={p.highContrast ? '' : undefined}
+      style={{ '--bx-hue': p.color ? hues[p.color] : '' }}
       data-block={p.block ? '' : undefined}
       data-trailing={p.iconPosition === 'end' ? '' : undefined}
       type={p.type ?? 'button'}
@@ -36,7 +74,15 @@ export function Button(p: ButtonProps) {
         p.onClick?.(event)
       }}
     >
-      {p.loading ? <span class="bx-spinner" /> : p.icon && <Icon name={p.icon} size={16} />}
+      {spinning ? (
+        p.loadingIcon ? (
+          <Icon name={p.loadingIcon} size={16} />
+        ) : (
+          <span class="bx-spinner" />
+        )
+      ) : (
+        p.icon && <Icon name={p.icon} size={16} />
+      )}
       {p.children}
     </button>
   )

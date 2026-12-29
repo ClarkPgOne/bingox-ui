@@ -2,6 +2,7 @@ import { derived, nextTick, onCleanup } from 'bingox'
 import { Input, type FieldProps, type Model } from './forms'
 import { Icon } from './icon'
 import { attachMenu } from './popup'
+import { internalEdit, useValueModel, bindInputReset, notifyFieldChange } from './model'
 import { useConfig } from './config'
 export interface TreeNode {
   label: string
@@ -25,6 +26,10 @@ export interface TreeProps {
   onCheckedChange?: (keys: string[]) => void
   loadChildren?: (node: TreeNode, signal: AbortSignal) => Promise<TreeNode[]>
   draggable?: boolean
+  crossLevel?: boolean
+  onEdit?: (node: TreeNode) => void
+  onContextMenu?: (node: TreeNode, event: MouseEvent) => void
+  renderLabel?: (node: TreeNode) => import('bingox').Child
   onReorder?: (nodes: TreeNode[]) => void
 }
 const key = (n: TreeNode) => n.value ?? n.label
@@ -159,24 +164,44 @@ export function Tree(p: TreeProps) {
       !from ||
       !to ||
       from === to ||
-      from.parent !== to.parent ||
+      (!p.crossLevel && from.parent !== to.parent) ||
       from.node.disabled ||
       to.node.disabled
     )
       return
-    local = replace(local ?? p.nodes, from.parent, (items) => {
-      const next = items.slice()
-      const index = items.findIndex((n) => key(n) === key(to.node))
-      const source = items.findIndex((n) => key(n) === key(from.node))
-      if (source < 0 || index < 0) return items
-      const [item] = next.splice(source, 1)
-      next.splice(index, 0, item)
-      return next
-    })
+    if (from.parent !== to.parent) {
+      if (flatten([from.node], true, [], '').some((r) => key(r.node) === key(to.node))) return
+      const remaining = replace(local ?? p.nodes, from.parent, (list) =>
+        list.filter((node) => key(node) !== key(from.node)),
+      )
+      local = replace(remaining, to.parent, (list) => {
+        const copy = list.slice()
+        copy.splice(
+          list.findIndex((n) => key(n) === key(to.node)),
+          0,
+          from.node,
+        )
+        return copy
+      })
+    } else
+      local = replace(local ?? p.nodes, from.parent, (items) => {
+        const next = items.slice()
+        const index = items.findIndex((n) => key(n) === key(to.node))
+        const source = items.findIndex((n) => key(n) === key(from.node))
+        if (source < 0 || index < 0) return items
+        const [item] = next.splice(source, 1)
+        next.splice(index, 0, item)
+        return next
+      })
     p.onReorder?.(local)
     focus(rows.findIndex((r) => key(r.node) === key(from.node)))
   }
   function keyboard(e: KeyboardEvent, row: Branch, i: number) {
+    if (e.key === 'F2' && p.onEdit && !row.node.disabled) {
+      e.preventDefault()
+      p.onEdit(row.node)
+      return
+    }
     const delta = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0
     if (delta && p.draggable && e.altKey) {
       const siblings = rows.filter((r) => r.parent === row.parent)
@@ -229,13 +254,22 @@ export function Tree(p: TreeProps) {
             aria-checked={p.multiple ? state(row) : undefined}
             aria-disabled={!!row.node.disabled || atLimit(row)}
             style={{ paddingInlineStart: (row.level - 1) * 18 + 5 + 'px' }}
+            onContextMenu={(e: MouseEvent) => {
+              if (p.onContextMenu && !row.node.disabled) {
+                e.preventDefault()
+                p.onContextMenu(row.node, e)
+              }
+            }}
+            onDblClick={() => {
+              if (!row.node.disabled) p.onEdit?.(row.node)
+            }}
             draggable={!!p.draggable && !query && !row.node.disabled}
             onDragStart={(e: DragEvent) => {
               refs.drag = row
               e.dataTransfer?.setData('text/plain', key(row.node))
             }}
             onDragOver={(e: DragEvent) => {
-              if (refs.drag?.parent === row.parent) e.preventDefault()
+              if (p.crossLevel || refs.drag?.parent === row.parent) e.preventDefault()
             }}
             onDrop={(e: DragEvent) => {
               e.preventDefault()
@@ -274,7 +308,7 @@ export function Tree(p: TreeProps) {
             ) : (
               <Icon name={row.folder ? 'folder' : 'file'} size={15} />
             )}
-            <span>{row.node.label}</span>
+            <span>{p.renderLabel ? p.renderLabel(row.node) : row.node.label}</span>
             {error.includes(key(row.node)) && (
               <small role="alert">{zh ? '加载失败，点击重试' : 'Load failed. Retry'}</small>
             )}
@@ -303,9 +337,11 @@ export function TreeSelect(p: TreeSelectProps) {
   const config = useConfig()
   const zh = derived(() => (config.locale ?? document.documentElement.lang).startsWith('zh'))
   let open = false
-  let current: string | string[] = p.defaultValue ?? (p.multiple ? [] : '')
+  const model = p.multiple
+    ? useValueModel(p, p.defaultValue ?? [])
+    : useValueModel(p, p.defaultValue ?? '')
   const labels = new Map<string, string>()
-  const value = derived(() => p.value ?? current)
+  const value = derived(() => model.value)
   const keys = derived(() => (Array.isArray(value) ? value : value ? [value] : []))
   const title = derived(() => {
     const register = (nodes: TreeNode[]) =>
@@ -328,15 +364,10 @@ export function TreeSelect(p: TreeSelectProps) {
     refs.button.focus({ preventScroll: true })
   }
   function set(next: string[]) {
-    if (p.multiple) {
-      current = next
-      p.onUpdateValue?.(next)
-    } else {
-      current = next[0] ?? ''
-      p.onUpdateValue?.(current)
-      close()
-    }
-    nextTick().then(() => refs.field.dispatchEvent(new Event('input', { bubbles: true })))
+    const previous = model.value
+    model.value = p.multiple ? next : (next[0] ?? '')
+    if (!p.multiple) close()
+    notifyFieldChange(refs.field, model, previous)
   }
   function show() {
     open = true
@@ -363,6 +394,14 @@ export function TreeSelect(p: TreeSelectProps) {
       <input
         ref={(el) => {
           refs.field = el
+          bindInputReset<string | string[]>(
+            el,
+            model,
+            (v) => (Array.isArray(v) ? (v[0] ?? '') : v),
+            () => {
+              open = false
+            },
+          )
         }}
         tabindex="-1"
         aria-hidden="true"
@@ -412,6 +451,8 @@ export function TreeSelect(p: TreeSelectProps) {
       {open && (
         <div
           class="bx-float bx-tree-panel"
+          onInput={internalEdit}
+          onChange={internalEdit}
           popover="manual"
           ref={(el) =>
             attachMenu(

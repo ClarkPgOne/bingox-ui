@@ -1,4 +1,15 @@
-import { bindText, groupRequirements, onFormReset, useValueModel } from './model'
+import {
+  bindInputReset,
+  bindText,
+  bindModelReset,
+  compositeEdit,
+  internalEdit,
+  groupRequirements,
+  notifyFieldChange,
+  onFormReset,
+  updateRadio,
+  useValueModel,
+} from './model'
 import { useText } from './config'
 import { useConfig } from './config'
 import { derived, effect, nextTick, onCleanup, signal, type Child } from 'bingox'
@@ -64,23 +75,58 @@ type Numeric = Control<number> & { min?: number; max?: number; step?: number }
 function clamp(n: number, min: number, max: number) {
   return Math.min(max, Math.max(min, n))
 }
-export function InputNumber(p: Numeric & { suffix?: string; controls?: boolean }) {
+export function InputNumber(
+  p: Numeric & {
+    suffix?: string
+    controls?: boolean
+    precision?: number
+    formatter?: (value: number) => string
+    parser?: (value: string) => number
+  },
+) {
   const local = useText()
-  let current = p.defaultValue ?? p.min ?? 0
+  const model = useValueModel(p, p.defaultValue ?? p.min ?? 0)
   const min = derived(() => p.min ?? -Infinity),
     max = derived(() => p.max ?? Infinity)
-  const value = derived(() => clamp(p.value ?? current, min, max))
+  const value = derived(() => clamp(model.value, min, max))
   const step = derived(() => Math.max(0.0000001, p.step ?? 1))
-  const refs = {} as { input: HTMLInputElement }
+  const formatted = derived(() => !!(p.formatter || p.parser))
+  const refs = {} as { input: HTMLInputElement; submitted?: HTMLInputElement }
+  let draft: { text: string; number: number } | undefined
   function update(n: number) {
     if (p.disabled || !Number.isFinite(n)) return
-    current = clamp(Number(n.toFixed(10)), min, max)
-    p.onUpdateValue?.(current)
+    model.value = clamp(Number(n.toFixed(clamp(p.precision ?? 10, 0, 15))), min, max)
+  }
+  function display(n: number) {
+    return (
+      p.formatter?.(n) ?? (p.precision == null ? String(n) : n.toFixed(clamp(p.precision, 0, 15)))
+    )
+  }
+  function parse(el: HTMLInputElement) {
+    return p.parser?.(el.value) ?? Number(el.value)
+  }
+  function formatInput(input: HTMLInputElement) {
+    const text = input.value
+    const n = text === display(value) ? value : parse(input)
+    const valid = Number.isFinite(n)
+    input.setCustomValidity(text && !valid ? local('请输入有效数字', 'Enter a valid number.') : '')
+    if (!text || !valid) return
+    update(n)
+    // Keep partially typed decimals until blur. Restore a rejected edit immediately.
+    draft = value === n ? { text, number: n } : undefined
+    if (!draft) input.value = display(value)
+    if (refs.submitted) refs.submitted.value = String(value)
+  }
+  function finish(input: HTMLInputElement) {
+    if (!formatted && input.value !== '') update(parse(input))
+    draft = undefined
+    input.setCustomValidity('')
+    input.value = display(value)
   }
   function adjust(delta: number) {
     update(value + step * delta)
     nextTick().then(() => {
-      refs.input.value = String(value)
+      refs.input.value = display(value)
       refs.input.dispatchEvent(new Event('input', { bubbles: true }))
     })
   }
@@ -99,29 +145,51 @@ export function InputNumber(p: Numeric & { suffix?: string; controls?: boolean }
       <input
         ref={(el) => {
           refs.input = el
+          bindInputReset(
+            el,
+            model,
+            (n) => display(clamp(n, min, max)),
+            () => {
+              draft = undefined
+              el.setCustomValidity('')
+            },
+          )
         }}
-        type="number"
+        type={formatted ? 'text' : 'number'}
+        inputmode="decimal"
         aria-label={p.label ?? local('数量', 'Quantity')}
-        name={p.name}
+        name={formatted ? undefined : p.name}
         required={p.required}
         disabled={p.disabled}
-        value={value}
+        value={formatted && draft?.number === value ? draft.text : display(value)}
         min={p.min}
         max={p.max}
         step={step}
         onInput={(e) => {
+          if (formatted) return formatInput(e.currentTarget)
           if (
             e.currentTarget.validity.valid &&
             e.currentTarget.value !== '' &&
             e.currentTarget.valueAsNumber !== value
-          )
-            update(e.currentTarget.valueAsNumber)
+          ) {
+            const input = e.currentTarget
+            update(input.valueAsNumber)
+            if (input.valueAsNumber !== value) input.value = display(value)
+          }
         }}
-        onBlur={(e) => {
-          if (e.currentTarget.value !== '') update(e.currentTarget.valueAsNumber)
-          e.currentTarget.value = String(value)
-        }}
+        onBlur={(e) => finish(e.currentTarget)}
       />
+      {formatted && p.name && (
+        <input
+          type="hidden"
+          name={p.name}
+          disabled={p.disabled}
+          value={String(value)}
+          ref={(el) => {
+            refs.submitted = el
+          }}
+        />
+      )}
       {p.suffix && <small>{p.suffix}</small>}
       {p.controls !== false && (
         <button
@@ -140,10 +208,10 @@ export function Slider(
   p: Numeric & { showValue?: boolean; unit?: string; vertical?: boolean; reverse?: boolean },
 ) {
   const local = useText()
-  let current = p.defaultValue ?? p.min ?? 0
+  const model = useValueModel(p, p.defaultValue ?? p.min ?? 0)
   const min = derived(() => p.min ?? 0),
     max = derived(() => p.max ?? 100)
-  const value = derived(() => clamp(p.value ?? current, min, max))
+  const value = derived(() => clamp(model.value, min, max))
   return (
     <label
       class="bx-slider"
@@ -152,6 +220,7 @@ export function Slider(
     >
       <input
         type="range"
+        ref={(el) => bindInputReset(el, model, (n) => String(clamp(n, min, max)))}
         aria-orientation={p.vertical ? 'vertical' : 'horizontal'}
         min={min}
         max={max}
@@ -162,15 +231,24 @@ export function Slider(
         disabled={p.disabled}
         style={{ '--bx-fill': (100 * (value - min)) / (max - min || 1) + '%' }}
         onInput={(e) => {
-          current = e.currentTarget.valueAsNumber
-          p.onUpdateValue?.(current)
+          const input = e.currentTarget
+          try {
+            model.value = input.valueAsNumber
+          } finally {
+            if (input.valueAsNumber !== value) input.value = String(value)
+          }
         }}
       />
       {p.showValue !== false && (
-        <output>
-          {value}
-          {p.unit}
-        </output>
+        // A native form reset can replace the output's text nodes in WebKit.
+        // Bind to the element itself so later edits still update the label.
+        <output
+          ref={(el) =>
+            effect(() => {
+              el.defaultValue = String(value) + (p.unit ?? '')
+            })
+          }
+        />
       )}
     </label>
   )
@@ -179,9 +257,14 @@ let scoreSeq = 0
 export function Rate(p: Control<number> & { count?: number; heart?: boolean; readOnly?: boolean }) {
   const local = useText()
   const name = 'bx-rating-' + ++scoreSeq
-  let current = p.defaultValue ?? 0
+  const model = useValueModel(p, p.defaultValue ?? 0)
   let preview = 0
-  const value = derived(() => p.value ?? current)
+  const value = derived(() => model.value)
+  function update(event: Event) {
+    const input = event.currentTarget as HTMLInputElement
+    preview = 0
+    updateRadio(input, model, Number(input.value))
+  }
   const max = derived(() => clamp(Math.floor(p.count ?? 5), 1, 20))
   return (
     <span
@@ -205,10 +288,21 @@ export function Rate(p: Control<number> & { count?: number; heart?: boolean; rea
             disabled={p.disabled || p.readOnly}
             required={p.required}
             checked={n === value}
-            onChange={() => {
-              current = n
-              p.onUpdateValue?.(n)
-            }}
+            ref={(el) =>
+              onFormReset(
+                el,
+                () => {
+                  el.defaultChecked = model.resetValue === n
+                },
+                () => {
+                  preview = 0
+                  model.reset()
+                  el.checked = model.value === n
+                },
+              )
+            }
+            onInput={update}
+            onChange={update}
           />
           <Icon name={p.heart ? 'heart' : 'star'} size={21} />
         </label>
@@ -226,6 +320,11 @@ export function Upload(
   p: FieldProps & {
     accept?: string
     multiple?: boolean
+    paste?: boolean
+    maxCount?: number
+    beforeUpload?: (file: File) => boolean | Promise<boolean>
+    onReject?: (file: File) => void
+    fileList?: File[]
     dropzone?: boolean
     preview?: boolean
     request?: (
@@ -286,7 +385,7 @@ export function Upload(
     }
     version++
   }
-  function change(next: File[]) {
+  function change(next: File[], notify = true) {
     for (const file of jobs.keys()) if (!next.includes(file)) dispose(file)
     for (const file of next)
       if (!jobs.has(file)) {
@@ -296,28 +395,90 @@ export function Upload(
         void start(file)
       }
     files = next
-    p.onFiles?.(next)
+    if (notify) p.onFiles?.(next)
   }
   onCleanup(() => {
     for (const f of jobs.keys()) dispose(f)
   })
   let dragging = false
-  const refs = {} as { input: HTMLInputElement }
-  function set(next: File[]) {
-    const data = new DataTransfer()
-    next.forEach((file) => data.items.add(file))
-    refs.input.files = data.files
-    refs.input.dispatchEvent(new Event('change', { bubbles: true }))
+  const refs = { attempt: 0, notifying: false } as {
+    input: HTMLInputElement
+    attempt: number
+    notifying: boolean
   }
+  function reflect(list: File[]) {
+    const data = new DataTransfer()
+    list.forEach((f) => data.items.add(f))
+    refs.input.files = data.files
+  }
+  function invalidate() {
+    refs.attempt++
+    refs.input.setCustomValidity('')
+    refs.input.removeAttribute('aria-busy')
+  }
+  function publish(next: File[]) {
+    invalidate()
+    const previous = files
+    if (p.fileList !== undefined) {
+      // The parent can reject, reorder or replace the proposed files.
+      p.onFiles?.(next)
+      next = p.fileList
+      reflect(next)
+    } else {
+      reflect(next)
+      change(next)
+    }
+    if (previous.length === next.length && previous.every((f, i) => f === next[i])) return
+    // Forward one native event pair only after the final FileList is installed.
+    refs.notifying = true
+    try {
+      refs.input.dispatchEvent(new Event('input', { bubbles: true }))
+      refs.input.dispatchEvent(new Event('change', { bubbles: true }))
+    } finally {
+      refs.notifying = false
+    }
+  }
+  async function accept(next: File[]) {
+    const id = ++refs.attempt
+    reflect(files)
+    if (p.beforeUpload && next.length) {
+      refs.input.setAttribute('aria-busy', 'true')
+      refs.input.setCustomValidity(
+        local('请等待文件检查完成', 'Wait for the file check to finish.'),
+      )
+    }
+    const valid: File[] = []
+    for (const f of next) {
+      let allow = valid.length < (p.maxCount ?? Infinity)
+      try {
+        if (allow && p.beforeUpload) allow = await p.beforeUpload(f)
+      } catch {
+        allow = false
+      }
+      if (id !== refs.attempt || !refs.input.isConnected) return
+      if (allow) valid.push(f)
+      else p.onReject?.(f)
+    }
+    if (id !== refs.attempt) return
+    // Rejecting a new selection must not delete the previously accepted files.
+    if (next.length && !valid.length) return invalidate()
+    publish(valid)
+  }
+  onCleanup(() => {
+    refs.attempt++
+  })
   function drop(e: DragEvent) {
     e.preventDefault()
     dragging = false
     if (p.disabled || !e.dataTransfer) return
+    receive(e.dataTransfer.files)
+  }
+  function receive(incoming: FileList) {
     const allowed = p.accept
       ?.toLowerCase()
       .split(',')
       .map((s) => s.trim())
-    const list = Array.from(e.dataTransfer.files).filter(
+    const list = Array.from(incoming).filter(
       (f) =>
         !allowed?.length ||
         allowed.some((s) =>
@@ -328,10 +489,18 @@ export function Upload(
               : f.type === s,
         ),
     )
-    if (list.length) set(p.multiple ? list : list.slice(0, 1))
+    if (list.length) void accept(p.multiple ? list : list.slice(0, 1))
   }
   return (
-    <div class="bx-upload">
+    <div
+      class="bx-upload"
+      onPaste={(e: ClipboardEvent) => {
+        if (!p.disabled && p.paste && e.clipboardData?.files.length) {
+          e.preventDefault()
+          receive(e.clipboardData.files)
+        }
+      }}
+    >
       <label
         data-drop={p.dropzone ? '' : undefined}
         data-dragging={dragging ? '' : undefined}
@@ -345,11 +514,23 @@ export function Upload(
         <input
           ref={(el) => {
             refs.input = el
-            const reset = () => change([])
-            queueMicrotask(() => {
-              if (el.isConnected) el.form?.addEventListener('reset', reset)
+            effect(() => {
+              if (p.fileList !== undefined) {
+                invalidate()
+                reflect(p.fileList)
+                change(p.fileList, false)
+              }
             })
-            onCleanup(() => el.form?.removeEventListener('reset', reset))
+            onFormReset(
+              el,
+              () => {},
+              () => {
+                invalidate()
+                dragging = false
+                if (p.fileList !== undefined) reflect(p.fileList)
+                else change([])
+              },
+            )
           }}
           type="file"
           name={p.name}
@@ -357,8 +538,13 @@ export function Upload(
           accept={p.accept}
           multiple={p.multiple}
           disabled={p.disabled}
+          onInput={(e) => {
+            if (!refs.notifying) e.stopPropagation()
+          }}
           onChange={(e) => {
-            change(Array.from(e.currentTarget.files ?? []))
+            if (refs.notifying) return internalEdit(e)
+            e.stopPropagation()
+            void accept(Array.from(e.currentTarget.files ?? []))
           }}
         />
         <Icon name="upload" size={17} />
@@ -400,7 +586,7 @@ export function Upload(
             type="button"
             disabled={p.disabled}
             aria-label={local('移除 ', 'Remove ') + f.name}
-            onClick={() => set(files.filter((_, j) => j !== i))}
+            onClick={() => publish(files.filter((_, j) => j !== i))}
           >
             <Icon name="close" size={14} />
           </button>
@@ -419,7 +605,7 @@ export function CheckboxGroup(
 ) {
   const local = useText()
   const inherited = signal(false)
-  const model = useValueModel(p, p.defaultValue ?? [])
+  const model = useValueModel<string[]>(p, p.defaultValue ?? [])
   const selected = derived(() => model.value)
   const keys = derived(() => p.options.filter((o) => !o.disabled).map((o) => o.value))
   const count = derived(() => keys.filter((key) => selected.includes(key)).length)
@@ -429,9 +615,10 @@ export function CheckboxGroup(
   return (
     <div
       class="bx-checks"
+      onInput={compositeEdit}
       ref={(el) => {
         groupRequirements.set(el, inherited)
-        onFormReset(el, () => {}, model.reset)
+        bindModelReset(el, model)
       }}
       role="group"
       aria-label={p.label}
@@ -471,16 +658,64 @@ export function CheckboxGroup(
     </div>
   )
 }
-export function ColorPicker(p: Control<string> & { colors?: string[]; custom?: boolean }) {
+export function ColorPicker(
+  p: Control<string> & {
+    colors?: string[]
+    custom?: boolean
+    alpha?: boolean
+    gradient?: boolean
+    format?: 'hex' | 'rgb' | 'hsl'
+    onFormat?: (text: string) => void
+  },
+) {
   const local = useText()
   const colors = derived(
     () => p.colors ?? ['#1d5ecb', '#7852bd', '#bc3658', '#d97023', '#14765d', '#272c36'],
   )
-  let current = p.defaultValue ?? colors[0] ?? '#1d5ecb'
-  const value = derived(() => p.value ?? current)
-  function pick(color: string) {
-    current = color
-    p.onUpdateValue?.(color)
+  const model = useValueModel(p, p.defaultValue ?? colors[0] ?? '#1d5ecb')
+  const value = derived(() => model.value)
+  const refs = {} as { field: HTMLInputElement }
+  const hex = derived(() => value.slice(0, 7))
+  const opacity = derived(() => (value.length === 9 ? parseInt(value.slice(7), 16) : 255))
+  function format(color: string, end: string) {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16))
+    const alpha =
+      color.length === 9 ? ' / ' + Math.round(parseInt(color.slice(7), 16) / 2.55) + '%' : ''
+    const max = Math.max(r, g, b),
+      min = Math.min(r, g, b),
+      d = max - min
+    const l = (max + min) / 510,
+      s = d ? d / 255 / (1 - Math.abs(2 * l - 1)) : 0
+    const h = d
+      ? ((max === r ? (g - b) / d : max === g ? (b - r) / d + 2 : (r - g) / d + 4) * 60 + 360) % 360
+      : 0
+    const result =
+      p.format === 'rgb'
+        ? 'rgb(' + [r, g, b].join(' ') + alpha + ')'
+        : p.format === 'hsl'
+          ? 'hsl(' +
+            Math.round(h) +
+            ' ' +
+            Math.round(100 * s) +
+            '% ' +
+            Math.round(l * 100) +
+            '%' +
+            alpha +
+            ')'
+          : color
+    return p.gradient ? 'linear-gradient(90deg, ' + result + ', ' + end + ')' : result
+  }
+  const defaultEnd = '#83b9fb'
+  let end = defaultEnd
+  function pick(color: string, input?: HTMLInputElement) {
+    const previous = model.value
+    model.value =
+      p.alpha && color.length === 7 ? color + opacity.toString(16).padStart(2, '0') : color
+    refs.field.value = model.value
+    if (input) input.value = input.type === 'range' ? String(opacity) : hex
+    if (model.value === previous) return
+    p.onFormat?.(format(model.value, end))
+    if (!input) notifyFieldChange(refs.field, model, previous)
   }
   return (
     <span role="group" aria-label={p.label ?? local('颜色', 'Color')} class="bx-colors">
@@ -490,10 +725,10 @@ export function ColorPicker(p: Control<string> & { colors?: string[]; custom?: b
           style={{ background: c }}
           aria-label={c}
           disabled={p.disabled}
-          aria-pressed={c.toLowerCase() === value.toLowerCase()}
+          aria-pressed={c.toLowerCase() === hex.toLowerCase()}
           onClick={() => pick(c)}
         >
-          {c.toLowerCase() === value.toLowerCase() && <Icon name="check" size={16} />}
+          {c.toLowerCase() === hex.toLowerCase() && <Icon name="check" size={16} />}
         </button>
       ))}
       {p.custom !== false && (
@@ -501,14 +736,78 @@ export function ColorPicker(p: Control<string> & { colors?: string[]; custom?: b
           <Icon name="plus" size={15} />
           <input
             type="color"
-            value={value}
+            ref={(el) => bindInputReset(el, model, (v) => v.slice(0, 7))}
+            value={hex}
             aria-label={local('自选颜色', 'Custom color')}
             disabled={p.disabled}
-            onInput={(e) => pick(e.currentTarget.value)}
+            onInput={(e) => pick(e.currentTarget.value, e.currentTarget)}
           />
         </label>
       )}
-      <input type="hidden" name={p.name} value={value} disabled={p.disabled} />
+      {p.alpha && (
+        <input
+          class="bx-alpha"
+          type="range"
+          min="0"
+          max="255"
+          ref={(el) =>
+            bindInputReset(el, model, (v) =>
+              String(v.length === 9 ? parseInt(v.slice(7), 16) : 255),
+            )
+          }
+          value={opacity}
+          aria-label={local('透明度', 'Opacity')}
+          disabled={p.disabled}
+          onInput={(e) =>
+            pick(hex + Number(e.currentTarget.value).toString(16).padStart(2, '0'), e.currentTarget)
+          }
+        />
+      )}
+      {p.gradient && (
+        <label style={{ background: end }}>
+          <input
+            type="color"
+            ref={(el) =>
+              onFormReset(
+                el,
+                () => {
+                  el.defaultValue = defaultEnd
+                },
+                () => {
+                  end = defaultEnd
+                },
+              )
+            }
+            value={end}
+            aria-label={local('结束色', 'End color')}
+            disabled={p.disabled}
+            onInput={(e) => {
+              end = e.currentTarget.value
+              p.onFormat?.(format(value, end))
+            }}
+          />
+        </label>
+      )}
+      {(p.format || p.gradient || p.alpha) && (
+        <output
+          style={{ '--bx-color-preview': format(value, end) }}
+          ref={(el) =>
+            effect(() => {
+              el.defaultValue = format(value, end)
+            })
+          }
+        />
+      )}
+      <input
+        type="hidden"
+        ref={(el) => {
+          refs.field = el
+          bindModelReset(el, model)
+        }}
+        name={p.name}
+        value={value}
+        disabled={p.disabled}
+      />
     </span>
   )
 }
@@ -518,6 +817,9 @@ export interface Branch extends Option {
 export function Cascader(
   p: Control<string[]> & {
     options: Branch[]
+    multiple?: boolean
+    pathSeparator?: string
+    loadChildren?: (branch: Branch, signal: AbortSignal) => Promise<Branch[]>
     placeholder?: string
     clearable?: boolean
     searchable?: boolean
@@ -525,19 +827,88 @@ export function Cascader(
   },
 ) {
   const local = useText()
-  let current = p.defaultValue ?? []
-  const values = derived(() => p.value ?? current)
+  const model = useValueModel<string[]>(p, p.defaultValue ?? [])
+  const values = derived(() => model.value)
+  let cache: Record<string, Branch[]> = {}
+  let pending = false
+  let failure = false
+  let retry = 0
+  function paths(list: Branch[], parents: Branch[] = []): Option[] {
+    return list.flatMap((n) => {
+      const path = [...parents, n]
+      return n.children?.length
+        ? paths(n.children, path)
+        : [
+            {
+              label: path.map((x) => x.label).join(p.pathSeparator ?? ' / '),
+              value: path.map((x) => encodeURIComponent(x.value)).join('/'),
+              disabled: path.some((x) => x.disabled),
+            },
+          ]
+    })
+  }
+  if (p.multiple)
+    return (
+      <span class="bx-cascade" onInput={compositeEdit} ref={(el) => bindModelReset(el, model)}>
+        <Select
+          multiple
+          label={p.label ?? local('路径', 'Paths')}
+          options={paths(p.options)}
+          value={values}
+          searchable={p.searchable}
+          clearable={p.clearable}
+          name={p.name}
+          disabled={p.disabled}
+          required={p.required}
+          size={p.size}
+          placeholder={p.placeholder}
+          onUpdateValue={(v) => {
+            model.value = v
+          }}
+        />
+      </span>
+    )
   const levels = derived(() => {
     const lists: Branch[][] = []
     let options: Branch[] | undefined = p.options
     for (let i = 0; options?.length; i++) {
       lists.push(options)
-      options = options.find((o) => o.value === values[i])?.children
+      options =
+        options.find((o) => o.value === values[i])?.children ??
+        cache[JSON.stringify(values.slice(0, i + 1))]
     }
     return lists
   })
+  effect(() => {
+    void retry
+    const load = p.loadChildren
+    const id = JSON.stringify(values)
+    const n = levels[values.length - 1]?.find((b) => b.value === values.at(-1))
+    pending = false
+    failure = false
+    if (!load || !n || n.children || cache[id]) return
+    const request = new AbortController()
+    pending = true
+    onCleanup(() => request.abort())
+    load(n, request.signal)
+      .then((list) => {
+        if (!request.signal.aborted) cache = { ...cache, [id]: list }
+      })
+      .catch(() => {
+        if (!request.signal.aborted) failure = true
+      })
+      .finally(() => {
+        if (!request.signal.aborted) pending = false
+      })
+  })
   return (
-    <span class="bx-cascade">
+    <span class="bx-cascade" onInput={compositeEdit} ref={(el) => bindModelReset(el, model)}>
+      {pending && <span class="bx-spinner" role="status" />}
+      {failure && (
+        <button type="button" onClick={() => retry++}>
+          {local('重试', 'Retry')}
+        </button>
+      )}
       {levels.map((options, i) => (
         <Select
           label={(p.label ?? local('层级', 'Level')) + ' ' + (i + 1)}
@@ -551,8 +922,7 @@ export function Cascader(
           value={values[i] ?? ''}
           placeholder={p.placeholder ?? local('请选择', 'Select')}
           onUpdateValue={(v) => {
-            current = v ? [...values.slice(0, i), v] : values.slice(0, i)
-            p.onUpdateValue?.(current)
+            model.value = v ? [...values.slice(0, i), v] : values.slice(0, i)
           }}
         />
       ))}
@@ -561,14 +931,24 @@ export function Cascader(
 }
 export function Transfer(p: Control<string[]> & { options: Option[]; titles?: [string, string] }) {
   const local = useText()
-  let current = p.defaultValue ?? []
-  const selected = derived(() => p.value ?? current)
+  const model = useValueModel<string[]>(p, p.defaultValue ?? [])
+  const selected = derived(() => model.value)
+  const refs = {} as { root: HTMLDivElement }
   function move(key: string) {
-    current = selected.includes(key) ? selected.filter((v) => v !== key) : [...selected, key]
-    p.onUpdateValue?.(current)
+    const previous = model.value
+    model.value = selected.includes(key) ? selected.filter((v) => v !== key) : [...selected, key]
+    notifyFieldChange(refs.root, model, previous)
   }
   return (
-    <div class="bx-transfer" role="group" aria-label={p.label}>
+    <div
+      class="bx-transfer"
+      ref={(el) => {
+        refs.root = el
+        bindModelReset(el, model)
+      }}
+      role="group"
+      aria-label={p.label}
+    >
       {[false, true].map((right) => (
         <div>
           <strong>
@@ -600,22 +980,18 @@ let suggestSeq = 0
 export function AutoComplete(
   p: Control<string> & { items: string[]; placeholder?: string; limit?: number },
 ) {
-  let current = p.defaultValue ?? ''
+  const model = useValueModel(p, p.defaultValue ?? '')
   let open = false
   let index = 0
   const id = 'bx-suggestions-' + ++suggestSeq
-  const text = derived(() => p.value ?? current)
+  const text = derived(() => model.value)
   const list = derived(() =>
     p.items.filter((s) => s.toLowerCase().includes(text.toLowerCase())).slice(0, p.limit ?? 6),
   )
   const refs = {} as { input: HTMLInputElement }
-  function update(v: string) {
-    current = v
-    p.onUpdateValue?.(v)
-    index = 0
-  }
   function choose(s: string) {
-    update(s)
+    refs.input.value = s
+    refs.input.dispatchEvent(new Event('input', { bubbles: true }))
     open = false
   }
   function key(e: KeyboardEvent) {
@@ -648,6 +1024,16 @@ export function AutoComplete(
       <input
         ref={(el) => {
           refs.input = el
+          bindText(el, model, {
+            onCommit: () => {
+              index = 0
+              open = true
+            },
+            onReset: () => {
+              index = 0
+              open = false
+            },
+          })
         }}
         role="combobox"
         aria-expanded={open && list.length > 0}
@@ -659,15 +1045,10 @@ export function AutoComplete(
         required={p.required}
         disabled={p.disabled}
         placeholder={p.placeholder}
-        value={text}
         autocomplete="off"
         onClick={() => (open = true)}
         onFocus={() => (open = true)}
         onKeyDown={key}
-        onInput={(e) => {
-          update(e.currentTarget.value)
-          open = true
-        }}
       />
       {open && list.length > 0 && (
         <span
@@ -698,9 +1079,9 @@ export function PinInput(
   p: Control<string> & { length?: number; mask?: boolean; onComplete?: (code: string) => void },
 ) {
   const local = useText()
-  let current = p.defaultValue ?? ''
+  const model = useValueModel(p, p.defaultValue ?? '')
   const length = derived(() => clamp(p.length ?? 4, 1, 12))
-  const code = derived(() => p.value ?? current)
+  const code = derived(() => model.value)
   return (
     <label class="bx-pin-input">
       <input
@@ -715,6 +1096,7 @@ export function PinInput(
         name={p.name}
         disabled={p.disabled}
         value={code}
+        ref={(el) => bindInputReset(el, model, (v) => v)}
         onPaste={(e: ClipboardEvent) => {
           const input = e.currentTarget as HTMLInputElement
           const source = e.clipboardData?.getData('text/plain')
@@ -732,10 +1114,15 @@ export function PinInput(
         }}
         onInput={(e) => {
           const next = e.currentTarget.value.replace(/[^0-9]/g, '').slice(0, length)
-          e.currentTarget.value = next
-          current = next
-          p.onUpdateValue?.(next)
-          if (next.length === length) p.onComplete?.(next)
+          const input = e.currentTarget
+          const before = model.value
+          try {
+            model.value = next
+          } finally {
+            if (input.value !== model.value) input.value = model.value
+          }
+          if (next !== before && next === model.value && next.length === length)
+            p.onComplete?.(next)
         }}
       />
       {Array.from({ length }, (_, i) => i).map((i) => (
@@ -750,11 +1137,13 @@ export function TagInput(
   p: Control<string[]> & { placeholder?: string; max?: number; splitOnPaste?: boolean },
 ) {
   const local = useText()
-  let current = p.defaultValue ?? []
-  const tags = derived(() => p.value ?? current)
+  const model = useValueModel<string[]>(p, p.defaultValue ?? [])
+  const tags = derived(() => model.value)
+  const refs = {} as { input: HTMLInputElement }
   function update(next: string[]) {
-    current = next
-    p.onUpdateValue?.(next)
+    const previous = model.value
+    model.value = next
+    notifyFieldChange(refs.input, model, previous)
   }
   // Only committed tags have a name in FormData. Don't silently drop a pending tag.
   function validateDraft(input: HTMLInputElement) {
@@ -768,8 +1157,6 @@ export function TagInput(
   function clearDraft(input: HTMLInputElement) {
     input.value = ''
     validateDraft(input)
-    if (input.form)
-      nextTick().then(() => input.dispatchEvent(new Event('input', { bubbles: true })))
   }
   function add(input: HTMLInputElement) {
     const key = input.value.trim()
@@ -804,11 +1191,16 @@ export function TagInput(
         disabled={p.disabled}
         readonly={tags.length >= (p.max ?? Infinity)}
         ref={(input) => {
-          const reset = () => input.setCustomValidity('')
-          queueMicrotask(() => {
-            if (input.isConnected) input.form?.addEventListener('reset', reset)
-          })
-          onCleanup(() => input.form?.removeEventListener('reset', reset))
+          refs.input = input
+          onFormReset(
+            input,
+            () => {},
+            () => {
+              model.reset()
+              input.value = ''
+              input.setCustomValidity('')
+            },
+          )
         }}
         onInput={(e) => validateDraft(e.currentTarget)}
         onPaste={(e: ClipboardEvent) => {
@@ -834,7 +1226,7 @@ export function TagInput(
           if (e.key === 'Enter' || e.key === ',' || e.key === '，') {
             e.preventDefault()
             add(input)
-          } else if (e.key === 'Backspace' && !input.value) update(tags.slice(0, -1))
+          } else if (e.key === 'Backspace' && !input.value && tags.length) update(tags.slice(0, -1))
         }}
       />
     </span>
@@ -865,8 +1257,8 @@ export function Mentions(
   const local = useText()
   const id = 'bx-mentions-' + ++mentionIndex
   const refs = {} as { input: HTMLTextAreaElement; start: number; end: number }
-  let current = p.defaultValue ?? ''
-  const text = derived(() => p.value ?? current)
+  const model = useValueModel(p, p.defaultValue ?? '')
+  const text = derived(() => model.value)
   const prefix = derived(() => p.prefix || '@')
   let search: string | undefined
   let index = 0
@@ -937,8 +1329,9 @@ export function Mentions(
     index = 0
   }
   function update(v: string) {
-    current = v
-    p.onUpdateValue?.(v)
+    refs.input.value = v
+    refs.input.dispatchEvent(new Event('input', { bubbles: true }))
+    return model.value === v
   }
   function insert(opt: Option) {
     const el = refs.input
@@ -946,7 +1339,7 @@ export function Mentions(
     const next = before + el.value.slice(refs.end)
     if (p.maxLength != null && next.length > p.maxLength) return
     search = undefined
-    update(next)
+    if (!update(next)) return
     p.onSelect?.(opt)
     nextTick().then(() => {
       el.focus()
@@ -985,20 +1378,22 @@ export function Mentions(
         aria-invalid={p.invalid}
         ref={(el) => {
           refs.input = el
+          bindText(el, model, {
+            onCommit: detect,
+            onReset: () => {
+              search = undefined
+              index = 0
+            },
+          })
         }}
         disabled={p.disabled}
         required={p.required}
         name={p.name}
-        value={text}
         placeholder={p.placeholder}
         aria-label={p.label ?? p.placeholder ?? (config.locale === 'en' ? 'Mention' : '提及')}
         aria-autocomplete="list"
         aria-controls={choices.length ? id : undefined}
         aria-activedescendant={choices.length ? id + '-' + index : undefined}
-        onInput={(e) => {
-          update(e.currentTarget.value)
-          detect()
-        }}
         onClick={detect}
         onKeyDown={handle}
         onKeyUp={(e) => {
@@ -1021,7 +1416,7 @@ export function Mentions(
               type="button"
               disabled={p.disabled}
               onClick={() => {
-                update('')
+                if (!update('')) return
                 search = undefined
                 refs.input.focus()
                 nextTick().then(() =>

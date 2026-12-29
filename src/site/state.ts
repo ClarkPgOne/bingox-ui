@@ -1,4 +1,5 @@
 import { effect, signal } from 'bingox'
+import { findBlock, findCategory } from './block-data'
 import meta from '../../generated/catalog.json'
 import type { IconName } from '../ui'
 
@@ -16,6 +17,7 @@ export const groups: [string, string, string, IconName][] = [
 export const links = [
   ['guide', '指南', 'Guide'],
   ['', '组件', 'Components'],
+  ['blocks', '区块', 'Blocks'],
   ['design', '设计规范', 'Design'],
   ['theme', '主题定制', 'Themes'],
 ]
@@ -37,13 +39,21 @@ export function save(name: string, value: string) {
 export const locale = signal(saved('lang') === 'en' ? ('en' as const) : ('zh' as const))
 export const t = (zh: string, en: string) => (locale.value === 'zh' ? zh : en)
 export const label = (entry: Entry) => t(entry.name + ' ' + entry.zh, entry.name)
-export const url = (entry: Entry, example?: string) => '#/components/' + entry.name.toLowerCase()+(example?'?example='+encodeURIComponent(example):'')
+export const url = (entry: Entry, example?: string) =>
+  '#/components/' +
+  entry.name.toLowerCase() +
+  (example ? '?example=' + encodeURIComponent(example) : '')
 export const getRoute = () => location.hash.replace(/^#\/?/, '').split('?')[0].toLowerCase()
 export const route = signal(getRoute())
 export const drawer = signal(false)
 export const search = signal(false)
 export const pageEntry = () => byId.get(route.value.replace(/^components\//, ''))
-export const active = () => (links.some((link) => link[0] === route.value) ? route.value : '')
+export const active = () =>
+  route.value.startsWith('blocks/')
+    ? 'blocks'
+    : links.some((link) => link[0] === route.value)
+      ? route.value
+      : ''
 export const dark = signal(saved('dark') === 'true')
 // Fill, hover, pressed, selected background, selected outline and keyboard focus.
 type Ramp = [string, string, string, string, string, string]
@@ -97,15 +107,67 @@ const aliases: Record<string, string> = {
   '#3064e8': palette[0].primary,
   ...(!saved('paletteVersion') ? { '#d63a0e': palette[0].primary } : {}),
 }
+const valid = (hex: unknown): hex is string =>
+  typeof hex === 'string' && /^#[0-9a-f]{6}$/i.test(hex)
+const customChoice = valid(previous) && saved('customColor') === previous
 export const color = signal(
-  palette.find((p) => p.primary === (aliases[previous ?? ''] ?? previous))?.primary ??
-    palette[0].primary,
+  customChoice
+    ? previous
+    : (palette.find((c) => c.primary === (aliases[previous ?? ''] ?? previous))?.primary ??
+        palette[0].primary),
 )
-export const current = () => palette.find((p) => p.primary === color.value) ?? palette[0]
+export const contrast = signal(saved('contrast') === 'true')
+export const quiet = signal(saved('quiet') === 'true')
+export const shadow = signal(saved('shadow') !== 'false')
+function rgb(hex: string) {
+  return [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
+}
+function luminance(hex: string) {
+  const [r, g, b] = rgb(hex).map((c) => {
+    const v = c / 255
+    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+export function ratio(a: string, b: string) {
+  const [x, y] = [luminance(a), luminance(b)].sort((a, b) => a - b)
+  return ((y + 0.05) / (x + 0.05)).toFixed(2)
+}
+function mix(hex: string, other: string, weight: number) {
+  const channels = rgb(other)
+  return (
+    '#' +
+    rgb(hex)
+      .map((c, i) =>
+        Math.round(c * (1 - weight) + channels[i] * weight)
+          .toString(16)
+          .padStart(2, '0'),
+      )
+      .join('')
+  )
+}
+export function ramp(hex: string, night: boolean) {
+  const base = night ? '#14171e' : '#ffffff',
+    ink = night ? '#ffffff' : '#091122'
+  return [0.025, 0.06, 0.12, 0.18, 0.26, 0.34, 0.5, 0.7, 1, 1.14, 1.31, 1.62].map((n) =>
+    n <= 1 ? mix(base, hex, n) : mix(hex, ink, n - 1),
+  )
+}
+function custom(hex: string) {
+  const light = ramp(hex, false)
+  const night = ramp(luminance(hex) < 0.28 ? mix(hex, '#ffffff', 0.52) : hex, true)
+  return preset(
+    '自定义',
+    'Custom',
+    [light[8], light[9], light[10], light[1], light[4], light[7]],
+    [night[8], night[9], night[7], night[2], night[5], night[7]],
+  )
+}
+export const current = () => palette.find((p) => p.primary === color.value) ?? custom(color.value)
 export const defaultRadius = 6
 const storedRadius = Number(saved('radius') ?? defaultRadius)
 export const radius = signal(
-  Number.isFinite(storedRadius) && !(previous === '#6845ed' && storedRadius === 8)
+  Number.isFinite(storedRadius) && !(!customChoice && previous === '#6845ed' && storedRadius === 8)
     ? Math.max(0, Math.min(18, storedRadius))
     : defaultRadius,
 )
@@ -113,21 +175,44 @@ export const density = signal(saved('density') === 'compact' ? 'compact' : 'norm
 
 export function themeTokens(isDark: boolean) {
   const [primary, hover, active, soft, outline, focus] = isDark ? current().dark : current().light
+  const theme = current()
+  const scale = ramp(primary, isDark)
+  const foreground = luminance(primary) > 0.179 ? '#000000' : '#ffffff'
   return {
+    ...Object.fromEntries(scale.map((v, i) => ['--bx-accent-' + (i + 1), v])),
+    '--bx-shadow': !shadow.value
+      ? 'none'
+      : isDark
+        ? '0 6px 24px #0005'
+        : '0 2px 5px #1018250b, 0 9px 24px #10182510',
+    '--bx-motion': quiet.value ? '0s' : '160ms',
     '--bx-primary': primary,
     '--bx-primary-hover': hover,
     '--bx-primary-active': active,
     '--bx-primary-soft': soft,
     '--bx-primary-outline': outline,
     '--bx-focus': focus,
-    '--bx-on-primary': isDark ? '#101824' : '#ffffff',
+    '--bx-on-primary':
+      !contrast.value && palette.includes(theme) ? (isDark ? '#101824' : '#ffffff') : foreground,
     '--bx-bg': isDark ? '#14171e' : '#ffffff',
     '--bx-surface': isDark ? '#1c2029' : '#ffffff',
     '--bx-text': isDark ? '#f3f6fb' : '#191e26',
     '--bx-low': isDark ? '#21262e' : '#f4f5f7',
-    '--bx-muted': isDark ? '#afb9ca' : '#5c6573',
-    '--bx-line': isDark ? '#323741' : '#e4e7eb',
-    '--bx-stroke': isDark ? '#505764' : '#cdd3dc',
+    '--bx-muted': contrast.value
+      ? isDark
+        ? '#e0e5ed'
+        : '#343942'
+      : isDark
+        ? '#afb9ca'
+        : '#5c6573',
+    '--bx-line': contrast.value ? (isDark ? '#677285' : '#a2acba') : isDark ? '#323741' : '#e4e7eb',
+    '--bx-stroke': contrast.value
+      ? isDark
+        ? '#98a5bb'
+        : '#717c8d'
+      : isDark
+        ? '#505764'
+        : '#cdd3dc',
     '--bx-radius': radius.value + 'px',
     '--bx-control': (density.value === 'compact' ? 32 : 38) + 'px',
   }
@@ -144,6 +229,7 @@ export const cssTheme = () =>
 export function syncPage() {
   const root = document.documentElement
   effect(() => {
+    root.dataset.bxMotion = quiet.value ? 'reduced' : 'normal'
     root.dataset.bxTheme = dark.value ? 'dark' : 'light'
     for (const [key, value] of Object.entries(themeTokens(dark.value)))
       root.style.setProperty(key, value)
@@ -151,6 +237,10 @@ export function syncPage() {
       lang: locale.value,
       dark: dark.value,
       color: color.value,
+      customColor: palette.some((c) => c.primary === color.value) ? '' : color.value,
+      contrast: contrast.value,
+      quiet: quiet.value,
+      shadow: shadow.value,
       paletteVersion: '2',
       radius: radius.value,
       density: density.value,
@@ -159,9 +249,54 @@ export function syncPage() {
   })
   effect(() => {
     const item = pageEntry()
+    const block = findBlock(route.value) ?? findCategory(route.value)
     const link = links.find(([slug]) => slug === route.value)
     document.title =
-      (item ? label(item) : link && link[0] ? t(link[1], link[2]) : t('组件总览', 'Overview')) +
-      ' · BingoX UI'
+      (block
+        ? t(block.zh, block.en)
+        : item
+          ? label(item)
+          : link && link[0]
+            ? t(link[1], link[2])
+            : t('组件总览', 'Overview')) + ' · BingoX UI'
   })
+}
+
+export function themeJSON() {
+  return JSON.stringify(
+    {
+      primary: color.value,
+      dark: dark.value,
+      compact: density.value === 'compact',
+      radius: radius.value,
+      contrast: contrast.value,
+      quiet: quiet.value,
+      shadow: shadow.value,
+    },
+    null,
+    2,
+  )
+}
+export function applyTheme(source: string) {
+  try {
+    const v = JSON.parse(source)
+    if (
+      !valid(v?.primary) ||
+      !Number.isFinite(v.radius) ||
+      v.radius < 0 ||
+      v.radius > 18 ||
+      ['dark', 'compact', 'contrast', 'quiet', 'shadow'].some((key) => typeof v[key] !== 'boolean')
+    )
+      return false
+    color.value = v.primary
+    dark.value = v.dark
+    density.value = v.compact ? 'compact' : 'normal'
+    radius.value = v.radius
+    contrast.value = v.contrast
+    quiet.value = v.quiet
+    shadow.value = v.shadow
+    return true
+  } catch {
+    return false
+  }
 }

@@ -130,7 +130,48 @@ export function Card(
   )
 }
 
-export interface TableProps {
+import { useText } from './config'
+import { Select } from './select'
+import { Input } from './forms'
+export interface TableColumn<T> {
+  key: Extract<keyof T, string>
+  title: string
+  width?: number
+  render?: (record: T) => Child
+  sortable?: boolean
+  sorter?: (a: T, b: T) => number
+  filters?: string[]
+  editable?: boolean
+  validate?: (next: string, record: T) => string | undefined
+}
+export interface TableProps<T extends object = Record<string, unknown>> extends Omit<
+  MatrixProps,
+  'columns' | 'rows' | 'details' | 'onSort' | 'footer'
+> {
+  columns: (string | TableColumn<T>)[]
+  rows?: Child[][]
+  dataSource?: T[]
+  rowKey?: (item: T) => string | number
+  rowSelection?: boolean
+  selectedKeys?: (string | number)[]
+  onSelectionChange?: (keys: (string | number)[]) => void
+  expandedRow?: (record: T) => Child
+  childrenOf?: (record: T) => T[] | undefined
+  summary?: (rows: T[]) => Child[]
+  onEdit?: (record: T, key: string, value: string) => void
+  columnSettings?: boolean
+  storageKey?: string
+}
+export function Table<T extends object = Record<string, unknown>>(p: TableProps<T>) {
+  if (p.dataSource !== undefined) return <Records options={p} />
+  return <Matrix options={p as MatrixProps} />
+}
+interface MatrixProps {
+  fixedRight?: number
+  footer?: Child[]
+  details?: (Child | undefined)[]
+  groups?: { title: string; span: number }[]
+  onSort?: (index: number, order: number) => void
   caption: string
   columns: string[]
   rows: Child[][]
@@ -158,7 +199,8 @@ export interface TableProps {
   loadingText?: string
   emptyText?: string
 }
-export function Table(p: TableProps) {
+function Matrix(props: { options: MatrixProps }) {
+  const p = props.options
   let page = 1
   let total = 0
   let remote: Child[][] = []
@@ -167,7 +209,7 @@ export function Table(p: TableProps) {
   let retry = 0
   const size = derived(() => Math.max(1, Math.trunc(p.pageSize ?? 10)))
   const pages = derived(() => Math.max(1, Math.ceil(total / size)))
-  const rows = derived(() => (p.requestPage ? remote : p.rows))
+  const rows = derived(() => (p.requestPage ? remote : (p.rows ?? [])))
   const busy = derived(() => p.loading || pending)
   effect(() => {
     const request = p.requestPage
@@ -201,7 +243,9 @@ export function Table(p: TableProps) {
   })
   let top = 0
   let changed: number[] = []
-  const sized = derived(() => !!(p.resizable || p.widths || p.fixedColumns || p.virtual))
+  const sized = derived(
+    () => !!(p.resizable || p.widths || p.fixedRight || p.fixedColumns || p.virtual),
+  )
   const widths = derived(() =>
     p.columns.map((_, i) => Math.max(68, changed[i] ?? p.widths?.[i] ?? 145)),
   )
@@ -216,6 +260,11 @@ export function Table(p: TableProps) {
     const index = cols.findIndex((col) => col.i === i)
     if (index >= (p.fixedColumns ?? 0)) return ''
     return cols.slice(0, index).reduce((sum, col) => sum + widths[col.i], 0) + 'px'
+  }
+  function right(i: number) {
+    const idx = cols.findIndex((c) => c.i === i)
+    if (idx < cols.length - (p.fixedRight ?? 0)) return ''
+    return cols.slice(idx + 1).reduce((w, c) => w + widths[c.i], 0) + 'px'
   }
   function resize(i: number, w: number) {
     const next = widths.slice()
@@ -238,6 +287,7 @@ export function Table(p: TableProps) {
       direction = 'ascending'
     } else if (direction === 'ascending') direction = 'descending'
     else sortColumn = -1
+    p.onSort?.(index, sortColumn === -1 ? 0 : direction === 'ascending' ? 1 : -1)
   }
   function key(row: Child[], i: number) {
     if (p.sortValue) return p.sortValue(row, i)
@@ -249,6 +299,7 @@ export function Table(p: TableProps) {
         : String(value ?? '')
   }
   const ordered = derived(() => {
+    if (p.onSort) return rows
     const column = sortColumn
     if (column < 0 || !p.sortable?.includes(column)) return rows
     const sign = direction === 'ascending' ? 1 : -1
@@ -297,12 +348,21 @@ export function Table(p: TableProps) {
             </colgroup>
           )}
           <thead>
+            {p.groups?.length && (
+              <tr>
+                {p.groups.map((g) => (
+                  <th scope="colgroup" colspan={g.span}>
+                    {g.title}
+                  </th>
+                ))}
+              </tr>
+            )}
             <tr>
               {cols.map(({ column, i }) => (
                 <th
                   scope="col"
-                  data-fixed={position(i) ? '' : undefined}
-                  style={{ left: position(i) }}
+                  data-fixed={position(i) || right(i) ? '' : undefined}
+                  style={{ right: right(i), left: position(i) }}
                   aria-sort={sortColumn === i ? direction : undefined}
                 >
                   {p.sortable?.includes(i) ? (
@@ -375,20 +435,31 @@ export function Table(p: TableProps) {
                   </tr>
                 )}
                 {ordered.slice(range.start, range.end).map((row, j) => (
-                  <tr aria-rowindex={range.start + j + 2}>
-                    {cols.map(({ i }) => (
-                      <td
-                        data-fixed={position(i) ? '' : undefined}
-                        style={{ left: position(i), height: p.virtual ? rowSize + 'px' : '' }}
-                      >
-                        {p.virtual ? (
-                          <div style={{ maxHeight: rowSize - 2 + 'px' }}>{row[i]}</div>
-                        ) : (
-                          row[i]
-                        )}
-                      </td>
-                    ))}
-                  </tr>
+                  <>
+                    <tr aria-rowindex={range.start + j + 2}>
+                      {cols.map(({ i }) => (
+                        <td
+                          data-fixed={position(i) || right(i) ? '' : undefined}
+                          style={{
+                            right: right(i),
+                            left: position(i),
+                            height: p.virtual ? rowSize + 'px' : '',
+                          }}
+                        >
+                          {p.virtual ? (
+                            <div style={{ maxHeight: rowSize - 2 + 'px' }}>{row[i]}</div>
+                          ) : (
+                            row[i]
+                          )}
+                        </td>
+                      ))}
+                    </tr>
+                    {p.details?.[range.start + j] != null && (
+                      <tr class="bx-detail-row">
+                        <td colspan={cols.length}>{p.details[range.start + j]}</td>
+                      </tr>
+                    )}
+                  </>
                 ))}
                 {range.end < ordered.length && (
                   <tr aria-hidden="true">
@@ -402,6 +473,15 @@ export function Table(p: TableProps) {
               </>
             )}
           </tbody>
+          {p.footer && (
+            <tfoot>
+              <tr>
+                {cols.map(({ i }) => (
+                  <td>{p.footer?.[i]}</td>
+                ))}
+              </tr>
+            </tfoot>
+          )}
         </table>
       </div>
       {p.requestPage && (
@@ -417,4 +497,367 @@ export function Table(p: TableProps) {
       )}
     </>
   )
+}
+
+function Records<T extends object>(props: { options: TableProps<T> }) {
+  const p = props.options
+  const t = useText()
+  type Key = string | number
+  type Row = { item: T; id: Key; level: number }
+  let selection: Key[] = []
+  let expanded: Key[] = []
+  let page = 1
+  let sort = ''
+  let order = 0
+  let filters: Record<string, string> = {}
+  let hidden: string[] = []
+  let position: string[] = []
+  const columns = derived(() =>
+    p.columns.map((c) =>
+      typeof c === 'string'
+        ? ({ key: c as Extract<keyof T, string>, title: c } as TableColumn<T>)
+        : c,
+    ),
+  )
+  const ids = new Map<T, Key>()
+  function key(item: T) {
+    if (p.rowKey) return p.rowKey(item)
+    if (!ids.has(item)) ids.set(item, ids.size)
+    return ids.get(item)!
+  }
+  const selected = derived(() => p.selectedKeys ?? selection)
+  const pref = p.storageKey ? 'bx-table:' + p.storageKey : ''
+  if (pref) {
+    try {
+      const config = JSON.parse(localStorage.getItem(pref) ?? 'null')
+      if (Array.isArray(config?.hidden) && Array.isArray(config?.position)) {
+        hidden = config.hidden
+        position = config.position
+      }
+    } catch {}
+  }
+  const sequence = derived(() =>
+    [...new Set([...position, ...columns.map((c) => c.key)])]
+      .map((k) => columns.find((c) => c.key === k))
+      .filter((v): v is TableColumn<T> => !!v),
+  )
+  const visible = derived(() => sequence.filter((c) => !hidden.includes(c.key)))
+  const fields = derived(() => (visible.length ? visible : sequence.slice(0, 1)))
+  function save() {
+    if (!pref) return
+    try {
+      localStorage.setItem(pref, JSON.stringify({ position, hidden }))
+    } catch {}
+  }
+  function move(i: number, d: number) {
+    const keys = sequence.map((c) => c.key)
+    const item = keys.splice(i, 1)[0]
+    keys.splice(i + d, 0, item)
+    position = keys
+    save()
+  }
+  function toggleChoice(id: Key) {
+    const next = selected.includes(id) ? selected.filter((v) => v !== id) : [...selected, id]
+    selection = next
+    p.onSelectionChange?.(next)
+  }
+  function ordered(list: T[]) {
+    const rows = list.filter((item) =>
+      columns.every((c) => !filters[c.key] || String(item[c.key]) === filters[c.key]),
+    )
+    const c = columns.find((c) => c.key === sort)
+    if (c && order)
+      rows.sort(
+        (a, b) =>
+          order *
+          (c.sorter
+            ? c.sorter(a, b)
+            : String(a[c.key]).localeCompare(String(b[c.key]), undefined, { numeric: true })),
+      )
+    return rows
+  }
+  const filtered = derived(() => ordered(p.dataSource ?? []))
+  const length = derived(() => Math.max(1, Math.floor(p.pageSize ?? (filtered.length || 1))))
+  const total = derived(() => Math.max(1, Math.ceil(filtered.length / length)))
+  const current = derived(() => Math.min(page, total))
+  const rows = derived(() => {
+    const out: Row[] = []
+    function add(items: T[], level: number) {
+      for (const item of items) {
+        const id = key(item)
+        out.push({ item, id, level })
+        if (p.childrenOf && expanded.includes(id)) add(ordered(p.childrenOf(item) ?? []), level + 1)
+      }
+    }
+    add(filtered.slice((current - 1) * length, current * length), 0)
+    return out
+  })
+  const offset = derived(() => (p.rowSelection ? 1 : 0))
+  const headings = derived(() => [
+    ...(p.rowSelection ? [t('选择', 'Select')] : []),
+    ...fields.map((c) => c.title),
+  ])
+  const sortable = derived(() =>
+    fields.flatMap((c, i) => (c.sortable || c.sorter ? [i + offset] : [])),
+  )
+  function cell(row: Row, c: TableColumn<T>) {
+    const value = String(row.item[c.key] ?? '')
+    if (!c.editable) return c.render ? c.render(row.item) : value
+    return (
+      <EditCell
+        label={c.title}
+        value={value}
+        check={(v) => c.validate?.(v, row.item)}
+        save={(v) => p.onEdit?.(row.item, c.key, v)}
+      />
+    )
+  }
+  function cells(row: Row) {
+    const { id, item, level } = row
+    const controls = p.rowSelection
+      ? [
+          <input
+            type="checkbox"
+            checked={selected.includes(id)}
+            aria-label={t('选择行 ', 'Select row ') + id}
+            onChange={() => toggleChoice(id)}
+          />,
+        ]
+      : []
+    return [
+      ...controls,
+      ...fields.map((c, i) => {
+        if (i || (!p.expandedRow && !p.childrenOf)) return cell(row, c)
+        const canExpand = p.expandedRow || p.childrenOf?.(item)?.length
+        return (
+          <span class="bx-cell-tree" style={{ paddingInlineStart: level * 16 + 'px' }}>
+            {!!canExpand && (
+              <button
+                type="button"
+                aria-label={t('展开或折叠 ', 'Toggle row ') + id}
+                aria-expanded={expanded.includes(id)}
+                onClick={() => {
+                  expanded = expanded.includes(id)
+                    ? expanded.filter((k) => k !== id)
+                    : [...expanded, id]
+                }}
+              >
+                <Icon name={expanded.includes(id) ? 'down' : 'right'} size={14} />
+              </button>
+            )}
+            {cell(row, c)}
+          </span>
+        )
+      }),
+    ]
+  }
+  const data = derived(() => rows.map(cells))
+  const details = derived(() =>
+    p.expandedRow
+      ? rows.map((row) => (expanded.includes(row.id) ? p.expandedRow?.(row.item) : undefined))
+      : undefined,
+  )
+  const footer = derived(() => {
+    if (!p.summary) return
+    const values = p.summary(filtered)
+    return [...(p.rowSelection ? [''] : []), ...fields.map((c) => values[columns.indexOf(c)])]
+  })
+  const options: MatrixProps = {
+    get caption() {
+      return p.caption
+    },
+    get rows() {
+      return data
+    },
+    get columns() {
+      return headings
+    },
+    get fixedColumns() {
+      return p.fixedColumns
+    },
+    get fixedRight() {
+      return p.fixedRight
+    },
+    get groups() {
+      return p.groups
+    },
+    get footer() {
+      return footer
+    },
+    get details() {
+      return details
+    },
+    get widths() {
+      return fields.some((c) => c.width)
+        ? [...(p.rowSelection ? [68] : []), ...fields.map((c) => c.width ?? 145)]
+        : p.widths
+    },
+    get resizable() {
+      return p.resizable
+    },
+    get onWidthsChange() {
+      return p.onWidthsChange
+    },
+    get virtual() {
+      return !p.expandedRow && p.virtual
+    },
+    get height() {
+      return p.height
+    },
+    get rowHeight() {
+      return p.rowHeight
+    },
+    get bordered() {
+      return p.bordered
+    },
+    get compact() {
+      return p.compact
+    },
+    get striped() {
+      return p.striped
+    },
+    get sticky() {
+      return p.sticky
+    },
+    get loading() {
+      return p.loading
+    },
+    get loadingText() {
+      return p.loadingText
+    },
+    get emptyText() {
+      return p.emptyText
+    },
+    get sortable() {
+      return sortable
+    },
+    onSort(index, direction) {
+      sort = fields[index - offset].key
+      order = direction
+      page = 1
+    },
+  }
+  return (
+    <div class="bx-records">
+      {columns
+        .filter((c) => c.filters?.length)
+        .map((c) => (
+          <Select
+            size="sm"
+            label={c.title}
+            options={[
+              { label: c.title + ' · ' + t('全部', 'All'), value: '' },
+              ...c.filters!.map((value) => ({ value, label: value })),
+            ]}
+            value={filters[c.key] ?? ''}
+            onUpdateValue={(v) => {
+              filters = { ...filters, [c.key]: v }
+              page = 1
+            }}
+          />
+        ))}
+      {p.columnSettings && (
+        <details>
+          <summary>{t('列设置', 'Columns')}</summary>
+          {sequence.map((c, i) => (
+            <div>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={fields.includes(c)}
+                  disabled={fields.length === 1 && fields.includes(c)}
+                  onChange={() => {
+                    hidden = hidden.includes(c.key)
+                      ? hidden.filter((k) => k !== c.key)
+                      : [...hidden, c.key]
+                    save()
+                  }}
+                />
+                {c.title}
+              </label>
+              <button
+                type="button"
+                disabled={!i}
+                aria-label={t('前移 ', 'Move earlier ') + c.title}
+                onClick={() => move(i, -1)}
+              >
+                <Icon name="up" size={14} />
+              </button>
+              <button
+                type="button"
+                disabled={i === sequence.length - 1}
+                aria-label={t('后移 ', 'Move later ') + c.title}
+                onClick={() => move(i, 1)}
+              >
+                <Icon name="down" size={14} />
+              </button>
+            </div>
+          ))}
+        </details>
+      )}
+      <Matrix options={options} />
+      {!!p.pageSize && (
+        <Pagination
+          pages={total}
+          value={current}
+          onUpdateValue={(n) => (page = n)}
+          size="sm"
+          hideOnSinglePage
+        />
+      )}
+    </div>
+  )
+}
+function EditCell(p: {
+  label: string
+  value: string
+  check: (v: string) => string | undefined
+  save: (v: string) => void
+}) {
+  let editing = false
+  let draft = ''
+  let error = ''
+  function save() {
+    error = p.check(draft) ?? ''
+    if (error) return
+    editing = false
+    p.save(draft)
+  }
+  return <>{editing ? (
+    <span
+      class="bx-cell-edit"
+      onKeyDown={(e) => {
+        if (e.isComposing) return
+        if (e.key === 'Enter') {
+          e.preventDefault()
+          save()
+        }
+        if (e.key === 'Escape') {
+          editing = false
+        }
+      }}
+    >
+      <Input size="sm" label={p.label} bind:value={draft} />
+      <button type="button" aria-label="OK" onClick={save}>
+        <Icon name="check" size={15} />
+      </button>
+      <button type="button" aria-label="Cancel" onClick={() => (editing = false)}>
+        <Icon name="close" size={15} />
+      </button>
+      {error && <small role="alert">{error}</small>}
+    </span>
+  ) : (
+    <button
+      class="bx-cell-edit"
+      type="button"
+      onClick={() => {
+        draft = p.value
+        error = ''
+        editing = true
+      }}
+    >
+      {p.value}
+      <Icon name="edit" size={14} />
+    </button>
+  )}</>
 }

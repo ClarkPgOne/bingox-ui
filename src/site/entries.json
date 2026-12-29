@@ -853,5 +853,149 @@
     "en": "Switch between expanded navigation, an icon rail and a mobile drawer.",
     "a11y": "Tab 移动到分组标题，按 Enter 展开或收起。图标模式保留可访问名称。窄屏抽屉可用 Esc 关闭。",
     "keyboard": "Tab to a collapsible group heading and press Enter to toggle it. Icons retain accessible names. Esc closes the drawer on small screens."
+  },
+  {
+    "name": "InputGroup",
+    "zh": "输入框组合",
+    "category": "form",
+    "desc": "将输入框、固定前后缀和操作按钮连接为一个字段。",
+    "en": "Join inputs, prefixes, suffixes and actions in one field.",
+    "a11y": "给组与每个独立输入设置名称。Tab 按内容顺序移动。",
+    "keyboard": "Label the group and each field. Tab follows the control order."
+  },
+  {
+    "name": "Toggle",
+    "zh": "切换按钮",
+    "category": "basic",
+    "desc": "在开启和关闭两种状态间切换。",
+    "en": "Toggle an action on or off.",
+    "a11y": "按空格或回车切换，aria-pressed 反映当前状态。",
+    "keyboard": "Press Space or Enter to toggle. aria-pressed exposes the state."
+  },
+  {
+    "name": "ToggleGroup",
+    "zh": "切换按钮组",
+    "category": "basic",
+    "desc": "一组选项共用选中值，支持单选和多选。",
+    "en": "Group toggle buttons for one or several choices.",
+    "a11y": "方向键移动焦点并跳过禁用项，空格确认。",
+    "keyboard": "Use arrow keys to skip disabled items and Space to toggle."
+  },
+  {
+    "name": "Toolbar",
+    "zh": "工具栏",
+    "category": "navigation",
+    "desc": "聚合操作、格式开关和下拉命令。",
+    "en": "Group actions, toggles and commands with one keyboard entry.",
+    "a11y": "Tab 进入工具栏，方向键和 Home、End 定位可用按钮。",
+    "keyboard": "Enter with Tab and use arrows, Home or End to focus controls."
+  },
+  {
+    "name": "Toast",
+    "zh": "轻提示",
+    "category": "feedback",
+    "desc": "管理临时反馈和排队消息，支持撤销和手动关闭。",
+    "en": "Queue transient messages with actions and manual dismissal.",
+    "a11y": "悬停、聚焦与窗口失焦会暂停计时。Esc 或滑动关闭当前条目。",
+    "keyboard": "Hover, focus and window blur pause dismissal. Press Escape or swipe to dismiss."
+  },
+  {
+    "name": "NavigationMenu",
+    "zh": "网站导航",
+    "category": "navigation",
+    "desc": "将站内链接组织成可展开的多列导航。",
+    "en": "Group site links into expandable navigation panels.",
+    "a11y": "按向下键进入链接，Esc 关闭并返回触发按钮。",
+    "keyboard": "Press Down to enter links. Escape closes the panel and returns focus."
+  },
+  {
+    "name": "FormList",
+    "zh": "动态表单列表",
+    "category": "form",
+    "desc": "按稳定行标识管理同名文本字段，支持添加、删除、移动与提交。",
+    "en": "Add, remove, reorder and submit text fields with stable row identities.",
+    "a11y": "通过行号区分字段，新增行后焦点跟随。",
+    "keyboard": "Fields are numbered. Adding a row moves focus to it."
+  },
+  {
+    "name": "TimeRangePicker",
+    "zh": "时间范围选择",
+    "category": "form",
+    "desc": "选择开始与结束时间，按同一字段名提交两个时间。",
+    "en": "Select and submit start and end times under one field name.",
+    "a11y": "按 Tab 切换时段，方向键选择，回车确认。",
+    "keyboard": "Tab between controls and confirm an option with Enter."
+  },
+  {
+    "name": "EditableText",
+    "zh": "可编辑文本",
+    "category": "data",
+    "desc": "在原位置编辑内容，确认后再更新值。",
+    "en": "Edit text in place and commit changes explicitly.",
+    "a11y": "回车保存，Esc 取消，多行文本用 Ctrl 或 Command 加回车保存。",
+    "keyboard": "Enter saves and Escape cancels. Use Ctrl or Command with Enter for multiline text."
+  },
+  {
+    "name": "OverflowList",
+    "zh": "溢出列表",
+    "category": "layout",
+    "desc": "根据容器的实际宽度自动收起尾部内容。",
+    "en": "Collapse items as the available width changes.",
+    "a11y": "用更多按钮展开，Esc 关闭。",
+    "keyboard": "Open extra items with the count button. Escape closes the list."
+  },
+  {
+    "name": "Marquee",
+    "zh": "滚动公告",
+    "category": "feedback",
+    "desc": "横向展示通知，支持暂停、反向与减少动态效果。",
+    "en": "Scroll a notice with pause, reverse and reduced motion support.",
+    "a11y": "用按钮暂停，内部链接聚焦时停止滚动。",
+    "keyboard": "Pause with the button. Focus on a link stops movement."
+  },
+  {
+    "name": "InfiniteScroll",
+    "zh": "无限滚动",
+    "category": "layout",
+    "desc": "滚动接近末尾时请求下一批内容，保留手动加载入口。",
+    "en": "Append results near the end of a scroll region and keep a manual fallback.",
+    "a11y": "聚焦滚动区后用 PageDown 或点击加载更多。",
+    "keyboard": "Focus the region to page down or activate Load more."
+  },
+  {
+    "name": "VisuallyHidden",
+    "zh": "视觉隐藏",
+    "category": "basic",
+    "desc": "保留辅助技术可读的名称或提示，避免占据视觉空间。",
+    "en": "Keep accessible labels and instructions available without visual layout space.",
+    "a11y": "用读屏软件核对名称，可聚焦内容使用 focusable。",
+    "keyboard": "Check labels with a screen reader. Use focusable for interactive children."
+  },
+  {
+    "name": "ImagePreviewGroup",
+    "zh": "图片预览组",
+    "category": "data",
+    "desc": "打开缩略图，可翻页、缩放、旋转或下载。",
+    "en": "Open a thumbnail to navigate, rotate, zoom or download.",
+    "a11y": "用 Tab 进入工具栏，左右键切换图片，Esc 退出。",
+    "keyboard": "Tab into controls and use the arrows to navigate. Escape closes the viewer."
+  },
+  {
+    "name": "AspectRatioGallery",
+    "zh": "图片画廊",
+    "category": "layout",
+    "desc": "为一组图片设置一致的比例、列数与间距。",
+    "en": "Arrange photos in a consistent responsive grid.",
+    "a11y": "为每张图提供替代文本，绑定选择后用回车打开。",
+    "keyboard": "Provide alt text for each image. Press Enter to select interactive thumbnails."
+  },
+  {
+    "name": "Chart",
+    "zh": "图表",
+    "category": "data",
+    "desc": "用原生 SVG 和样式绘制可交互数据图表。",
+    "en": "Explore data with lightweight SVG and CSS charts.",
+    "a11y": "按钮按数据顺序排列。使用 Tab 和空格选择并读取数值。",
+    "keyboard": "Tab through the point buttons and press Space to inspect values."
   }
 ]

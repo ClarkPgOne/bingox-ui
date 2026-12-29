@@ -30,13 +30,22 @@ function ActionPanel(
   },
 ) {
   let sub = -1
-  const refs = {} as { trigger: HTMLButtonElement; timer: ReturnType<typeof setTimeout> }
+  const refs = {} as {
+    trigger: HTMLButtonElement
+    timer: ReturnType<typeof setTimeout>
+    returned?: HTMLButtonElement
+  }
   function back() {
+    clearTimeout(refs.timer)
+    // A stacked Back button can uncover its own trigger under a stationary pointer.
+    // Ignore that hover until the pointer leaves, while keeping clicks and arrows active.
+    if (refs.trigger?.closest('.bx-actions[data-covered]')) refs.returned = refs.trigger
     sub = -1
     nextTick().then(() => refs.trigger?.focus({ preventScroll: true }))
   }
   function openChild(button: HTMLButtonElement, index: number) {
     clearTimeout(refs.timer)
+    refs.returned = undefined
     refs.trigger = button
     sub = index
   }
@@ -175,11 +184,16 @@ function ActionPanel(
               clearTimeout(refs.timer)
               const button = e.currentTarget as HTMLButtonElement
               if (e.pointerType === 'touch') return
+              if (refs.returned === button) return
+              refs.returned = undefined
               if (item.children?.length && !item.disabled)
                 refs.timer = setTimeout(() => openChild(button, i), 180)
               else if (sub !== -1) sub = -1
             }}
-            onPointerLeave={() => clearTimeout(refs.timer)}
+            onPointerLeave={() => {
+              refs.returned = undefined
+              clearTimeout(refs.timer)
+            }}
             tabindex="-1"
             disabled={item.disabled}
             data-danger={item.danger ? '' : undefined}

@@ -1,6 +1,6 @@
 {
   "name": "@bingox/ui",
-  "version": "0.1.0",
+  "version": "0.5.1",
   "private": true,
   "type": "module",
   "description": "BingoX UI · Native interface components and documentation",
@@ -27,13 +27,15 @@
     "preview": "vite preview --host 127.0.0.1 --port 4186",
     "test": "node scripts/test.mjs",
     "predev": "npm run build:lib",
+    "docs:index": "node scripts/index-docs.mjs",
+    "test:sites": "node scripts/check-sites.mjs",
     "test:package": "node scripts/check-package.mjs"
   },
   "engines": {
     "node": ">=22.18.0"
   },
   "peerDependencies": {
-    "bingox": "^1.7.0"
+    "bingox": "^1.7.0 || 1.9.0-dev.0"
   },
   "devDependencies": {
     "@bingox/vite-plugin": "file:vendor/vite-plugin",

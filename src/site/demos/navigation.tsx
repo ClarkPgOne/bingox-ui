@@ -105,7 +105,7 @@ export function TabsDemo4Example() {
           {t('新增', 'New tab')}
         </Button>
       </span>
-      <div hidden={!tabs.length}>
+      <div hidden={!tabs.length} style={{ minWidth: '0', maxWidth: '100%' }}>
         <Tabs
           variant="card"
           items={tabs}

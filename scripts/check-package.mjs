@@ -1,3 +1,5 @@
+import { snippet } from '../src/site/snippet.ts'
+import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -35,6 +37,22 @@ try {
     ],
     { cwd: root, stdio: 'inherit' },
   )
+  const installed = JSON.parse(
+    readFileSync(join(root, 'node_modules/@bingox/ui/package.json'), 'utf8'),
+  )
+  const manifest = JSON.parse(readFileSync('package.json', 'utf8'))
+  assert.equal(installed.version, version)
+  assert.equal(installed.peerDependencies.bingox, manifest.peerDependencies.bingox)
+  // A nested runtime would split component ownership between the library and its host.
+  execFileSync('npm', ['ls', '--all', 'bingox', '@bingox/ui'], { cwd: root, stdio: 'inherit' })
+  const { packages } = JSON.parse(readFileSync(join(root, 'package-lock.json'), 'utf8'))
+  assert.deepEqual(
+    Object.keys(packages).filter((path) => path.endsWith('node_modules/bingox')),
+    ['node_modules/bingox'],
+  )
+  const installedReadme = readFileSync(join(root, 'node_modules/@bingox/ui/README.md'))
+  if (!installedReadme.equals(readFileSync('README.md')))
+    throw new Error('The package README differs from the source. Rebuild the download archive.')
   const samples = components
     .flatMap((item) => [item, ...item.variants])
     .flatMap((item) =>
@@ -44,6 +62,13 @@ try {
         return 'export { ' + item.name + 'Example as ' + id + " } from './" + id + "'"
       }),
     )
+  const blocks = JSON.parse(readFileSync('generated/blocks.json', 'utf8'))
+  for (const [name, raw] of Object.entries(blocks))
+    for (const language of ['zh', 'en']) {
+      const id = name + language
+      write(id + '.tsx', snippet(raw, language))
+      samples.push('export { ' + name + 'Example as ' + id + ' } from "./' + id + '"')
+    }
   write('entry.ts', samples.join('\n'))
   write(
     'tsconfig.json',

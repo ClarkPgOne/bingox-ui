@@ -9,6 +9,8 @@ export function VirtualList(p: {
   renderItem: (index: number) => Child
   height?: number
   rowHeight?: number
+  itemHeight?: (index: number) => number
+  storageKey?: string
   overscan?: number
   striped?: boolean
   empty?: Child
@@ -23,13 +25,39 @@ export function VirtualList(p: {
   const count = derived(() => Math.max(0, Math.trunc(p.count)))
   const height = derived(() => Math.max(1, p.height ?? 240))
   const size = derived(() => Math.max(1, p.rowHeight ?? 40))
-  const range = derived(() => visibleRange(count, top, height, size, p.overscan))
+  const offsets = derived(() => {
+    if (!p.itemHeight) return
+    const prefix = [0]
+    for (let i = 0; i < count; i++) prefix.push(prefix[i] + Math.max(1, p.itemHeight(i) || size))
+    return prefix
+  })
+  const startOf = (n: number) => offsets?.[n] ?? n * size
+  const sizeOf = (n: number) => startOf(n + 1) - startOf(n)
+  const range = derived(() => {
+    if (!offsets) return visibleRange(count, top, height, size, p.overscan)
+    function locate(y: number) {
+      let lo = 0,
+        hi = count
+      while (lo < hi) {
+        const mid = (lo + hi) >>> 1
+        if (startOf(mid + 1) <= y) lo = mid + 1
+        else hi = mid
+      }
+      return lo
+    }
+    const extra = Math.max(0, Math.floor(p.overscan ?? 3))
+    return {
+      start: Math.max(0, locate(top) - extra),
+      end: Math.min(count, locate(top + height) + 1 + extra),
+    }
+  })
   effect(() => {
     const index = p.scrollToIndex
     if (index == null) return
-    const offset =
-      p.scrollAlign === 'center' ? (height - size) / 2 : p.scrollAlign === 'end' ? height - size : 0
-    const next = Math.min(count - 1, Math.max(0, index)) * size - offset
+    const target = Math.max(0, Math.min(count - 1, Math.floor(index)))
+    const free = height - sizeOf(target)
+    const offset = p.scrollAlign === 'center' ? free / 2 : p.scrollAlign === 'end' ? free : 0
+    const next = startOf(target) - offset
     nextTick().then(() => {
       if (refs.box) refs.box.scrollTop = next
     })
@@ -43,6 +71,12 @@ export function VirtualList(p: {
       data-striped={p.striped ? '' : undefined}
       ref={(el) => {
         refs.box = el
+        if (p.storageKey && p.scrollToIndex == null)
+          nextTick().then(() => {
+            try {
+              el.scrollTop = Number(sessionStorage.getItem('bx-scroll:' + p.storageKey)) || 0
+            } catch {}
+          })
       }}
       role="list"
       tabindex="0"
@@ -51,6 +85,10 @@ export function VirtualList(p: {
       onScroll={(e: Event) => {
         const el = e.currentTarget as HTMLElement
         top = el.scrollTop
+        if (p.storageKey)
+          try {
+            sessionStorage.setItem('bx-scroll:' + p.storageKey, String(top))
+          } catch {}
         if (top + el.clientHeight >= el.scrollHeight - 1 && refs.reached !== count) {
           refs.reached = count
           p.onEndReached?.()
@@ -62,14 +100,14 @@ export function VirtualList(p: {
           {p.empty}
         </div>
       )}
-      <div style={{ height: count * size + 'px', paddingTop: range.start * size + 'px' }}>
+      <div style={{ height: startOf(count) + 'px', paddingTop: startOf(range.start) + 'px' }}>
         {Array.from({ length: range.end - range.start }, (_, i) => i + range.start).map((index) => (
           <div
             role="listitem"
             data-even={index % 2 ? '' : undefined}
             aria-posinset={index + 1}
             aria-setsize={count}
-            style={{ height: size + 'px' }}
+            style={{ height: sizeOf(index) + 'px' }}
           >
             {p.renderItem(index)}
           </div>

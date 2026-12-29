@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { build } from 'esbuild'
+import { testFormFields } from './test-form-fields.mjs'
 
 // Exercise the same compiled controls a package consumer imports.
 export async function testModels(page) {
@@ -7,7 +8,12 @@ export async function testModels(page) {
     stdin: {
       contents: `
         export { mount, signal, nextTick } from 'bingox'
-        export { Checkbox, Form, Input, Radio, Select, Switch, Textarea } from './lib/index.js'
+        export {
+          AutoComplete, Cascader, Checkbox, CheckboxGroup, ColorPicker, DatePicker,
+          DateRangePicker, DateTimePicker, EditableText, Field, Form, FormList, Input,
+          InputGroup, InputNumber, Mentions, PinInput, Radio, Rate, Select, Slider, Switch,
+          TagInput, Textarea, TimePicker, TimeRangePicker, ToggleGroup, Transfer, TreeSelect, Upload
+        } from './lib/index.js'
       `,
       resolveDir: process.cwd(),
     },
@@ -308,4 +314,269 @@ export async function testModels(page) {
     return data.get('secret') === 'kept' && data.get('virtual') === 'a'
   })
   assert.equal(await page.locator('input[type=password]').getAttribute('value'), null)
+
+  await testListModels(page)
+  await testResetModels(page)
+  await testControlledModels(page)
+  await testFormFields(page)
+}
+
+// Deliberately leave the first entry unchanged. Checking FormData.get alone
+// cannot detect a stale submission for a repeated field or a dependency.
+async function testListModels(page) {
+  await page.setContent('<main></main>')
+  await page.evaluate(() => {
+    const { mount, Form, FormList, TagInput } = ui
+    window.log = { sent: [], changes: [], dirty: [] }
+    mount(
+      () =>
+        Form({
+          rules: {
+            'members[]': (_, data, signal) =>
+              new Promise((resolve) => {
+                window.finishRule = () => resolve('')
+                window.ruleSignal = signal
+              }),
+          },
+          onSubmit: (data) => log.sent.push(data.getAll('members[]')),
+          onDirtyChange: (dirty) => log.dirty.push(dirty),
+          onValuesChange: (data) =>
+            log.changes.push([data.getAll('members[]'), data.getAll('tags')]),
+          children: [
+            FormList({ name: 'members[]', defaultValue: ['A', 'B', 'C'], reorder: true }),
+            TagInput({ name: 'tags', defaultValue: ['red', 'blue'] }),
+          ],
+        }),
+      'main',
+    )
+    // Browsers can create a fresh File for every read of an empty file input.
+    const file = document.createElement('input')
+    file.name = 'upload'
+    file.type = 'file'
+    document.querySelector('form').append(file)
+  })
+  const form = page.locator('form')
+  const submit = async () => {
+    await form.evaluate((el) => el.requestSubmit())
+    await page.waitForSelector('form[aria-busy=true]')
+  }
+  const resolve = async () => {
+    await page.evaluate(() => window.finishRule())
+    await page.waitForSelector('form[aria-busy=true]', { state: 'detached' })
+  }
+  const rows = page.locator('.bx-formlist > div')
+  await submit()
+  await rows.nth(1).locator('button').last().click()
+  await resolve()
+  assert.equal(await page.evaluate(() => ruleSignal.aborted), true)
+  assert.deepEqual(await page.evaluate(() => log), {
+    sent: [],
+    dirty: [true],
+    changes: [
+      [
+        ['A', 'C'],
+        ['red', 'blue'],
+      ],
+    ],
+  })
+
+  // Change the second field without a DOM event to exercise the snapshot check.
+  await submit()
+  await rows
+    .nth(1)
+    .locator('input')
+    .evaluate((el) => {
+      el.value = 'D'
+    })
+  await resolve()
+  assert.deepEqual(await page.evaluate(() => log.sent), [])
+  // A rule may depend on a different field without a rule of its own.
+  const tag = page.locator('input[name=tags]').first()
+  await submit()
+  await tag.evaluate((el) => {
+    el.value = 'changed'
+  })
+  await resolve()
+  assert.deepEqual(await page.evaluate(() => log.sent), [])
+  await tag.evaluate((el) => {
+    el.value = 'red'
+  })
+  await submit()
+  await resolve()
+  assert.deepEqual(await page.evaluate(() => log.sent), [['A', 'D']])
+
+  await rows.nth(1).locator('input').fill('E')
+  await rows.nth(1).locator('button').first().click()
+  await page.locator('.bx-formlist > button').click()
+  await page.locator('.bx-chip-input button').first().click()
+  await page.locator('.bx-chip-input > input').press('Backspace')
+  assert.deepEqual(await page.evaluate(() => log.changes), [
+    [
+      ['A', 'C'],
+      ['red', 'blue'],
+    ],
+    [
+      ['A', 'E'],
+      ['red', 'blue'],
+    ],
+    [
+      ['E', 'A'],
+      ['red', 'blue'],
+    ],
+    [
+      ['E', 'A', ''],
+      ['red', 'blue'],
+    ],
+    [['E', 'A', ''], ['blue']],
+    [['E', 'A', ''], []],
+  ])
+  assert.deepEqual(await page.evaluate(() => log.dirty), [true])
+  await form.evaluate((el) => {
+    el.addEventListener('reset', (e) => e.preventDefault(), { once: true })
+    el.reset()
+  })
+  assert.deepEqual(await page.evaluate(() => log.dirty), [true])
+  for (let i = 0; i < 2; i++) {
+    await form.evaluate((el) => el.reset())
+    await page.waitForFunction(
+      () => document.querySelectorAll('.bx-chip-input button').length === 2,
+    )
+    assert.deepEqual(await form.evaluate((el) => new FormData(el).getAll('members[]')), [
+      'A',
+      'B',
+      'C',
+    ])
+    assert.equal(await page.evaluate(() => log.dirty.at(-1)), false)
+  }
+  // Deferred reset cleanup must leave a subsequent submission alone.
+  await form.evaluate((el) => {
+    el.reset()
+    el.requestSubmit()
+  })
+  await resolve()
+  assert.deepEqual(await page.evaluate(() => log.sent.at(-1)), ['A', 'B', 'C'])
+}
+
+async function testResetModels(page) {
+  await page.setContent('<form><main></main><button type="reset">Reset</button></form>')
+  await page.evaluate(() => {
+    const { mount, InputNumber, Slider, PinInput, TagInput, Rate } = ui
+    mount(
+      () => [
+        InputNumber({ name: 'amount', defaultValue: 2 }),
+        Slider({ name: 'percent', defaultValue: 20, unit: '%' }),
+        PinInput({ name: 'code', defaultValue: '12', mask: true }),
+        TagInput({ name: 'tags', defaultValue: ['dev'] }),
+        Rate({ name: 'rating', defaultValue: 2 }),
+      ],
+      'main',
+    )
+  })
+  const read = () =>
+    page.locator('form').evaluate((form) => {
+      const data = new FormData(form)
+      const draft = form.querySelector('.bx-chip-input > input')
+      return {
+        amount: data.get('amount'),
+        slider: [data.get('percent'), form.querySelector('.bx-slider output').textContent],
+        pin: [data.get('code'), form.querySelector('.bx-pin-input').textContent],
+        tags: [data.getAll('tags'), draft.value, draft.validity.valid],
+        rating: [data.get('rating'), form.querySelectorAll('.bx-rate [data-on]').length],
+      }
+    })
+  const initial = await read()
+  await page.fill('[name=amount]', '7')
+  await page.locator('[name=percent]').press('End')
+  await page.fill('[name=code]', '1234')
+  const draft = page.locator('.bx-chip-input > input')
+  await draft.fill('ops')
+  await draft.press('Enter')
+  await draft.fill('pending')
+  await page.locator('.bx-rate input').nth(3).click()
+  const reset = page.locator('button[type=reset]')
+  await reset.hover()
+  const edited = await read()
+  assert.deepEqual(edited, {
+    amount: '7',
+    slider: ['100', '100%'],
+    pin: ['1234', '••••'],
+    tags: [['dev', 'ops'], 'pending', false],
+    rating: ['4', 4],
+  })
+  await page.locator('form').evaluate((el) => {
+    el.addEventListener('reset', (e) => e.preventDefault(), { once: true })
+    el.reset()
+  })
+  assert.deepEqual(await read(), edited)
+  await reset.click()
+  await page.waitForFunction(() => document.querySelector('[name=code]').value === '12')
+  assert.deepEqual(await read(), initial)
+  assert.equal(await page.locator('[name=code]').getAttribute('value'), null)
+  await page.click('.bx-number button:last-child')
+  await page.locator('[name=percent]').press('ArrowRight')
+  assert.equal((await read()).amount, '3')
+  assert.deepEqual((await read()).slider, ['21', '21%'])
+}
+
+async function testControlledModels(page) {
+  await page.setContent('<main></main>')
+  await page.evaluate(() => {
+    const { mount, signal, Form, Slider, PinInput, Rate, TagInput, FormList } = ui
+    window.accept = false
+    window.completed = []
+    window.changes = []
+    function controlled(name, initial) {
+      const current = signal(initial)
+      return {
+        name,
+        get value() {
+          return current.value
+        },
+        onUpdateValue(value) {
+          if (window.accept) current.value = value
+        },
+      }
+    }
+    mount(
+      () =>
+        Form({
+          onValuesChange: (data) => changes.push(Object.fromEntries(data)),
+          children: [
+            Slider(controlled('percent', 20)),
+            PinInput(
+              Object.assign(controlled('code', '12'), {
+                onComplete: (code) => completed.push(code),
+              }),
+            ),
+            Rate(controlled('rating', 2)),
+            TagInput(controlled('tags', ['dev'])),
+            FormList(controlled('members', ['A'])),
+          ],
+        }),
+      'main',
+    )
+  })
+  const read = () => page.locator('form').evaluate((form) => Object.fromEntries(new FormData(form)))
+  const change = async () => {
+    await page.locator('[name=percent]').press('End')
+    await page.fill('[name=code]', '1234')
+    await page.locator('.bx-rate input').nth(3).click()
+  }
+  const initial = await read()
+  await change()
+  await page.locator('.bx-chip-input button').click()
+  await page.locator('.bx-formlist > button').click()
+  assert.deepEqual(await read(), initial)
+  assert.deepEqual(await page.evaluate(() => completed), [])
+  assert.deepEqual(await page.evaluate(() => changes), [initial, initial, initial])
+  await page.evaluate(() => {
+    window.accept = true
+  })
+  await change()
+  const accepted = { ...initial, percent: '100', code: '1234', rating: '4' }
+  assert.deepEqual(await read(), accepted)
+  assert.deepEqual(await page.evaluate(() => completed), ['1234'])
+  assert.deepEqual(await page.evaluate(() => changes.at(-1)), accepted)
+  await page.locator('form').evaluate((el) => el.reset())
+  assert.deepEqual(await read(), accepted)
 }

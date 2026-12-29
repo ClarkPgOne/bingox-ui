@@ -1,3 +1,4 @@
+import { Select } from './select'
 import { useConfig, useText } from './config'
 import { derived, nextTick, onCleanup, type Child } from 'bingox'
 import type { Model } from './forms'
@@ -22,35 +23,71 @@ function neighbor(e: KeyboardEvent, items: HTMLButtonElement[], vertical: boolea
   if (e.key === 'End') return items.at(-1)
   return items[(index + (e.key === next ? 1 : -1) + items.length) % items.length]
 }
-export function Menu(p: NavProps & { horizontal?: boolean; icons?: IconName[] }) {
+export function Menu(
+  p: NavProps & {
+    horizontal?: boolean
+    icons?: IconName[]
+    collapsed?: boolean
+    submenus?: Record<string, string[]>
+  },
+) {
   let current = p.defaultValue ?? ''
+  let open: string[] = []
   const selected = derived(() => availableItem(p, current))
   return (
     <nav
       aria-label={p.label}
       class="bx-menu"
       data-horizontal={p.horizontal ? '' : undefined}
+      data-collapsed={p.collapsed ? '' : undefined}
       onKeyDown={(e: KeyboardEvent) => {
         const buttons = (e.currentTarget as HTMLElement).querySelectorAll<HTMLButtonElement>(
-          ':scope > button:enabled',
+          ':scope button:enabled',
         )
         neighbor(e, Array.from(buttons), !p.horizontal)?.focus()
       }}
     >
       {p.items.map((item, i) => (
-        <button
-          type="button"
-          disabled={p.disabledItems?.includes(item)}
-          aria-current={selected === item ? 'page' : undefined}
-          onClick={(e) => {
-            e.currentTarget.focus({ preventScroll: true })
-            current = item
-            p.onUpdateValue?.(item)
-          }}
-        >
-          {p.icons?.[i] && <Icon name={p.icons[i]} size={15} />}
-          {item}
-        </button>
+        <>
+          <button
+            aria-label={item}
+            title={p.collapsed ? item : undefined}
+            aria-expanded={p.submenus?.[item] ? open.includes(item) : undefined}
+            type="button"
+            disabled={p.disabledItems?.includes(item)}
+            aria-current={selected === item ? 'page' : undefined}
+            onClick={(e) => {
+              e.currentTarget.focus({ preventScroll: true })
+              if (p.submenus?.[item]) {
+                open = open.includes(item) ? open.filter((v) => v !== item) : [...open, item]
+                return
+              }
+              current = item
+              p.onUpdateValue?.(item)
+            }}
+          >
+            {p.icons?.[i] && <Icon name={p.icons[i]} size={15} />}
+            {!p.collapsed || !p.icons?.[i] ? item : null}
+            {p.submenus?.[item] && !p.collapsed && (
+              <Icon name={open.includes(item) ? 'up' : 'down'} size={14} />
+            )}
+          </button>
+          {open.includes(item) &&
+            p.submenus?.[item]?.map((sub) => (
+              <button
+                class="bx-submenu"
+                type="button"
+                aria-current={(p.value ?? current) === sub ? 'page' : undefined}
+                disabled={p.disabledItems?.includes(sub)}
+                onClick={() => {
+                  current = sub
+                  p.onUpdateValue?.(sub)
+                }}
+              >
+                {sub}
+              </button>
+            ))}
+        </>
       ))}
     </nav>
   )
@@ -62,11 +99,84 @@ export function Tabs(
     variant?: 'line' | 'card' | 'pill'
     vertical?: boolean
     onRemove?: (name: string) => void
+    onReorder?: (items: string[]) => void
+    onContextMenu?: (item: string, event: MouseEvent) => void
+    scrollable?: boolean
   },
 ) {
   let current = p.defaultValue ?? ''
   const selected = derived(() => availableItem(p, current))
   const local = useText()
+  const dragged = { value: '' }
+  let overflow = false
+  let atStart = true
+  let atEnd = false
+  const refs: { list?: HTMLDivElement } = {}
+
+  function edges(list: HTMLElement) {
+    const offset = Math.abs(list.scrollLeft)
+    atStart = offset < 1
+    atEnd = list.scrollWidth - list.clientWidth - offset < 1
+  }
+
+  // Move only the strip. scrollIntoView would also move the containing page or dialog.
+  function reveal(list: HTMLElement) {
+    const active = list.querySelector<HTMLElement>('[role=tab][aria-selected=true]')
+    if (!active || p.vertical || !list.clientWidth) return
+    const view = list.getBoundingClientRect()
+    const tab = active.getBoundingClientRect()
+    const gap = Math.min(10, Math.max(0, (view.width - tab.width) / 2))
+    const left = tab.left - view.left - gap
+    const right = tab.right - view.right + gap
+    if (tab.width > view.width)
+      list.scrollLeft += getComputedStyle(list).direction === 'rtl' ? right : left
+    else if (left < 0 || right > 0) list.scrollLeft += left < 0 ? left : right
+    edges(list)
+  }
+
+  function measureTabs(list: HTMLDivElement) {
+    refs.list = list
+    let frame = 0
+    function schedule() {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => {
+        // Compare against the full bar so the arrows never create their own overflow.
+        const width = list.parentElement?.clientWidth ?? 0
+        overflow = !p.vertical && width > 0 && list.scrollWidth > width
+        if (overflow) reveal(list)
+      })
+    }
+    const resize = new ResizeObserver(schedule)
+    resize.observe(list)
+    const changes = new MutationObserver(schedule)
+    changes.observe(list, {
+      childList: true,
+      subtree: true,
+      attributeFilter: ['aria-selected', 'aria-orientation'],
+    })
+    onCleanup(() => {
+      cancelAnimationFrame(frame)
+      resize.disconnect()
+      changes.disconnect()
+    })
+  }
+
+  function scrollTabs(direction: number) {
+    const list = refs.list
+    if (!list) return
+    const sign = getComputedStyle(list).direction === 'rtl' ? -direction : direction
+    list.scrollLeft += sign * list.clientWidth * 0.8
+    edges(list)
+  }
+  function reorder(a: string, b: string) {
+    if (!p.onReorder || !a || !b || a === b || p.disabledItems?.includes(b)) return
+    const list = p.items.slice()
+    const index = list.indexOf(a)
+    if (index < 0) return
+    list.splice(index, 1)
+    list.splice(p.items.indexOf(b), 0, a)
+    p.onReorder(list)
+  }
   function remove(root: HTMLElement) {
     if (!selected || !p.onRemove) return
     p.onRemove(selected)
@@ -93,28 +203,88 @@ export function Tabs(
   }
   return (
     <div class="bx-tabs" data-variant={p.variant} data-vertical={p.vertical ? '' : undefined}>
-      <div
-        role="tablist"
-        aria-orientation={p.vertical ? 'vertical' : 'horizontal'}
-        aria-label={p.label}
-        onKeyDown={navigate}
-      >
-        {p.items.map((item) => (
+      <div class="bx-tabs-bar">
+        {overflow && (
           <button
+            class="bx-tab-scroll"
             type="button"
-            role="tab"
-            disabled={p.disabledItems?.includes(item)}
-            tabindex={selected === item ? 0 : -1}
-            aria-selected={selected === item}
-            onClick={(e) => {
-              e.currentTarget.focus({ preventScroll: true })
-              current = item
-              p.onUpdateValue?.(item)
-            }}
+            tabindex="-1"
+            aria-label={local('向前滚动标签页', 'Scroll tabs backward')}
+            disabled={atStart}
+            onClick={() => scrollTabs(-1)}
           >
-            {item}
+            <Icon name="left" size={16} />
           </button>
-        ))}
+        )}
+        <div
+          ref={measureTabs}
+          role="tablist"
+          onScroll={(e: Event) => edges(e.currentTarget as HTMLElement)}
+          data-scrollable={p.scrollable ? '' : undefined}
+          aria-orientation={p.vertical ? 'vertical' : 'horizontal'}
+          aria-label={p.label}
+          onKeyDown={navigate}
+        >
+          {p.items.map((item) => (
+            <button
+              type="button"
+              role="tab"
+              draggable={!!p.onReorder && !p.disabledItems?.includes(item)}
+              onDragStart={(e: DragEvent) => {
+                dragged.value = item
+                e.dataTransfer?.setData('text/plain', item)
+              }}
+              onDragOver={(e: DragEvent) => {
+                if (dragged.value) e.preventDefault()
+              }}
+              onDrop={(e: DragEvent) => {
+                e.preventDefault()
+                reorder(dragged.value, item)
+                dragged.value = ''
+              }}
+              onDragEnd={() => (dragged.value = '')}
+              onContextMenu={(e: MouseEvent) => {
+                if (p.onContextMenu) {
+                  e.preventDefault()
+                  p.onContextMenu(item, e)
+                }
+              }}
+              onKeyDown={(e: KeyboardEvent) => {
+                if (!p.onReorder || !e.altKey || !['ArrowLeft', 'ArrowRight'].includes(e.key))
+                  return
+                e.preventDefault()
+                e.stopPropagation()
+                const list = (e.currentTarget as HTMLElement).parentElement!
+                const i = p.items.indexOf(item) + (e.key === 'ArrowRight' ? 1 : -1)
+                reorder(item, p.items[i])
+                nextTick().then(() => list.querySelectorAll('button')[i]?.focus())
+              }}
+              disabled={p.disabledItems?.includes(item)}
+              tabindex={selected === item ? 0 : -1}
+              aria-selected={selected === item}
+              onClick={(e) => {
+                e.currentTarget.focus({ preventScroll: true })
+                if (item === selected) reveal(e.currentTarget.parentElement!)
+                current = item
+                p.onUpdateValue?.(item)
+              }}
+            >
+              {item}
+            </button>
+          ))}
+        </div>
+        {overflow && (
+          <button
+            class="bx-tab-scroll"
+            type="button"
+            tabindex="-1"
+            aria-label={local('向后滚动标签页', 'Scroll tabs forward')}
+            disabled={atEnd}
+            onClick={() => scrollTabs(1)}
+          >
+            <Icon name="right" size={16} />
+          </button>
+        )}
       </div>
       {p.onRemove && selected && (
         <button
@@ -136,7 +306,12 @@ export function Tabs(
 }
 
 export type PaginationProps = Model<number> & {
-  pages: number
+  pages?: number
+  total?: number
+  pageSize?: number
+  pageSizes?: number[]
+  onPageSizeChange?: (size: number) => void
+  showTotal?: boolean
   label?: string
   previous?: string
   next?: string
@@ -168,7 +343,11 @@ export function Pagination(p: PaginationProps) {
   const zh = derived(() => (settings.locale ?? document.documentElement.lang).startsWith('zh'))
   const prev = derived(() => p.previous ?? (zh ? '上一页' : 'Previous'))
   const next = derived(() => p.next ?? (zh ? '下一页' : 'Next'))
-  const last = derived(() => pageNumber(p.pages))
+  let perPage = pageNumber(p.pageSize ?? p.pageSizes?.[0] ?? 10)
+  const size = derived(() => pageNumber(p.pageSize ?? perPage))
+  const last = derived(() =>
+    pageNumber(p.total == null ? (p.pages ?? 1) : Math.ceil(p.total / size)),
+  )
   const page = derived(() => Math.min(last, pageNumber(p.value ?? current)))
   const range = derived(() => pageRange(page, last))
   // Measure only the space between the arrows, including inside split panes.
@@ -217,6 +396,7 @@ export function Pagination(p: PaginationProps) {
     if (
       !(origin instanceof HTMLElement) ||
       origin instanceof HTMLInputElement ||
+      !!origin.closest('.bx-page-size') ||
       event.altKey ||
       event.ctrlKey ||
       event.metaKey
@@ -247,6 +427,9 @@ export function Pagination(p: PaginationProps) {
       hidden={p.hideOnSinglePage && last === 1}
       onKeyDown={navigate}
     >
+      {p.showTotal && p.total != null && (
+        <span class="bx-total">{zh ? '共 ' + p.total + ' 条' : p.total + ' items'}</span>
+      )}
       <div class="bx-page-strip">
         <button
           class="bx-page-step"
@@ -312,6 +495,25 @@ export function Pagination(p: PaginationProps) {
           <Icon name="right" size={17} />
         </button>
       </div>
+      {p.pageSizes?.length && (
+        <span class="bx-page-size">
+          <Select
+            size="sm"
+            label={zh ? '每页条数' : 'Page size'}
+            disabled={p.disabled}
+            options={[...new Set([size, ...p.pageSizes])]
+              .sort((a, b) => a - b)
+              .map((n) => ({ value: String(n), label: n + (zh ? ' 条/页' : ' / page') }))}
+            value={String(size)}
+            onUpdateValue={(v) => {
+              perPage = Number(v)
+              current = 1
+              p.onPageSizeChange?.(perPage)
+              p.onUpdateValue?.(1)
+            }}
+          />
+        </span>
+      )}
       {p.showQuickJumper && (
         <label class="bx-page-jump">
           {zh ? '跳至' : 'Go to'}

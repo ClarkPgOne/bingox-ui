@@ -10,7 +10,9 @@ export interface OverlayProps {
   onUpdateOpen: (open: boolean) => void
   children?: Child
   closeLabel?: string
+  footer?: Child
   closeOnBackdrop?: boolean
+  closeOnEscape?: boolean
 }
 
 function connect(dialog: HTMLDialogElement, p: OverlayProps) {
@@ -48,21 +50,52 @@ function connect(dialog: HTMLDialogElement, p: OverlayProps) {
   })
 }
 
-export function Dialog(p: OverlayProps) {
+export function Dialog(p: OverlayProps & { draggable?: boolean; fullscreen?: boolean }) {
+  const start = { x: 0, y: 0 }
+  let x = 0,
+    y = 0
+  effect(() => {
+    if (!p.open || p.fullscreen) {
+      x = 0
+      y = 0
+    }
+  })
   const local = useText()
   return (
     <dialog
       class="bx-overlay"
+      data-fullscreen={p.fullscreen ? '' : undefined}
+      style={{ translate: x + 'px ' + y + 'px' }}
       data-size={p.size}
       aria-label={p.title}
       ref={(el) => connect(el, p)}
-      onCancel={() => p.onUpdateOpen(false)}
+      onCancel={(e: Event) => {
+        e.preventDefault()
+        if (p.closeOnEscape !== false) p.onUpdateOpen(false)
+      }}
       onClick={(e) => {
         if (p.closeOnBackdrop !== false && e.target === e.currentTarget) p.onUpdateOpen(false)
       }}
     >
       <div>
-        <header>
+        <header
+          data-draggable={p.draggable && !p.fullscreen ? '' : undefined}
+          onPointerDown={(e) => {
+            if (!p.draggable || p.fullscreen || e.target !== e.currentTarget) return
+            start.x = e.clientX - x
+            start.y = e.clientY - y
+            e.currentTarget.setPointerCapture(e.pointerId)
+          }}
+          onPointerMove={(e: PointerEvent) => {
+            const header = e.currentTarget as HTMLElement
+            if (!header.hasPointerCapture(e.pointerId)) return
+            const box = header.closest('dialog')!.getBoundingClientRect()
+            const w = Math.max(0, (innerWidth - box.width) / 2),
+              h = Math.max(0, (innerHeight - box.height) / 2)
+            x = Math.min(w, Math.max(-w, e.clientX - start.x))
+            y = Math.min(h, Math.max(-h, e.clientY - start.y))
+          }}
+        >
           {p.title}
           <button
             type="button"
@@ -73,21 +106,36 @@ export function Dialog(p: OverlayProps) {
           </button>
         </header>
         {p.children}
+        {p.footer != null && <footer>{p.footer}</footer>}
       </div>
     </dialog>
   )
 }
 
-export function Drawer(p: OverlayProps & { placement?: 'left' | 'right' | 'bottom' }) {
+export function Drawer(
+  p: OverlayProps & {
+    placement?: 'left' | 'right' | 'bottom'
+    resizable?: boolean
+    width?: number
+  },
+) {
   const local = useText()
   return (
     <dialog
       class="bx-overlay bx-drawer"
+      style={{
+        width: p.width && p.placement !== 'bottom' ? p.width + 'px' : '',
+        resize: p.resizable ? (p.placement === 'bottom' ? 'vertical' : 'horizontal') : '',
+        overflow: 'auto',
+      }}
       data-size={p.size}
       data-placement={p.placement}
       aria-label={p.title}
       ref={(el) => connect(el, p)}
-      onCancel={() => p.onUpdateOpen(false)}
+      onCancel={(e: Event) => {
+        e.preventDefault()
+        if (p.closeOnEscape !== false) p.onUpdateOpen(false)
+      }}
       onClick={(e) => {
         if (p.closeOnBackdrop !== false && e.target === e.currentTarget) p.onUpdateOpen(false)
       }}
@@ -104,6 +152,7 @@ export function Drawer(p: OverlayProps & { placement?: 'left' | 'right' | 'botto
           </button>
         </header>
         {p.children}
+        {p.footer != null && <footer>{p.footer}</footer>}
       </div>
     </dialog>
   )

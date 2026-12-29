@@ -1682,10 +1682,7 @@
     "用 2 比 3 的画幅展示杂志封面。",
     "Constrain a cover to a two-to-three portrait frame."
   ],
-  "AspectRatioGallery": [
-    "不同内容统一在 4 比 3 的网格中。",
-    "Match the aspect of all tiles in a gallery."
-  ],
+  "AspectRatioGallery": ["三列共享相同比例。", "Use matching ratios for three columns."],
   "AspectRatioFit": [
     "拖动滑块，框内内容保持 16 比 9。",
     "Resize a widescreen frame without changing its ratio."
@@ -2518,5 +2515,448 @@
   "PageHeaderTabs": [
     "使用页签切换子页面，页头同步当前位置。",
     "Reflect the active tab in a shared header."
+  ],
+  "InputGroup": ["协议保持固定，只编辑域名。", "Edit the domain with a fixed protocol."],
+  "InputGroupUnits": ["单位和数值保持在同一行。", "Keep a measurement next to its unit."],
+  "InputGroupCurrency": ["前缀和后缀同时说明币种。", "Show the currency on both sides of a value."],
+  "InputGroupSearchAction": [
+    "输入项目名并点击搜索，查看本次查询。",
+    "Type a project and run a search."
+  ],
+  "InputGroupSelectPrefix": [
+    "切换请求方式，路径保持原值。",
+    "Change the HTTP method without editing the path."
+  ],
+  "InputGroupCopyLink": [
+    "复制时自动补全固定前缀。",
+    "Copy the complete address including its prefix."
+  ],
+  "InputGroupStacked": [
+    "在窄屏中把姓名与邮箱上下排列。",
+    "Stack name and email when width is limited."
+  ],
+  "InputGroupValidation": [
+    "输入不足三位时显示错误。",
+    "Enter at least three characters to clear the error."
+  ],
+  "Toggle": ["点击收藏，再次点击取消。", "Click to favorite and click again to remove."],
+  "TogglePressed": ["第一次点击取消置顶。", "Unpin the item on the first click."],
+  "ToggleOutline": ["对比按下时的描边和底色。", "See the outline and fill change on press."],
+  "ToggleIconOnly": ["为无文字的按钮添加读屏名称。", "Use a label when only the icon is visible."],
+  "ToggleSizes": ["三个按钮可以独立切换。", "Toggle each size separately."],
+  "ToggleDisabled": [
+    "禁用时仍能看出选中状态。",
+    "A disabled toggle retains its pressed appearance."
+  ],
+  "ToggleControlled": ["切换粗体并观察文字。", "Watch the text weight change."],
+  "ToggleExternalReset": ["可从相邻按钮关闭筛选。", "Clear the filter with a separate button."],
+  "ToggleGroup": ["再次点击已选项可取消。", "Click the selected option again to clear it."],
+  "ToggleGroupMultiple": ["任意组合文字格式。", "Combine formatting styles."],
+  "ToggleGroupKeepOne": [
+    "当前选项只能通过选择其他项来替换。",
+    "Choose another option to replace the active one."
+  ],
+  "ToggleGroupVertical": ["使用上下键切换焦点。", "Use the up and down arrows to move focus."],
+  "ToggleGroupDisabledOption": [
+    "左右键会跳过中间项。",
+    "Arrow navigation skips the middle option."
+  ],
+  "ToggleGroupCompact": ["小尺寸适用于浮动工具面板。", "Use small controls for a floating panel."],
+  "ToggleGroupSelection": ["实时查看选中的尺寸。", "Read the selected sizes as an array."],
+  "ToggleGroupSubmit": ["通过 getAll 收集同名字段。", "Collect all values with getAll."],
+  "Toolbar": ["标记和置顶可以分别开关。", "Toggle favorite and pin independently."],
+  "ToolbarFormatting": ["一起启用粗体与斜体。", "Try multiple formatting actions."],
+  "ToolbarVertical": ["按上下方向键移动。", "Move with up and down arrows."],
+  "ToolbarCompact": ["缩小按钮之间的空隙。", "Reduce the gaps between controls."],
+  "ToolbarPlain": ["去掉工具栏容器的背景。", "Use actions without a surrounding panel."],
+  "ToolbarSkipDisabled": [
+    "用左右键在两个可用命令间切换。",
+    "Use arrows to move past the locked command."
+  ],
+  "ToolbarCommands": ["先选格式，再生成对应文件名。", "Pick a format and generate a file name."],
+  "ToolbarZoom": ["点击数字还原为原始比例。", "Click the percentage to restore the initial zoom."],
+  "Toast": ["点击保存，右下角显示确认消息。", "Save to show a confirmation at the bottom right."],
+  "ToastError": [
+    "错误以警示方式播报，并延长停留时间。",
+    "Announce an error and leave more time to read it."
+  ],
+  "ToastTopCenter": ["提示固定在页面上方。", "Place feedback at the top of the page."],
+  "ToastPersistent": [
+    "将时长设为零，消息不会自动消失。",
+    "Set duration to zero for manual dismissal."
+  ],
+  "ToastInline": ["将消息放回当前布局。", "Keep the message in the local layout."],
+  "ToastQueue": ["连续加入四条提示，同时显示两条。", "Queue four updates and show two at a time."],
+  "ToastUndo": [
+    "归档后点击提示中的撤销恢复内容。",
+    "Archive a document and restore it from the toast."
+  ],
+  "ToastClearAll": ["增加多条消息后统一清空。", "Add messages and clear the entire queue."],
+  "NavigationMenu": [
+    "展开文档菜单，点击链接进入目标页。",
+    "Open the documentation menu to follow a link."
+  ],
+  "NavigationMenuTwoColumns": ["宽屏下将链接分为两列。", "Display two columns on wide screens."],
+  "NavigationMenuWithIcons": ["用图标区分导航目的地。", "Distinguish destinations with icons."],
+  "NavigationMenuDescriptions": ["公开目标页的用途。", "Show the purpose of each destination."],
+  "NavigationMenuActiveLink": [
+    "通过 aria-current 标记当前链接。",
+    "Use aria-current to identify the active page."
+  ],
+  "NavigationMenuUnavailable": [
+    "暂未开放的入口无法点击。",
+    "Disable a section until it is available."
+  ],
+  "NavigationMenuVertical": [
+    "在窄栏里上下排列一级链接。",
+    "Stack top-level links in a narrow column."
+  ],
+  "NavigationMenuSections": [
+    "在文档和组件分类之间切换。",
+    "Switch between docs and component groups."
+  ],
+  "FormList": [
+    "新增或删除联系人，保留其他行的输入。",
+    "Edit contacts without replacing other rows."
+  ],
+  "FormListMinimum": ["最后一行无法删除。", "Leave at least one row."],
+  "FormListMaximum": ["最多添加三个项目。", "Limit the list to three rows."],
+  "FormListReorder": [
+    "向上移动一行，检查输入内容随行保留。",
+    "Move a row up without losing its text."
+  ],
+  "FormListLabels": [
+    "指定空行提示和添加按钮文字。",
+    "Customize the empty field and button labels."
+  ],
+  "FormListControlled": ["同步预览全部非空成员。", "Read all nonempty values as you type."],
+  "FormListRowValidation": [
+    "输入的每个地址都必须包含 @。",
+    "Validate each address before submitting."
+  ],
+  "FormListSubmitAndReset": [
+    "用 getAll 读取所有成员，重置恢复初始列表。",
+    "Collect members with getAll and reset to the initial list."
+  ],
+  "TimeRangePicker": [
+    "选择当天的工作时间，结束时间不能早于开始。",
+    "Choose a work shift that ends after it starts."
+  ],
+  "TimeRangePickerHalfHours": ["每半小时提供一个选项。", "Offer half-hour increments."],
+  "TimeRangePickerSeconds": ["精确选择录制区间。", "Choose recording times down to seconds."],
+  "TimeRangePickerOvernight": ["允许夜班延续到第二天。", "Let a shift end on the next day."],
+  "TimeRangePickerTwelveHourClock": [
+    "以 AM 和 PM 显示，保留 24 小时值。",
+    "Display AM and PM while keeping 24-hour values."
+  ],
+  "TimeRangePickerBusinessHours": ["只允许选择 9 点到 18 点。", "Limit hours to 09 through 18."],
+  "TimeRangePickerControlled": [
+    "直接切换上午与下午的时间。",
+    "Replace the range with a preset afternoon shift."
+  ],
+  "TimeRangePickerSubmit": ["时间逆序时阻止提交。", "Reject an inverted time range."],
+  "EditableText": [
+    "点击名称进行编辑，回车确认。",
+    "Click the name to edit and press Enter to save."
+  ],
+  "EditableTextPlaceholder": [
+    "尚无内容时显示编辑提示。",
+    "Provide a prompt when the text is empty."
+  ],
+  "EditableTextLengthLimit": ["输入最多八个字符。", "Limit the draft to eight characters."],
+  "EditableTextSaveOnBlur": ["点击编辑器外部即可保存。", "Leave the editor to save the draft."],
+  "EditableTextMultiline": [
+    "使用 Ctrl 或 Command 加回车确认。",
+    "Use Ctrl or Command with Enter to commit a paragraph."
+  ],
+  "EditableTextValidation": [
+    "要求用户名至少三个字符。",
+    "Require a username of at least three characters."
+  ],
+  "EditableTextReadOnly": [
+    "保留显示，禁止进入编辑模式。",
+    "Keep the text visible while editing is disabled."
+  ],
+  "EditableTextControlled": [
+    "只有确认后标题才会同步。",
+    "Update the output only when the edit is accepted."
+  ],
+  "OverflowList": [
+    "缩窄窗口，超出的项目收入更多菜单。",
+    "Narrow the window to collapse trailing items."
+  ],
+  "OverflowListLimit": ["最多显示两个标签，其余显示计数。", "Keep two visible items and a count."],
+  "OverflowListKeepLast": ["优先保留最近的两条记录。", "Prefer the two most recent entries."],
+  "OverflowListCounter": ["只显示一个计数入口。", "Access the list from a single counter."],
+  "OverflowListSelect": ["可见标签和隐藏项共用点击回调。", "Select from the bar or the menu."],
+  "OverflowListResize": [
+    "调节宽度，观察折叠数量变化。",
+    "Change the available width to recompute the count."
+  ],
+  "OverflowListAddItems": ["点击增加项目，观察溢出计数。", "Append items and watch the counter."],
+  "OverflowListLongLabels": [
+    "按实际文字长度计算可用空间。",
+    "Items are measured using their rendered width."
+  ],
+  "Marquee": ["悬停暂停，移出恢复。", "Hover to pause and leave to resume."],
+  "MarqueeReverse": ["向右滚动一条通知。", "Move the notice in the opposite direction."],
+  "MarqueeSlow": ["将每轮时长设为三十秒。", "Allow thirty seconds for each pass."],
+  "MarqueeFast": ["缩短每轮时长，暂停按钮仍可用。", "Shorten each cycle while preserving pause."],
+  "MarqueePaused": ["点击播放后开始移动。", "Start playback manually."],
+  "MarqueeManualPause": ["使用右侧按钮控制播放。", "Use the button instead of hover."],
+  "MarqueeWithTag": ["在通知中标明当前阶段。", "Embed a status label in the notice."],
+  "MarqueeControlled": ["开关和暂停按钮同步变化。", "Use a second control to manage playback."],
+  "InfiniteScroll": ["滚动到底部追加四条记录。", "Scroll to append four more rows."],
+  "InfiniteScrollThreshold": [
+    "距底部 80 像素触发下一页。",
+    "Request the next page 80 pixels before the end."
+  ],
+  "InfiniteScrollManual": ["到达底部后点击按钮继续。", "Wait for the button before loading."],
+  "InfiniteScrollAsync": [
+    "等待期间阻止重复加载。",
+    "Ignore duplicate loads while the promise is pending."
+  ],
+  "InfiniteScrollRetry": ["首次请求失败，点击重试继续。", "Retry the first simulated failure."],
+  "InfiniteScrollEndMessage": ["浏览完毕后显示自定义提示。", "Use a custom completion message."],
+  "InfiniteScrollShortViewport": [
+    "将滚动区域限制在 112 像素。",
+    "Limit the viewport to 112 pixels."
+  ],
+  "InfiniteScrollRestart": ["从首批数据重新开始加载。", "Return to the first batch of items."],
+  "VisuallyHidden": [
+    "放大镜按钮的可访问名称是搜索，点击展开搜索框。",
+    "The icon button is named Search. Activate it to reveal a field."
+  ],
+  "VisuallyHiddenFocusReveal": [
+    "按 Tab 聚焦隐藏的链接，它会在获得焦点时显示。",
+    "Tab to the hidden link to reveal it."
+  ],
+  "VisuallyHiddenStatus": [
+    "点击增加计数，辅助技术读出完整变化。",
+    "Increment and announce a complete status."
+  ],
+  "VisuallyHiddenUnit": [
+    "视觉使用缩写，读屏补充单位名称。",
+    "Pair an abbreviation with the full unit."
+  ],
+  "VisuallyHiddenPrefix": ["在简短编号前补充订单语义。", "Give a short ID its order context."],
+  "VisuallyHiddenLinkContext": [
+    "链接的名称补充目标文档。",
+    "Give a short link a descriptive destination."
+  ],
+  "VisuallyHiddenToggleName": [
+    "保持名称固定，用按下状态表达收藏。",
+    "Keep a constant name and expose the pressed state."
+  ],
+  "VisuallyHiddenTableCaption": [
+    "给简短数值补充指标名称。",
+    "Add a metric name for readers of the table."
+  ],
+  "ImagePreviewGroup": ["点击缩略图进入预览。", "Open a thumbnail to browse the set."],
+  "ImagePreviewGroupBoundaries": [
+    "第一张和最后一张会禁用对应操作。",
+    "The first and last images stop navigation."
+  ],
+  "ImagePreviewGroupDownload": ["将当前图片保存到本地。", "Download the current image."],
+  "ImagePreviewGroupZoom": [
+    "以 150% 打开，点击比例恢复初始值。",
+    "Start at 150 percent. Click the scale to reset."
+  ],
+  "ImagePreviewGroupCaptions": [
+    "缩略图下显示每张图片的名称。",
+    "Show a caption below each thumbnail."
+  ],
+  "ImagePreviewGroupTwoColumns": ["每行放两张图并自动换行。", "Wrap thumbnails into two columns."],
+  "ImagePreviewGroupPortrait": [
+    "用竖向缩略图打开完整图片。",
+    "Open full images from portrait thumbnails."
+  ],
+  "ImagePreviewGroupControlled": [
+    "翻页后同步显示当前图片名称。",
+    "Show the active image name as the viewer changes."
+  ],
+  "AspectRatioGallerySquare": ["用正方形展示缩略图。", "Display square crops."],
+  "AspectRatioGalleryLandscape": ["按 16 比 9 裁剪。", "Crop each photo to 16 by 9."],
+  "AspectRatioGalleryPortrait": ["按 3 比 4 裁剪。", "Crop each photo to 3 by 4."],
+  "AspectRatioGalleryContain": [
+    "完整展示图片，保留空白边缘。",
+    "Fit the entire image into a square."
+  ],
+  "AspectRatioGalleryGapless": ["移除网格间距。", "Remove spacing between photos."],
+  "AspectRatioGalleryCaptions": ["两列排列并显示名称。", "Show names below two columns."],
+  "AspectRatioGallerySelection": ["点击图片读取名称。", "Select a tile to read its name."],
+  "Chart": ["悬停柱形或选择下方标签查看数值。", "Hover a bar or select a label to read its value."],
+  "ChartLine": ["按月查看走势。", "Compare monthly trends."],
+  "ChartArea": ["用透明填充突出变化。", "Use a light fill to emphasize the trend."],
+  "ChartDonut": ["中心显示总数，点击标签读取各项。", "Inspect shares and the total."],
+  "ChartSignedValues": ["对比零线两侧的变化。", "Plot gains and losses around zero."],
+  "ChartCustomColor": ["使用局部颜色覆盖主题色。", "Override the chart accent locally."],
+  "ChartSwitchDataset": ["点击按钮在两组数据间切换。", "Toggle between two data sets."],
+  "ChartEmptyData": ["无数据时显示占位文字。", "Show a placeholder when no values are available."],
+  "AspectRatioThumbnails": [
+    "不同内容统一在 4 比 3 的网格中。",
+    "Match the aspect of all tiles in a gallery."
+  ],
+  "TableRecordColumns": [
+    "列名和数据字段分开，分数可排序。",
+    "Sort by score and render a tag for each team."
+  ],
+  "TablePersistentSelection": [
+    "翻页后仍按行标识保留勾选。",
+    "Select rows and change pages to verify stable keys."
+  ],
+  "TableFiltersAndSummary": [
+    "按团队筛选，底部合计随结果更新。",
+    "Filter by team to update the footer total."
+  ],
+  "TableEditableCells": [
+    "点击姓名修改，Enter 保存，Esc 放弃空白或未完成的编辑。",
+    "Click a name to edit it. Enter saves and Escape cancels."
+  ],
+  "TableExpandedRecords": ["展开一行查看附加信息。", "Expand a row for additional details."],
+  "TableTreeRecords": [
+    "展开部门查看成员，子行按层级缩进。",
+    "Expand the group to inspect indented rows."
+  ],
+  "TableColumnPreferences": [
+    "切换列的显示和顺序，刷新后保留偏好。",
+    "Change column order or visibility. Preferences survive reloads."
+  ],
+  "TableGroupedHeaders": [
+    "横向滚动时保留右侧结果列。",
+    "Scroll horizontally while the score stays pinned."
+  ],
+  "ButtonColorChoices": ["用颜色区分常用操作和风险操作。", "Choose a color based on the action."],
+  "ButtonDelayedSpinner": [
+    "操作立即禁用，等待 300 毫秒后再显示加载图标。",
+    "Disable immediately and reveal the icon after 300 ms."
+  ],
+  "ButtonExtendedSizes": [
+    "比较特小按钮和醒目的大按钮。",
+    "Compare extra small and extra large actions."
+  ],
+  "InputReadOnlyField": [
+    "内容可以选择和复制，表单仍会提交它。",
+    "Keep the field selectable and include it in form data."
+  ],
+  "InputDigitGrouping": [
+    "每四位添加空格，粘贴时移除非数字字符。",
+    "Group digits in fours and strip other characters on paste."
+  ],
+  "InputNumberCurrencyDisplay": [
+    "编辑后移开焦点，将数字显示为两位小数。",
+    "Blur the field to show a formatted amount."
+  ],
+  "SelectSelectionLimits": [
+    "仅显示两个标签，最多可选择四项。",
+    "Show two tags and cap the selection at four values."
+  ],
+  "SelectCreateOptions": [
+    "输入新标签，选择加号项后可再次选用。",
+    "Type a tag and choose the plus option to add it."
+  ],
+  "PaginationPageSizeChooser": [
+    "切换每页数量后回到第一页，总数不变。",
+    "Choose how many results to show and restart from page one."
+  ],
+  "FormStructuredValues": [
+    "提交后查看嵌套字段和同名数组。",
+    "Submit dotted names and repeated contacts as structured values."
+  ],
+  "FormDirtyTracking": [
+    "修改字段后再重置，观察编辑状态。",
+    "Edit the field, then reset to clear the dirty flag."
+  ],
+  "FormSubmissionFeedback": [
+    "模拟重复名称的错误，修改名称后重试。",
+    "Simulate a duplicate name and retry with a new one."
+  ],
+  "TimePickerTwelveHourClock": [
+    "用 AM 和 PM 区分时段，存储值仍为 24 小时制。",
+    "Show AM and PM while keeping 24-hour values."
+  ],
+  "TimePickerBusinessHours": [
+    "禁用非工作时段和指定分钟。",
+    "Disable hours outside business time and reserve the half hour."
+  ],
+  "DatePickerMonthAndYear": [
+    "在日历中选择一天，分别返回年份和月份。",
+    "Choose a day to return its year or month."
+  ],
+  "DatePickerWeekAndQuarter": [
+    "日期转换为 ISO 周和季度编号。",
+    "Convert a date into an ISO week or a quarter."
+  ],
+  "DatePickerSeveralDates": [
+    "再次点击同一天将移除选择。",
+    "Pick several dates. Select one again to remove it."
+  ],
+  "ColorPickerOpacityAndRGB": [
+    "拖动滑块查看 RGB 透明度。",
+    "Drag the opacity control to see the RGB result."
+  ],
+  "ColorPickerGradientStops": [
+    "选择起止颜色并查看 CSS 渐变值。",
+    "Choose both stops to produce a CSS gradient."
+  ],
+  "UploadPasteAndValidate": [
+    "聚焦后粘贴图片，拒绝超过 2 MB 的文件，最多三张。",
+    "Focus and paste images. Allow up to three files smaller than 2 MB each."
+  ],
+  "UploadControlledFiles": [
+    "由父组件管理文件并一键清空。",
+    "Let the parent hold the file list and clear it on demand."
+  ],
+  "CascaderMultiplePaths": [
+    "搜索完整层级并选择多个末级选项。",
+    "Search full paths and select multiple leaves."
+  ],
+  "CascaderLoadOnDemand": [
+    "选择父节点后再加载子项。",
+    "Load children after selecting their parent."
+  ],
+  "DialogDraggableWindow": [
+    "拖动标题栏移动对话框，按确认关闭。",
+    "Drag the title bar. Confirm to close the dialog."
+  ],
+  "DialogFullScreenEditing": [
+    "在全屏工作区中修改标题。",
+    "Edit a title in a full screen workspace."
+  ],
+  "DrawerNestedDrawers": [
+    "打开第二层抽屉，Esc 只关闭最上层。",
+    "Open a second drawer. Escape dismisses the top level."
+  ],
+  "VirtualListVariableRowHeights": [
+    "每五行增加高度，滚动时保留正确偏移。",
+    "Use a taller row every five items and keep offsets aligned."
+  ],
+  "VirtualListRestoreScroll": [
+    "滚动后离开本页，在当前标签页返回即可恢复。",
+    "Scroll away and revisit in this tab to restore the previous position."
+  ],
+  "TreeCrossLevelDrop": [
+    "将子节点拖到另一组的成员前。",
+    "Move a child to another group by dropping it on a sibling there."
+  ],
+  "TreeEditActions": [
+    "双击或按 F2 进入编辑，右键定位同一节点。",
+    "Double-click or press F2 to edit. A context click also selects the target."
+  ],
+  "TabsReorderTabs": [
+    "拖动标签，或按 Alt 和左右方向键调整顺序。",
+    "Drag tabs or press Alt and the left or right arrow key to move them."
+  ],
+  "TabsScrollingTabs": [
+    "标签放不下时，点击两侧箭头或横向滑动查看更多。按左右方向键切换，选中项会自动滚入视野。",
+    "Use the side arrows or swipe to see more tabs. The arrow keys switch tabs and keep the selection in view."
+  ],
+  "MenuCollapsedMenu": [
+    "切换为只显示图标的紧凑侧栏。",
+    "Collapse the sidebar to icons with accessible labels."
+  ],
+  "MenuNestedItems": [
+    "展开一组子项，点击切换当前页面。",
+    "Expand the submenu and select a child page."
   ]
 }

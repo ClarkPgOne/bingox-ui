@@ -2,9 +2,9 @@
 
 BingoX UI is a standalone component library and documentation site built with BingoX 1.7.0, TypeScript, and Vite. The browser runtime uses no other UI framework.
 
-The **0.1.0 local preview** includes 95 components with 8 to 12 runnable examples each. The first 80 components have 660 examples, and the next 15 have 138. The 798 examples are available in English and Simplified Chinese, giving you 1,596 independently compilable TSX samples.
+The **0.5.1 local preview** includes 111 components, 968 runnable examples, and 60 application blocks. Each component has 8 to 20 examples. The English and Simplified Chinese versions of the examples and blocks provide 2,056 independently compilable TSX samples.
 
-Browse the [component and example index](COMPONENT-GAPS.md).
+Browse the [component and example index](COMPONENT-GAPS.md) and the [application block guide](BLOCKS.md).
 
 ## Run the documentation site
 
@@ -21,7 +21,7 @@ Component pages show every example. Each one has independent controls to view an
 
 ## Use the library in a BingoX app
 
-Download the package from the site's guide or copy `public/bingox-ui-0.1.0.tgz` next to your application's `package.json`. Run `npm install ./bingox-ui-0.1.0.tgz` from the application root. The component modules are precompiled. The host application supplies the BingoX runtime.
+Download the package from the site's guide or copy `public/bingox-ui-0.5.1.tgz` next to your application's `package.json`. Run `npm install ./bingox-ui-0.5.1.tgz` from the application root. The component modules are precompiled. The host application supplies the BingoX runtime.
 
 ```tsx
 import { mount } from 'bingox'
@@ -42,6 +42,26 @@ mount(App, '#app')
 ```
 
 The package provides a browser DOM entry point. It is distributed locally and has no public npm release, server rendering entry point, or hydration entry point.
+
+## Upgrading to 0.5.1
+
+This patch retains the stable `^1.7.0` peer range and adds the exact BingoX `1.9.0-dev.0` build for local trials. Other prereleases require separate verification. Install the new UI archive before upgrading the runtime. Keep the matching Vite plugin, router and store from the same starter. Run `npm ls bingox --all` to verify the dependency tree after installation.
+
+## Features in the 0.5 series
+
+- Browse [application blocks](http://127.0.0.1:4186/#/blocks) for administration, accounts and teams, forms and approvals, collaboration, analytics, commerce, subscriptions and finance, content and files, permissions and system settings, and marketing and support. Filter by feature or component, open a direct link, reset a preview, or switch the code language. Sample submissions and transactions stay on the page.
+- Each component loads its own examples and source. Open the interactive controls to change direction, dark mode, density, and available properties, then generate TSX. The panel lists optional boolean and enum properties that the basic example has not already bound. The right-hand contents list links to individual examples.
+- The [theme editor](http://127.0.0.1:4186/#/theme) supports brand colors, a 12-step palette, primary button text contrast, enhanced contrast, reduced motion, and overlay shadows. Export JSON to transfer editor settings or CSS to style an app. Set `data-bx-motion="reduced"` on a container to reduce motion locally.
+- New components include InputGroup, Toggle, ToggleGroup, Toolbar, Toast, NavigationMenu, FormList, TimeRangePicker, EditableText, OverflowList, Marquee, InfiniteScroll, VisuallyHidden, ImagePreviewGroup, AspectRatioGallery, and Chart.
+- **Table** still accepts two-dimensional arrays. For records, pass `dataSource`, `rowKey`, and field columns to enable filters, cross-page selection, tree rows, details, summaries, and column preferences. Use `onEdit` to write changes back. `summary` receives the full filtered record set. Use `requestPage` with array rows.
+- **Form** still submits `FormData`. Use `onValues` for nested fields and repeated values. `members[]` always produces an array. Use FormList to add and remove rows. DatePicker's `picker` can return a year, month, ISO week, or quarter. For multiple dates, use `dates` and `onDatesChange`.
+- Update the archive and dependency path together in each consumer. Reinstall and commit the lockfile. Both Motion sites install from `public/`, and Admin installs from `vendor/`. The main site serves the UI and Motion builds from `public/ui` and `public/motion`. After building all sites, run `npm run test:sites` to check package contents, versions, and lockfiles. After an API or example change, refresh the indexes with `npm run build && npm run docs:index`.
+
+## Maintain application blocks
+
+Edit categories, routes, bilingual examples, and integration notes in `src/site/block-catalog.json`. Export `NameBlockExample` from the appropriate `src/site/demos/blocks-<category>.tsx` file. Earlier shared examples live in `src/site/demos/blocks.tsx`. Keep state, data, and callbacks inside the function. Use `t(chineseText, englishText)` for translated strings.
+
+Run `npm run build && npm run docs:index` to generate category modules, the `public/blocks.json` search index, and `BLOCKS.md`. Run `npm run test:package` to compile both language versions against the downloadable package. Run `npm test` for previews, interactions, and routes. When syncing the main site, refresh `public/ui` and rebuild its search index.
 
 ## Build and test
 
@@ -72,21 +92,25 @@ Earlier documentation sites saved vermilion automatically. The first upgrade map
 
 ### Layout and display
 
-- **Button** supports `primary`, `default`, `soft`, `outline`, `dashed`, `ghost`, `text`, `link`, and `danger`. Combine size, shape, and icons in the component playground.
+- **Button** supports `primary`, `default`, `soft`, `outline`, `dashed`, `ghost`, `text`, `link`, and `danger`. The `solid` variant aliases `primary`. Combine size, shape, and icons in the component playground.
 - **Typography** uses `lines` to limit text until expanded. **Grid** adjusts column count using `minWidth` and sets row spacing with `rowGap`. **Flex** uses `vertical` to select its main axis.
 - **Slider** accepts `vertical` and `reverse` independently. **Progress** passes the percentage to `format` and exposes the returned string to assistive technology. **CodeBlock** uses one-based line numbers for `highlightLines`.
 - **Carousel** disables `autoplay` by default and measures `interval` in milliseconds. Autoplay pauses on hover, focus, hidden tabs, and reduced motion preferences. Provide a visible control to stop playback.
 
 ### Inputs and forms
 
-- **Textarea** with `autoSize` grows to 210 px and then scrolls internally. **PinInput** accepts pasted digits separated by spaces or hyphens.
+- **Textarea** with `autoSize` grows to 210 px and then scrolls internally. **PinInput** accepts pasted digits separated by spaces or hyphens. It calls `onComplete` only when a new full code is accepted.
 - **TagInput** accepts Enter and ASCII or full-width commas. Enter in an empty input can submit the form. A named field with an unconfirmed tag prompts for confirmation first. With `splitOnPaste`, pasted text splits on newlines and both comma forms. The component removes duplicates before applying `max`.
 - **Cascader** supports hierarchical search with `searchable`. Clearing a level with `clearable` retains its ancestors.
 - **Select** defaults to one value. For `multiple`, bind a string array and read submissions with `FormData.getAll(name)`. Combine `searchable` and `clearable`. Arrow keys, Enter, and Escape control navigation. Backspace removes selections in multiple mode.
 - **Select** and **Mentions** accept `loadOptions(query, signal)` returning `Promise<Option[]>`. Pass the signal to `fetch` to cancel stale requests. Documentation examples simulate latency with local data.
 - **Form** can run field-specific `rules` on submit, blur, or input. Synchronous or asynchronous rules receive the field value, complete `FormData`, and an `AbortSignal`. Return an error message or an empty string. Required, email, and format messages follow the component language unless overridden by `validationMessage`. Removing an invalid field or choosing another option in its group clears the native warning.
+- If values change during asynchronous validation, **Form** discards the result. Submit again to validate the new data. Adding, removing, or reordering **FormList** rows and adding or removing **TagInput** tags notify `onValuesChange` after the fields update. Use `FormData.getAll(name)` for repeated names.
+- A native form reset restores the original defaults of uncontrolled fields. Controlled fields keep the latest parent value. Cancelling the reset preserves both the edits and the dirty state. When you call `form.reset()` followed by `form.requestSubmit()`, **Form** waits for repeated fields to render before reading the submission.
+- **InputNumber** submits the accepted numeric value as a string even when a formatter displays a currency or unit. **TimePicker** and **TimeRangePicker** submit the same precision they display. Enable `seconds` for `HH:mm:ss`.
+- **Form** reads composite controls after dependent fields update. Typing in a search box or editing an **EditableText** draft does not change the committed form data.
 - **Field** associates a label, description, and error. With `orientation="responsive"`, fields stack when the container is narrower than 390 px.
-- **Upload** reports picks, drops, and removals through `onFiles`. Enable `preview` for local images. Use `request(file, progress, signal)` to report percentages and abort transfers on cancellation. Examples simulate progress, failures, and retries locally.
+- **Upload** reports picks, drops, and removals through `onFiles`. While `beforeUpload` is pending, the last accepted files stay in the form and submission is blocked. If every proposed file is rejected, the previous selection remains. Reset discards pending results and restores a controlled `fileList`. Enable `preview` for local images. Use `request(file, progress, signal)` to report percentages and abort transfers on cancellation. Examples simulate progress, failures, and retries locally.
 
 ### Dates and time
 
@@ -96,10 +120,10 @@ Earlier documentation sites saved vermilion automatically. The first upgrade map
 
 ### Tables, lists, and trees
 
-- **Pagination** starts at page 1. Long ranges preserve both endpoints and use clickable ellipses to skip pages. Options include `variant`, `shape`, `size`, `showText`, `simple`, and `showQuickJumper`. The paged data example uses Select for page size and Table for the current page.
+- **Pagination** starts at page 1. Long ranges preserve both endpoints and use clickable ellipses to skip pages. Options include `variant`, `shape`, `size`, `showText`, `simple`, and `showQuickJumper`. Pass `total` and `pageSizes` for a built-in page size selector, or use Select alongside Table.
 - **Table** takes an array of sortable column indexes in `sortable`. Headers cycle through ascending, descending, and original order. Use `sortValue` for custom sort keys. Loading and empty states are supported. Manage columns with `fixedColumns`, `hiddenColumns`, `widths`, and `resizable`. For server paging, `requestPage(page, size, signal)` returns `{ rows, total }` with one-based page numbers. Sorting applies to loaded rows.
-- **VirtualList**, Table, and Select share fixed-height virtualization by default. Enable it on Table and Select with `virtual`. Set `scrollAlign` for target alignment and append data with `onEndReached`.
-- **Tree** and **TreeSelect** use `value` as the unique key and fall back to `label`. Checkbox selection returns selected leaf keys by default. Use `checkStrictly` for independent parent selection and `maxCount` to limit selections. Reorder siblings by dragging or pressing Alt with Up or Down.
+- **VirtualList**, Table, and Select share fixed-height virtualization by default. Enable it on Table and Select with `virtual`. VirtualList can calculate heights by index with `itemHeight` and remember the scroll position with `storageKey`. Set `scrollAlign` for target alignment and append data with `onEndReached`.
+- **Tree** and **TreeSelect** use `value` as the unique key and fall back to `label`. Checkbox selection returns selected leaf keys by default. Use `checkStrictly` for independent parent selection and `maxCount` to limit selections. Reorder siblings by dragging or pressing Alt with Up or Down. Enable `crossLevel` to move nodes between parents.
 
 ### Navigation and overlays
 
@@ -120,7 +144,7 @@ Customize styles with CSS variables and import named ESM exports. Each size meas
 
 | Path | Contents |
 | --- | --- |
-| `src/ui` | 95 components across fundamentals, layout, forms, data display, feedback, and navigation, plus theme styles |
+| `src/ui` | 111 components across fundamentals, layout, forms, data display, feedback, and navigation, plus theme styles |
 | `src/site` | Overview, quick search, guide, design guidelines, theme editor, bilingual documentation, and demos |
 | `src/site/previews` | Bilingual card summaries and interactive previews. Export `ComponentNamePreview` to override the default basic example. |
 | `scripts/catalog.mjs` | Reads TypeScript props and example source to generate `components.json`, `generated/catalog.json`, and `generated/sources.json` |

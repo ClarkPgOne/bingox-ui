@@ -19,6 +19,8 @@ import {
   version,
   type Entry,
 } from './state'
+import { matchBlocks, blockPath, type BlockItem } from './block-data'
+import { Blocks, BlockSidebar } from './blocks'
 import { Overview } from './overview'
 import { focusSection, samplesFor } from './gallery'
 import { Detail, Guide, Design, Theme } from './docs'
@@ -80,7 +82,7 @@ function Header() {
           onClick={() => (search.value = true)}
         >
           <Icon name="search" size={17} />
-          <span>{t('搜索组件...', 'Search components…')}</span>
+          <span>{t('搜索组件、区块…', 'Find components, blocks…')}</span>
           <kbd>⌘ K</kbd>
         </button>
         <button
@@ -147,35 +149,75 @@ function Sidebar() {
       )}
       <aside
         class={drawer.value ? 'sidebar visible' : 'sidebar'}
-        aria-label={t('组件导航', 'Component navigation')}
+        aria-label={
+          active() === 'blocks'
+            ? t('区块导航', 'Block navigation')
+            : t('组件导航', 'Component navigation')
+        }
         onClick={(e) => {
           if ((e.target as Element).closest('a')) drawer.value = false
         }}
       >
         <Nav />
-        <a class="overview-link" href="#/" aria-current={route.value === '' ? 'page' : undefined}>
-          <Icon name="grid" size={17} />
-          {t('组件总览', 'Overview')}
-        </a>
-        {groups.map((group) => (
-          <Group group={group} />
-        ))}
+        {active() === 'blocks' ? (
+          <BlockSidebar />
+        ) : (
+          <>
+            <a
+              class="overview-link"
+              href="#/"
+              aria-current={route.value === '' ? 'page' : undefined}
+            >
+              <Icon name="grid" size={17} />
+              {t('组件总览', 'Overview')}
+            </a>
+            {groups.map((group) => (
+              <Group group={group} />
+            ))}
+          </>
+        )}
       </aside>
     </div>
   )
 }
 
+const aliases: Record<string, string> = {
+  Dialog: 'modal 弹窗 模态框 对话框',
+  Drawer: 'sheet 侧滑',
+  Select: 'combobox multiselect 下拉框 多选框',
+  Pagination: '分页器 页码 翻页',
+  PinInput: 'otp 验证码',
+  Loading: 'spin spinner 旋转',
+  Toast: 'snackbar 提示条',
+  Table: 'datagrid 数据表格 表头',
+  FormList: '动态表单 数组',
+  Toggle: '切换按钮',
+  ImagePreviewGroup: 'lightbox 灯箱',
+  Chart: '图表 柱状图 折线图 环形图 bar donut line',
+  Marquee: '滚动字幕 跑马灯',
+  TimeRangePicker: '时间段',
+  NavigationMenu: '导航栏',
+  VisuallyHidden: 'sr-only 无障碍 读屏',
+}
 function Search() {
   let query = ''
   let cursor = 0
-  type Match = { entry: Entry; example?: Entry['variants'][number] }
+  type Match = { block: BlockItem } | { entry: Entry; example?: Entry['variants'][number] }
   const matches = derived(() => {
     const keywords = query.trim().toLowerCase().split(/\s+/)
-    const found: Match[] = []
+    const found: Extract<Match, { entry: Entry }>[] = []
     const demos: Match[] = []
     for (const entry of components) {
       const category = groups.find((g) => g[0] === entry.category)
-      const names = [entry.name, entry.zh, entry.category, category?.[1], category?.[2]]
+      const names = [
+        entry.name,
+        entry.zh,
+        entry.category,
+        category?.[1],
+        category?.[2],
+        aliases[entry.name],
+        ...entry.params.map((p) => p.name),
+      ]
         .join(' ')
         .toLowerCase()
       if (keywords.every((word) => names.includes(word))) found.push({ entry })
@@ -185,11 +227,16 @@ function Search() {
           if (keywords.every((word) => haystack.includes(word))) demos.push({ entry, example })
         }
     }
-    return [...found, ...demos]
+    const exact = found.filter(({ entry }) =>
+      [entry.name.toLowerCase(), entry.zh].includes(query.trim().toLowerCase()),
+    )
+    const blocks = query.trim() ? matchBlocks(query).map((block) => ({ block })) : []
+    return exact.length ? exact : [...found, ...blocks, ...demos]
   })
   function visit(match: Match) {
     search.value = false
-    const target = url(match.entry, match.example?.slug)
+    const target =
+      'block' in match ? '#/' + blockPath(match.block.slug) : url(match.entry, match.example?.slug)
     if (location.hash !== target) location.hash = target
     else nextTick().then(focusPage)
   }
@@ -234,7 +281,7 @@ function Search() {
             aria-controls="matches"
             aria-expanded="true"
             aria-activedescendant={matches.length ? 'result' + cursor : undefined}
-            placeholder={t('搜索组件、分类或示例', 'Search components, categories or examples')}
+            placeholder={t('搜索组件、区块或示例', 'Search components, blocks or examples')}
             aria-label={t('搜索组件', 'Search components')}
             bind:value={query}
             onInput={() => (cursor = 0)}
@@ -251,16 +298,25 @@ function Search() {
               aria-selected={i === cursor}
               onClick={() => visit(item)}
             >
-              <Icon name={item.example ? 'code' : 'box'} size={17} />
-              <span>
-                {label(item.entry)}
-                {item.example && ' · ' + t(item.example.zh, item.example.en)}
-              </span>
+              {'block' in item ? (
+                <>
+                  <Icon name="layers" size={17} />
+                  <span>{t(item.block.zh, item.block.en) + t(' · 业务区块', ' · Block')}</span>
+                </>
+              ) : (
+                <>
+                  <Icon name={item.example ? 'code' : 'box'} size={17} />
+                  <span>
+                    {label(item.entry)}
+                    {item.example && ' · ' + t(item.example.zh, item.example.en)}
+                  </span>
+                </>
+              )}
               <Icon name="arrow" size={16} />
             </button>
           ))}
           {!matches.length && (
-            <p>{t('没有匹配的组件，请换个关键词。', 'No matches. Try a different keyword.')}</p>
+            <p>{t('没有匹配的结果，请换个关键词。', 'No matches. Try a different keyword.')}</p>
           )}
         </div>
       </div>
@@ -269,6 +325,7 @@ function Search() {
 }
 
 function renderPage(slug: string) {
+  if (slug.startsWith('blocks/')) return <Blocks />
   const item = pageEntry()
   if (item) return <Detail entry={item} />
   switch (slug) {
@@ -276,6 +333,8 @@ function renderPage(slug: string) {
       return <Overview />
     case 'guide':
       return <Guide />
+    case 'blocks':
+      return <Blocks />
     case 'design':
       return <Design />
     case 'theme':

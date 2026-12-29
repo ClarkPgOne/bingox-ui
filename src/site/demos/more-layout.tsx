@@ -493,7 +493,7 @@ export function AspectRatioPortraitExample() {
   )
 }
 
-export function AspectRatioGalleryExample() {
+export function AspectRatioThumbnailsExample() {
   return (
     <Grid gap={8}>
       {(['folder', 'file', 'layers'] as const).map((n) => (

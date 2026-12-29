@@ -13,3 +13,4 @@ public/components.json
 *.pem
 *.key
 test-results/
+public/blocks.json

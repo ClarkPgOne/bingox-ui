@@ -119,7 +119,15 @@ export async function testPatterns(page, visit) {
         assert.equal(await parent.isVisible(), false)
         await g.locator('.bx-sub-back').click()
         await parent.waitFor()
+        // Keep the pointer still past the 180 ms hover delay. Returning from a stacked
+        // submenu must not reopen it or steal keyboard focus from the parent.
+        await page.waitForTimeout(300)
+        assert.equal(await parent.getAttribute('aria-expanded'), 'false')
         assert.ok(await parent.evaluate((el) => el === document.activeElement))
+        await parent.click()
+        await g.getByText('CSV', { exact: true }).waitFor()
+        await key('ArrowLeft')
+        await g.locator('button[data-index][aria-haspopup="menu"]:focus').waitFor()
         await key('Escape')
       } finally {
         await page.setViewportSize(original)

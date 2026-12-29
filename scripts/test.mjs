@@ -1,3 +1,4 @@
+import { testWorkflows } from './test-workflows.mjs'
 import { testModels } from './test-model.mjs'
 import { testReview } from './test-review.mjs'
 import { testMore } from './test-more.mjs'
@@ -13,7 +14,7 @@ import { preview } from 'vite'
 import { chromium, firefox, webkit } from 'playwright'
 
 const { components, version } = JSON.parse(await readFile('dist/components.json', 'utf8'))
-assert.equal(components.length, 95)
+assert.equal(components.length, 111)
 const formCount = components.filter((item) => item.category === 'form').length
 for (const item of components)
   assert.ok(item.variants.length >= 7, item.name + ' needs at least eight examples')
@@ -84,6 +85,7 @@ try {
             ? components.find((x) => x.name.toLowerCase() === slug.split('/')[1]).name
             : '',
         )
+        if (slug.startsWith('components/')) await page.waitForSelector('.sample')
         await page.waitForTimeout(40)
       }
       const checkWidth = async () => {
@@ -478,6 +480,8 @@ try {
       await click('.settings-actions [type=submit]')
       await page.locator('.settings-demo [role=alert]').waitFor()
       await click('.settings-actions .bx-btn-default')
+      // Wait for the native reset to finish before checking the controlled fields.
+      await page.locator('.settings-demo [role=alert]').waitFor({ state: 'detached' })
       assert.equal(await page.inputValue('.settings-email input'), 'team@bingox.dev')
       assert.equal(await page.locator('.settings-demo [role=alert]').count(), 0)
       await click('.settings-actions [type=submit]')
@@ -516,6 +520,11 @@ try {
       await testPatterns(page, visit)
       await testMore(page, visit)
       await testReview(page, visit)
+      await testWorkflows(page, visit)
+      console.log(
+        engine.name(),
+        'record tables, forms, parameter editor, blocks and accessibility OK',
+      )
       console.log(engine.name(), 'component variants and advanced interactions OK')
       await page.setViewportSize({ width: 360, height: 780 })
       await visit('')
@@ -557,7 +566,7 @@ try {
         )
         await checkWidth()
       }
-      for (const slug of ['design', 'guide', 'theme', '']) {
+      for (const slug of ['design', 'guide', 'theme', 'blocks', '']) {
         await visit(slug)
         await checkWidth()
       }

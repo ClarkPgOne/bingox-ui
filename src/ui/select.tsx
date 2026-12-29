@@ -1,4 +1,4 @@
-import { onFormReset, useValueModel } from './model'
+import { internalEdit, onFormReset, useValueModel } from './model'
 import { visibleRange } from './window'
 import { useConfig } from './config'
 import { derived, effect, nextTick, onCleanup } from 'bingox'
@@ -8,6 +8,11 @@ import { attachMenu } from './popup'
 
 export type SelectProps = FieldProps & {
   options?: Option[]
+  maxCount?: number
+  maxTagCount?: number
+  renderTag?: (option: Option) => import('bingox').Child
+  allowCreate?: boolean
+  onCreate?: (value: string) => void
   size?: 'sm' | 'md' | 'lg'
   renderOption?: (option: Option) => import('bingox').Child
   placeholder?: string
@@ -57,13 +62,35 @@ export function Select(p: SelectProps) {
   let typedAt = 0
   const selected = derived(() => asArray(model.value))
   const busy = derived(() => pending || !!p.loading)
-  const editable = derived(() => !!(p.searchable || p.loadOptions))
-  const source = derived(() => (p.loadOptions ? remote : (p.options ?? [])))
+  const editable = derived(() => !!(p.searchable || p.loadOptions || p.allowCreate))
+  let created: Option[] = []
+  const source = derived(() => {
+    const options = p.loadOptions ? remote : (p.options ?? [])
+    return p.allowCreate
+      ? [...options, ...created.filter((c) => !options.some((o) => o.value === c.value))]
+      : options
+  })
+  const candidate = derived(() =>
+    p.allowCreate &&
+    query.trim() &&
+    !source.some((o) =>
+      [o.label, o.value].some((x) => x.toLowerCase() === query.trim().toLowerCase()),
+    )
+      ? query.trim()
+      : '',
+  )
+  const limit = derived(() => Math.max(0, p.maxTagCount ?? Infinity))
   const shown = derived(() => {
     if (busy || failed) return []
     const key = query.trim().toLocaleLowerCase()
-    if (!key || p.loadOptions) return source
-    return source.filter((o) => (o.label + ' ' + o.value).toLocaleLowerCase().includes(key))
+    const found =
+      !key || p.loadOptions
+        ? source
+        : source.filter((o) => (o.label + ' ' + o.value).toLocaleLowerCase().includes(key))
+    const options = candidate ? [...found, { value: candidate, label: '+ ' + candidate }] : found
+    return p.multiple && selected.length >= (p.maxCount ?? Infinity)
+      ? options.map((o) => (selected.includes(o.value) ? o : { ...o, disabled: true }))
+      : options
   })
   let top = 0
   const range = derived(() =>
@@ -248,6 +275,18 @@ export function Select(p: SelectProps) {
   function choose(index: number) {
     if (p.disabled || !enabled.includes(index)) return
     const key = shown[index].value
+    if (candidate && key === candidate) {
+      created = [...created, { label: key, value: key }]
+      p.onCreate?.(key)
+      if (!p.virtual && !Array.from(refs.field.options).some((o) => o.value === key)) {
+        const tmp = new Option(key, key)
+        refs.field.add(tmp)
+        nextTick().then(() => {
+          tmp.remove()
+          syncField()
+        })
+      }
+    }
     focus()
     if (p.multiple) {
       commit(
@@ -350,9 +389,9 @@ export function Select(p: SelectProps) {
       >
         {p.icon && <Icon name={p.icon} size={16} />}
         {p.multiple &&
-          choices.map((opt) => (
+          choices.slice(0, limit).map((opt) => (
             <span class="bx-select-chip">
-              <span>{opt.label}</span>
+              <span>{p.renderTag ? p.renderTag(opt) : opt.label}</span>
               <button
                 type="button"
                 disabled={p.disabled}
@@ -366,6 +405,17 @@ export function Select(p: SelectProps) {
               </button>
             </span>
           ))}
+        {p.multiple && choices.length > limit && (
+          <span
+            class="bx-select-chip"
+            title={choices
+              .slice(limit)
+              .map((o) => o.label)
+              .join(', ')}
+          >
+            +{choices.length - limit}
+          </span>
+        )}
         {editable ? (
           <input
             ref={(el) => {
@@ -387,7 +437,9 @@ export function Select(p: SelectProps) {
             data-filled={choices.length ? '' : undefined}
             value={query}
             placeholder={description}
+            onChange={internalEdit}
             onInput={(e) => {
+              internalEdit(e)
               if (e instanceof InputEvent && e.isComposing) return
               query = e.currentTarget.value
               show()
