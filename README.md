@@ -1,5 +1,9 @@
 # BingoX UI
 
+[BingoX UI](https://ui.bingox.tech/) · [Framework documentation](https://bingox.tech/docs/) · [Playground](https://play.bingox.tech/)
+
+The project domains are assigned. Public launch is pending.
+
 BingoX UI is a standalone component library and documentation site built with BingoX 1.7.0, TypeScript, and Vite. The browser runtime uses no other UI framework.
 
 The **0.5.2-dev.0.1 local preview** includes 111 components, 968 runnable examples, and 60 application blocks. Each component has 8 to 20 examples. The English and Simplified Chinese versions of the examples and blocks provide 2,056 independently compilable TSX samples.

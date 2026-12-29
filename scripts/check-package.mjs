@@ -68,6 +68,7 @@ try {
     readFileSync(join(root, 'node_modules/@bingox/ui/package.json'), 'utf8'),
   )
   const manifest = JSON.parse(readFileSync('package.json', 'utf8'))
+  assert.equal(installed.homepage, 'https://ui.bingox.tech/')
   assert.equal(installed.version, version)
   assert.equal(installed.peerDependencies.bingox, manifest.peerDependencies.bingox)
   // A nested runtime would split component ownership between the library and its host.

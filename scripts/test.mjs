@@ -485,7 +485,7 @@ try {
       await click('.settings-actions .bx-btn-default')
       // Wait for the native reset to finish before checking the controlled fields.
       await page.locator('.settings-demo [role=alert]').waitFor({ state: 'detached' })
-      assert.equal(await page.inputValue('.settings-email input'), 'team@bingox.dev')
+      assert.equal(await page.inputValue('.settings-email input'), 'team@example.com')
       assert.equal(await page.locator('.settings-demo [role=alert]').count(), 0)
       await click('.settings-actions [type=submit]')
       await page.locator('.settings-demo [aria-busy=true]').waitFor()

@@ -432,7 +432,7 @@ function ColorScale() {
 
 function ThemeForm() {
   let city = 'sh'
-  let email = 'team@bingox.dev'
+  let email = 'team@example.com'
   let enabled = true
   let frequency = 'now'
   let status = 'idle'
@@ -444,7 +444,7 @@ function ThemeForm() {
   function restore() {
     cancel()
     city = 'sh'
-    email = 'team@bingox.dev'
+    email = 'team@example.com'
     enabled = true
     frequency = 'now'
   }
