@@ -175,9 +175,12 @@ export function bindText(
   let composing = false
   let interrupted = false
   let echo: string | undefined
+  const initial =
+    el instanceof HTMLTextAreaElement ? el.defaultValue.replace(/\r\n?/g, '\n') : el.defaultValue
+  let pending = el.value !== initial
   function sync() {
     const value = model.value
-    if (!composing && el.value !== value) el.value = value
+    if (!pending && !composing && el.value !== value) el.value = value
   }
   function commit() {
     try {
@@ -188,11 +191,13 @@ export function bindText(
     hooks.onCommit?.()
   }
   function start() {
+    pending = false
     composing = true
     interrupted = false
     echo = undefined
   }
   function end(event: Event) {
+    pending = false
     composing = false
     const repeated = echo === el.value
     echo = el.value
@@ -202,6 +207,7 @@ export function bindText(
     interrupted = false
   }
   function input(event: Event) {
+    pending = false
     if (composing || (event instanceof InputEvent && event.isComposing)) {
       formEdits.set(event, 'draft')
       return
@@ -219,11 +225,26 @@ export function bindText(
     if (repeated) sync()
     else commit()
   }
+  // Wait until all siblings have claimed their server markup. The edit is
+  // a proposal and a newer parent value, input or disposal takes precedence.
+  if (pending) {
+    const before = model.value
+    queueMicrotask(() => {
+      if (!pending) return
+      pending = false
+      try {
+        if (model.value === before && el.value !== initial) model.value = el.value
+      } finally {
+        sync()
+      }
+    })
+  }
   effect(sync)
   el.addEventListener('compositionstart', start)
   el.addEventListener('compositionend', end)
   el.addEventListener('input', input)
   onCleanup(() => {
+    pending = false
     el.removeEventListener('compositionstart', start)
     el.removeEventListener('compositionend', end)
     el.removeEventListener('input', input)

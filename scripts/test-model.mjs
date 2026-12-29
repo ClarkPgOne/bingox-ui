@@ -8,6 +8,7 @@ export async function testModels(page) {
     stdin: {
       contents: `
         export { mount, signal, nextTick } from 'bingox'
+        export { bindText, useValueModel } from './src/ui/model.ts'
         export {
           AutoComplete, Cascader, Checkbox, CheckboxGroup, ColorPicker, DatePicker,
           DateRangePicker, DateTimePicker, EditableText, Field, Form, FormList, Input,
@@ -24,6 +25,49 @@ export async function testModels(page) {
   })
   await page.setContent('<form></form>')
   await page.addScriptTag({ content: outputFiles[0].text })
+  // Exercise the text adapter on an existing input before its first sync.
+  const handoff = await page.evaluate(async () => {
+    const { bindText, mount, useValueModel } = ui
+    const results = []
+    for (const mode of ['accept', 'reject', 'local', 'untouched', 'newer', 'input', 'disposed']) {
+      const form = document.querySelector('form')
+      form.innerHTML = '<input>'
+      const input = form.firstChild
+      if (mode !== 'untouched') input.value = 'early'
+      const edits = []
+      const props = {
+        value: mode === 'local' ? undefined : 'saved',
+        onUpdateValue(value) {
+          edits.push(value)
+          if (mode === 'accept') props.value = value.toUpperCase()
+        },
+      }
+      const model = useValueModel(props, 'local')
+      const dispose = mount(() => {
+        bindText(input, model)
+        return input
+      }, form)
+      if (mode === 'disposed') dispose()
+      if (mode === 'newer') props.value = 'newer'
+      if (mode === 'input') {
+        input.value = 'last'
+        input.dispatchEvent(new Event('input', { bubbles: true }))
+      }
+      await Promise.resolve()
+      results.push([input.value, model.value, edits])
+      dispose()
+    }
+    return results
+  })
+  assert.deepEqual(handoff, [
+    ['EARLY', 'EARLY', ['early']],
+    ['saved', 'saved', ['early']],
+    ['early', 'early', ['early']],
+    ['saved', 'saved', []],
+    ['newer', 'newer', []],
+    ['saved', 'saved', ['last']],
+    ['early', 'saved', []],
+  ])
   const result = await page.evaluate(async () => {
     const { mount, signal, nextTick, Input, Textarea, Checkbox, Switch, Radio, Select } = ui
     const form = document.querySelector('form')
