@@ -1,3 +1,4 @@
+import { bindText, useValueModel } from './model'
 import { useText } from './config'
 import { useConfig } from './config'
 import { derived, effect, nextTick, onCleanup, type Child } from 'bingox'
@@ -23,8 +24,9 @@ export function Textarea(
     autoSize?: boolean
   },
 ) {
-  let current = p.defaultValue ?? ''
-  const text = derived(() => p.value ?? current)
+  const initial = p.defaultValue ?? ''
+  const model = useValueModel(p, initial)
+  const text = derived(() => model.value)
   const refs = {} as { input: HTMLTextAreaElement }
   effect(() => {
     void text
@@ -37,6 +39,7 @@ export function Textarea(
       <textarea
         ref={(el) => {
           refs.input = el
+          bindText(el, model)
         }}
         readonly={p.readOnly}
         aria-label={p.label ?? p.placeholder}
@@ -45,13 +48,8 @@ export function Textarea(
         disabled={p.disabled}
         required={p.required}
         name={p.name}
-        value={text}
         placeholder={p.placeholder}
         style={{ resize: p.autoSize || p.resize === false ? 'none' : 'vertical' }}
-        onInput={(e) => {
-          current = e.currentTarget.value
-          p.onUpdateValue?.(current)
-        }}
       />
       {p.showCount && (
         <small>

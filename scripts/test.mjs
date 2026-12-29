@@ -1,3 +1,4 @@
+import { testModels } from './test-model.mjs'
 import { testReview } from './test-review.mjs'
 import { testMore } from './test-more.mjs'
 import { testPatterns } from './test-patterns.mjs'
@@ -58,6 +59,8 @@ try {
         errors.push(error.message)
         console.error(engine.name(), page.url(), error.stack || error.message)
       })
+      await testModels(page)
+      console.log(engine.name(), 'controlled fields, IME and native form reset OK')
       const click = (selector) => page.locator(selector).first().click()
       // Menus can overlap the code toolbar. The last row must stay visible and clickable.
       const checkPopup = async (popup) => {
@@ -374,7 +377,11 @@ try {
           .evaluate((el) => el === document.activeElement),
       )
       await page.fill('#example-basic .stage input', 'test@example.com')
+      await error.waitFor({ state: 'detached' })
       assert.equal(await error.count(), 0)
+      const corrected = page.locator('#example-basic .stage input')
+      assert.equal(await corrected.getAttribute('aria-invalid'), null)
+      assert.equal(await corrected.getAttribute('aria-errormessage'), null)
       await click('#example-basic .stage button')
       assert.match(await page.innerText('#example-basic .stage'), /test@example.com/)
       assert.equal(await page.inputValue('#example-basic .stage input'), 'test@example.com')

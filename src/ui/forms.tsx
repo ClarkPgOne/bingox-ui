@@ -1,3 +1,4 @@
+import { bindText, bindToggle, onFormReset, textEdits, useValueModel } from './model'
 import { useConfig, useText } from './config'
 import { derived, effect, onCleanup, type Child } from 'bingox'
 import { Icon, type IconName } from './icon'
@@ -37,16 +38,13 @@ export type InputProps = FieldProps &
     invalid?: boolean
   }
 export function Input(p: InputProps) {
-  let current = p.defaultValue ?? ''
+  const initial = p.defaultValue ?? ''
+  const model = useValueModel(p, initial)
   let visible = false
   const refs = {} as { input: HTMLInputElement }
-  const text = derived(() => p.value ?? current)
+  const text = derived(() => model.value)
   const settings = useConfig()
   const zh = derived(() => (settings.locale ?? document.documentElement.lang).startsWith('zh'))
-  function update(next: string) {
-    current = next
-    p.onUpdateValue?.(next)
-  }
   return (
     <span
       class="bx-input"
@@ -60,9 +58,6 @@ export function Input(p: InputProps) {
       {p.prefix && <span class="bx-affix">{p.prefix}</span>}
       {p.icon && <Icon name={p.icon} size={17} />}
       <input
-        ref={(el) => {
-          refs.input = el
-        }}
         type={visible && p.type === 'password' ? 'text' : (p.type ?? 'text')}
         aria-invalid={p.invalid || undefined}
         maxlength={p.maxLength}
@@ -72,11 +67,10 @@ export function Input(p: InputProps) {
         required={p.required}
         autocomplete={p.autocomplete}
         placeholder={p.placeholder}
-        value={p.value ?? current}
-        onInput={(e) => {
-          if (!(e instanceof InputEvent && e.isComposing)) update(e.currentTarget.value)
+        ref={(el) => {
+          refs.input = el
+          bindText(el, model, () => p.type === 'password')
         }}
-        onCompositionEnd={(e: CompositionEvent) => update((e.target as HTMLInputElement).value)}
       />
       {p.clearable && text && !p.disabled && (
         <button
@@ -125,7 +119,8 @@ export type ToggleProps = FieldProps & Model<boolean> & { children?: Child }
 export function Checkbox(
   p: ToggleProps & { indeterminate?: boolean; card?: boolean; inputValue?: string },
 ) {
-  let checked = p.defaultValue ?? false
+  const initial = p.defaultValue ?? false
+  const model = useValueModel(p, initial)
   return (
     <label
       class="bx-choice"
@@ -134,18 +129,13 @@ export function Checkbox(
     >
       <input
         aria-checked={p.indeterminate ? 'mixed' : undefined}
-        indeterminate={!!p.indeterminate}
         value={p.inputValue ?? 'on'}
         type="checkbox"
         name={p.name}
         aria-label={p.label}
-        checked={p.value ?? checked}
         required={p.required}
         disabled={p.disabled}
-        onChange={(e) => {
-          checked = e.currentTarget.checked
-          p.onUpdateValue?.(checked)
-        }}
+        ref={(el) => bindToggle(el, model, () => !!p.indeterminate)}
       />
       <span class="bx-check">
         <Icon name={p.indeterminate ? 'minus' : 'check'} size={13} />
@@ -164,7 +154,8 @@ export function Switch(
     icon?: IconName
   },
 ) {
-  let checked = p.defaultValue ?? false
+  const initial = p.defaultValue ?? false
+  const model = useValueModel(p, initial)
   return (
     <label class="bx-choice bx-switch" data-size={p.size}>
       <input
@@ -173,17 +164,13 @@ export function Switch(
         aria-busy={!!p.loading}
         name={p.name}
         aria-label={p.label}
-        checked={p.value ?? checked}
         required={p.required}
         disabled={p.disabled || p.loading}
-        onChange={(e) => {
-          checked = e.currentTarget.checked
-          p.onUpdateValue?.(checked)
-        }}
+        ref={(el) => bindToggle(el, model)}
       />
       <span class="bx-track" />
       {p.loading ? <span class="bx-spinner" /> : p.icon && <Icon name={p.icon} size={16} />}
-      {(p.value ?? checked) ? p.checkedText : p.uncheckedText}
+      {model.value ? p.checkedText : p.uncheckedText}
       {p.children}
     </label>
   )
@@ -192,7 +179,20 @@ export function Switch(
 export function Radio(
   p: ChoiceProps & { name: string; variant?: 'default' | 'button' | 'card'; vertical?: boolean },
 ) {
-  let current = p.defaultValue ?? ''
+  const initial = p.defaultValue ?? ''
+  const model = useValueModel(p, initial)
+  function update(e: Event) {
+    const input = e.currentTarget as HTMLInputElement
+    if (!input.checked || input.value === model.value) return
+    // A radio click unchecks the previously selected sibling as well.
+    const group = input.closest('.bx-radio')!
+    try {
+      model.value = input.value
+    } finally {
+      for (const option of group.querySelectorAll<HTMLInputElement>('input[type=radio]'))
+        option.checked = option.value === model.value
+    }
+  }
   return (
     <span
       class="bx-radio"
@@ -209,11 +209,18 @@ export function Radio(
             value={opt.value}
             disabled={p.disabled || opt.disabled}
             required={p.required}
-            checked={(p.value ?? current) === opt.value}
-            onChange={() => {
-              current = opt.value
-              p.onUpdateValue?.(opt.value)
-            }}
+            checked={model.value === opt.value}
+            onInput={update}
+            onChange={update}
+            ref={(el) =>
+              onFormReset(
+                el,
+                () => {
+                  el.defaultChecked = model.resetValue === opt.value
+                },
+                model.reset,
+              )
+            }
           />
           <span class="bx-dot" />
           {opt.label}
@@ -445,8 +452,15 @@ export function Form(p: {
     else message = validationText(invalidField)
   }
   function edited(event: Event) {
+    const edit = textEdits.get(event)
+    // Firefox can update validity only on the input after compositionend.
+    // Refresh the native error without repeating a rule or canceling its result.
+    if (edit === 'echo') return refreshField()
+    if (event.type === 'compositionend' && !edit) return
+    if (edit === 'draft' || (event instanceof InputEvent && event.isComposing)) return cancel()
     if (p.rules && p.validateOn === 'input') {
-      if (event.type === 'input') void validate(event.currentTarget as HTMLFormElement, false)
+      if (event.type === 'input' || edit === 'commit')
+        void validate(event.currentTarget as HTMLFormElement, false)
     } else cancel()
     refreshField()
   }
@@ -504,6 +518,7 @@ export function Form(p: {
       aria-busy={pending}
       aria-label={p.label}
       onInput={edited}
+      onCompositionEnd={edited}
       onChange={edited}
       onReset={clear}
       onSubmit={(event) => {

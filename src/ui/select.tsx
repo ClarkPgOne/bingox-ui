@@ -1,3 +1,4 @@
+import { onFormReset, useValueModel } from './model'
 import { visibleRange } from './window'
 import { useConfig } from './config'
 import { derived, effect, nextTick, onCleanup } from 'bingox'
@@ -33,17 +34,18 @@ export function Select(p: SelectProps) {
     field: HTMLSelectElement
     panel: HTMLElement
   }
-  const initial =
-    p.defaultValue ??
-    (p.multiple
-      ? []
-      : p.placeholder || p.loadOptions
-        ? ''
-        : (p.options?.find((o) => !o.disabled)?.value ?? ''))
+  const model = p.multiple
+    ? useValueModel(p, p.defaultValue ?? [])
+    : useValueModel(
+        p,
+        p.defaultValue ??
+          (p.placeholder || p.loadOptions
+            ? ''
+            : (p.options?.find((o) => !o.disabled)?.value ?? '')),
+      )
   const settings = useConfig()
   const zh = derived(() => (settings.locale ?? document.documentElement.lang).startsWith('zh'))
   const clearLabel = derived(() => p.clearLabel ?? (zh ? '清空' : 'Clear'))
-  let current: string | string[] = initial
   let open = false
   let active = -1
   let keyboard = false
@@ -53,7 +55,7 @@ export function Select(p: SelectProps) {
   let failed = false
   let prefix = ''
   let typedAt = 0
-  const selected = derived(() => asArray(p.value ?? current))
+  const selected = derived(() => asArray(model.value))
   const busy = derived(() => pending || !!p.loading)
   const editable = derived(() => !!(p.searchable || p.loadOptions))
   const source = derived(() => (p.loadOptions ? remote : (p.options ?? [])))
@@ -186,26 +188,46 @@ export function Select(p: SelectProps) {
   }
   function field(el: HTMLSelectElement) {
     refs.field = el
-    let form: HTMLFormElement | null = null
-    function reset(event: Event) {
-      // The browser resets selectedness from defaultSelected after dispatch.
-      // Keep the DOM and BingoX in sync even when microtasks run before that step.
-      if (event.defaultPrevented) return
-      const defaults = asArray(p.value ?? initial)
-      for (const opt of el.options)
-        opt.defaultSelected = defaults.length ? defaults.includes(opt.value) : opt.value === ''
-      queueMicrotask(() => {
-        if (event.defaultPrevented || !el.isConnected) return
+    onFormReset(
+      el,
+      () => {
+        const defaults = asArray(model.resetValue)
+        for (const opt of el.options)
+          opt.defaultSelected = defaults.length ? defaults.includes(opt.value) : opt.value === ''
+      },
+      () => {
         close()
-        current = initial
+        model.reset()
         syncField()
-      })
+      },
+    )
+  }
+  function update() {
+    const control = refs.field
+    // A rejected input restores only the keys present in the native options.
+    // Compare change against that projection, including while options load.
+    // Virtual controls intentionally replace their options on every edit.
+    const available = p.virtual
+      ? selected
+      : selected.filter((key) => nativeOptions.some((option) => option.value === key))
+    let next: string | string[]
+    if (p.multiple) {
+      const keys = Array.from(control.selectedOptions, (option) => option.value)
+      if (keys.length === available.length && keys.every((key) => available.includes(key))) return
+      next = [
+        ...selected.filter((key) => keys.includes(key)),
+        ...keys.filter((key) => !selected.includes(key)),
+      ]
+    } else {
+      if (control.value === (available[0] ?? '')) return
+      next = control.value
     }
-    queueMicrotask(() => {
-      form = el.form
-      if (el.isConnected) form?.addEventListener('reset', reset)
-    })
-    onCleanup(() => form?.removeEventListener('reset', reset))
+    try {
+      model.value = next
+    } finally {
+      // Reconcile before the event reaches Form, including refused changes.
+      syncField()
+    }
   }
   effect(() => {
     // Resync after options mount, even if the controlled selection is unchanged.
@@ -293,22 +315,8 @@ export function Select(p: SelectProps) {
         required={p.required}
         disabled={p.disabled}
         onFocus={focus}
-        onChange={(e) => {
-          const control = e.currentTarget
-          if (p.multiple) {
-            const keys = Array.from(control.selectedOptions, (option) => option.value)
-            const next = [
-              ...selected.filter((key) => keys.includes(key)),
-              ...keys.filter((key) => !selected.includes(key)),
-            ]
-            current = next
-            p.onUpdateValue?.(next)
-          } else {
-            current = control.value
-            p.onUpdateValue?.(control.value)
-          }
-          nextTick().then(syncField)
-        }}
+        onInput={update}
+        onChange={update}
       >
         {!p.virtual && !p.multiple && (
           <option value="" disabled>
