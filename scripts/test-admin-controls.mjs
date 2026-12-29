@@ -7,7 +7,7 @@ export async function testAdminControls(page) {
     stdin: {
       contents: `
    export { mount,signal,nextTick } from 'bingox'
-   export { Field,Form,Input,Radio,CheckboxGroup,Sidebar,ResponsiveTable } from './lib/index.js'
+   export { Field,Form,Input,InputNumber,Select,Radio,CheckboxGroup,Sidebar,ResponsiveTable } from './lib/index.js'
  `,
       resolveDir: process.cwd(),
     },
@@ -27,6 +27,7 @@ export async function testAdminControls(page) {
       Field,
       Form,
       Input,
+      InputNumber,
       Radio,
       CheckboxGroup,
       Sidebar,
@@ -51,6 +52,9 @@ export async function testAdminControls(page) {
     action.onclick = () => {
       clicks++
     }
+    const editor = document.createElement('input')
+    editor.value = 'BingoX'
+    editor.style.width = '72px'
     const submissions = []
     const dispose = mount(
       () => [
@@ -79,6 +83,10 @@ export async function testAdminControls(page) {
               }),
             }),
             Field({ label: 'Name', children: Input({ name: 'name' }) }),
+            Field({
+              label: 'Stock',
+              children: InputNumber({ name: 'stock', defaultValue: 5, suffix: 'units' }),
+            }),
           ],
         }),
         Sidebar({
@@ -94,9 +102,9 @@ export async function testAdminControls(page) {
         }),
         ResponsiveTable({
           caption: 'Members',
-          columns: ['Name', 'Internal', 'Action'],
+          columns: ['Name', 'Internal', 'Action', 'Notes'],
           hiddenColumns: [1],
-          rows: [['Alice', 'Secret', action]],
+          rows: [['Alice', 'Secret', action, editor]],
         }),
       ],
       document.querySelector('main'),
@@ -114,9 +122,24 @@ export async function testAdminControls(page) {
       submissions,
       action,
       panel,
+      editor,
       clicks: () => clicks,
     }
   })
+  for (const width of [158, 216, 714]) {
+    const fits = await page.locator('.bx-number').evaluate((box, w) => {
+      box.style.width = w + 'px'
+      const unit = box.querySelector('small')
+      const text = document.createRange()
+      text.selectNodeContents(unit)
+      return (
+        text.getClientRects().length === 1 &&
+        unit.scrollWidth <= unit.clientWidth + 1 &&
+        box.scrollWidth <= box.clientWidth + 1
+      )
+    }, width)
+    assert.ok(fits, 'InputNumber suffix must fit on one line at ' + width)
+  }
   const east = page.getByRole('checkbox', { name: 'East', exact: true })
   const south = page.getByRole('checkbox', { name: 'South', exact: true })
   const form = page.locator('form')
@@ -191,9 +214,21 @@ export async function testAdminControls(page) {
   const button = panel.getByRole('button', { name: 'Inspect' })
   for (const width of [800, 480, 300, 800]) {
     await page.evaluate((w) => {
+      probe.editor.focus()
+      probe.editor.setSelectionRange(1, 4, 'backward')
       probe.panel.style.width = w + 'px'
     }, width)
     await panel.locator(width > 620 ? 'table' : '.bx-descriptions').waitFor()
+    assert.deepEqual(
+      await page.evaluate(() => [
+        document.activeElement === probe.editor,
+        probe.editor.selectionStart,
+        probe.editor.selectionEnd,
+        probe.editor.selectionDirection,
+      ]),
+      [true, 1, 4, 'backward'],
+      'Focus and selection must follow the same cell at ' + width,
+    )
     assert.doesNotMatch(await panel.innerText(), /Internal|Secret/)
     assert.match(await panel.innerText(), /Alice/)
     assert.ok(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth + 1))
@@ -208,5 +243,110 @@ export async function testAdminControls(page) {
     await button.click()
   }
   assert.equal(await page.evaluate(() => probe.clicks()), 4)
+  await page.evaluate(() => probe.dispose())
+  await page.evaluate(async () => {
+    const { mount, nextTick, Form, InputNumber, Select, signal } = adminUI
+    const drafts = [],
+      updates = [],
+      submissions = []
+    const bounded = { min: 0, max: 10, step: 1, required: true }
+    const options = [
+      { value: '', label: 'All' },
+      { value: 'east', label: 'East' },
+    ]
+    const controlled = signal(2)
+    const dispose = mount(
+      () =>
+        Form({
+          onSubmit: (data) => submissions.push(Object.fromEntries(data)),
+          children: [
+            InputNumber({
+              ...bounded,
+              defaultValue: 2,
+              name: 'amount',
+              onDraftChange: (d) => drafts.push(d),
+              onUpdateValue: (n) => updates.push(n),
+            }),
+            InputNumber({
+              ...bounded,
+              get value() {
+                return controlled.value
+              },
+              formatter: (n) => '$' + n,
+              parser: (text) => Number(text.replace('$', '')),
+              name: 'price',
+            }),
+            ...[false, true].map((virtual) =>
+              Select({
+                name: virtual ? 'virtual' : 'site',
+                virtual,
+                clearable: true,
+                placeholder: 'Choose',
+                options,
+                defaultValue: 'east',
+              }),
+            ),
+            Select({ name: 'optional', options: options.slice(1), placeholder: 'Choose' }),
+          ],
+        }),
+      document.querySelector('main'),
+    )
+    window.probe = { dispose, drafts, updates, submissions, controlled }
+    await nextTick()
+  })
+  const amount = page.locator('input[name=amount]')
+  const price = page.locator('.bx-number input[type=text]')
+  for (const [text, value, state] of [
+    ['1.5', 1.5, 'invalid'],
+    ['11', 11, 'invalid'],
+    ['', null, 'empty'],
+  ]) {
+    await amount.fill(text)
+    await amount.blur()
+    assert.equal(await amount.inputValue(), text)
+    await submit()
+    assert.deepEqual(await page.evaluate(() => probe.drafts.at(-1)), { text, value, state })
+  }
+  assert.deepEqual(await page.evaluate(() => probe.updates), [])
+  await amount.fill('4')
+  await amount.locator('..').getByRole('button').last().click()
+  assert.equal(await amount.inputValue(), '5')
+  assert.deepEqual(await page.evaluate(() => probe.updates), [4, 5])
+  await price.fill('$1.5')
+  await price.blur()
+  assert.equal(await price.inputValue(), '$1.5')
+  await submit()
+  assert.deepEqual(await page.evaluate(() => probe.submissions), [])
+  await page.evaluate(() => {
+    probe.controlled.value = 3
+  })
+  await page.waitForFunction(() => document.querySelector('form').matches(':valid'))
+  await price.fill('$4')
+  assert.equal(await price.inputValue(), '$3', 'Rejected edits must restore the controlled value')
+  const combos = page.getByRole('combobox')
+  for (const index of [0, 1]) {
+    const trigger = combos.nth(index)
+    await trigger.click()
+    const all = page.getByRole('option', { name: 'All', exact: true })
+    await all.click()
+    assert.equal((await trigger.innerText()).trim(), 'All')
+    await trigger.click()
+    assert.equal(await all.getAttribute('aria-selected'), 'true')
+    await page.keyboard.press('Escape')
+  }
+  assert.equal((await combos.last().innerText()).trim(), 'Choose')
+  await submit()
+  assert.deepEqual(await page.evaluate(() => probe.submissions), [
+    { amount: '5', price: '3', site: '', virtual: '' },
+  ])
+  await price.fill('invalid')
+  await form.evaluate((el) => el.reset())
+  await page.waitForFunction(() => document.querySelector('form').matches(':valid'))
+  assert.equal(await amount.inputValue(), '2')
+  assert.equal(await price.inputValue(), '$3')
+  assert.deepEqual(
+    (await combos.allInnerTexts()).map((text) => text.trim()),
+    ['East', 'East', 'Choose'],
+  )
   await page.evaluate(() => probe.dispose())
 }

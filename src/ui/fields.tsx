@@ -75,6 +75,12 @@ type Numeric = Control<number> & { min?: number; max?: number; step?: number }
 function clamp(n: number, min: number, max: number) {
   return Math.min(max, Math.max(min, n))
 }
+/** The text being edited can be empty or invalid without committing a model change. */
+export type NumberDraft = {
+  text: string
+  value: number | null
+  state: 'empty' | 'invalid' | 'valid'
+}
 export function InputNumber(
   p: Numeric & {
     suffix?: string
@@ -82,6 +88,7 @@ export function InputNumber(
     precision?: number
     formatter?: (value: number) => string
     parser?: (value: string) => number
+    onDraftChange?: (draft: NumberDraft) => void
   },
 ) {
   const local = useText()
@@ -91,11 +98,24 @@ export function InputNumber(
   const value = derived(() => clamp(model.value, min, max))
   const step = derived(() => Math.max(0.0000001, p.step ?? 1))
   const formatted = derived(() => !!(p.formatter || p.parser))
-  const refs = {} as { input: HTMLInputElement; submitted?: HTMLInputElement }
-  let draft: { text: string; number: number } | undefined
+  const refs = {} as { input: HTMLInputElement }
+  let draft: { text: string; number: number; invalid?: boolean } | undefined
+  effect(() => {
+    if (draft && draft.number !== value) {
+      draft = undefined
+      refs.input?.setCustomValidity('')
+    }
+  })
+  function allowed(n: number) {
+    if (!Number.isFinite(n) || n < min || n > max) return false
+    // Formatted currency fields may accept decimals without a declared step.
+    if (formatted && p.step == null) return true
+    const steps = (n - (p.min ?? 0)) / step
+    return Math.abs(steps - Math.round(steps)) <= 1e-8
+  }
   function update(n: number) {
-    if (p.disabled || !Number.isFinite(n)) return
-    model.value = clamp(Number(n.toFixed(clamp(p.precision ?? 10, 0, 15))), min, max)
+    const rounded = Number(n.toFixed(clamp(p.precision ?? 10, 0, 15)))
+    if (!p.disabled && allowed(rounded)) model.value = rounded
   }
   function display(n: number) {
     return (
@@ -105,26 +125,49 @@ export function InputNumber(
   function parse(el: HTMLInputElement) {
     return p.parser?.(el.value) ?? Number(el.value)
   }
-  function formatInput(input: HTMLInputElement) {
+  function edit(input: HTMLInputElement) {
+    if (p.disabled) return
     const text = input.value
-    const n = text === display(value) ? value : parse(input)
-    const valid = Number.isFinite(n)
-    input.setCustomValidity(text && !valid ? local('请输入有效数字', 'Enter a valid number.') : '')
-    if (!text || !valid) return
+    const empty = text === '' && !input.validity.badInput
+    const n = empty
+      ? NaN
+      : formatted
+        ? text === display(value)
+          ? value
+          : parse(input)
+        : input.valueAsNumber
+    const valid = allowed(n) && (formatted || input.validity.valid)
+    if (formatted)
+      input.setCustomValidity(
+        !empty && !valid ? local('请输入有效数字', 'Enter a valid number.') : '',
+      )
+    p.onDraftChange?.({
+      text,
+      value: Number.isFinite(n) ? n : null,
+      state: empty ? 'empty' : valid ? 'valid' : 'invalid',
+    })
+    if (!valid) {
+      // A draft observer can update the parent (e.g. clearing an order total).
+      // Keep the user's text until correction, external replacement or reset.
+      draft = { text, number: value, invalid: true }
+      return
+    }
     update(n)
-    // Keep partially typed decimals until blur. Restore a rejected edit immediately.
-    draft = value === n ? { text, number: n } : undefined
-    if (!draft) input.value = display(value)
-    if (refs.submitted) refs.submitted.value = String(value)
+    draft = formatted && value === n ? { text, number: n } : undefined
+    if (value !== n) input.value = display(value)
   }
   function finish(input: HTMLInputElement) {
-    if (!formatted && input.value !== '') update(parse(input))
+    // Blur only formats accepted values. It must never bypass input validation.
+    if (input.value === '' || !input.validity.valid) return
     draft = undefined
-    input.setCustomValidity('')
     input.value = display(value)
   }
   function adjust(delta: number) {
-    update(value + step * delta)
+    const base = p.min ?? 0
+    const count = (value - base) / step
+    const index = delta > 0 ? Math.floor(count + 1e-8) + 1 : Math.ceil(count - 1e-8) - 1
+    draft = undefined
+    update(base + index * step)
     nextTick().then(() => {
       refs.input.value = display(value)
       refs.input.dispatchEvent(new Event('input', { bubbles: true }))
@@ -161,22 +204,11 @@ export function InputNumber(
         name={formatted ? undefined : p.name}
         required={p.required}
         disabled={p.disabled}
-        value={formatted && draft?.number === value ? draft.text : display(value)}
+        value={draft?.number === value ? draft.text : display(value)}
         min={p.min}
         max={p.max}
         step={step}
-        onInput={(e) => {
-          if (formatted) return formatInput(e.currentTarget)
-          if (
-            e.currentTarget.validity.valid &&
-            e.currentTarget.value !== '' &&
-            e.currentTarget.valueAsNumber !== value
-          ) {
-            const input = e.currentTarget
-            update(input.valueAsNumber)
-            if (input.valueAsNumber !== value) input.value = display(value)
-          }
-        }}
+        onInput={(e) => edit(e.currentTarget)}
         onBlur={(e) => finish(e.currentTarget)}
       />
       {formatted && p.name && (
@@ -184,10 +216,7 @@ export function InputNumber(
           type="hidden"
           name={p.name}
           disabled={p.disabled}
-          value={String(value)}
-          ref={(el) => {
-            refs.submitted = el
-          }}
+          value={draft?.number === value && draft.invalid ? '' : String(value)}
         />
       )}
       {p.suffix && <small>{p.suffix}</small>}

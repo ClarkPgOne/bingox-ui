@@ -1917,6 +1917,7 @@ button.bx-backtop {
   padding: 0 5px;
 }
 .bx-number input {
+  flex: 1 1 4ch;
   text-align: center;
   appearance: textfield;
 }
@@ -1939,6 +1940,9 @@ button.bx-backtop {
 }
 .bx-number small {
   align-self: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .bx-slider {
   display: flex;

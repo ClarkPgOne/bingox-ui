@@ -1,4 +1,4 @@
-import { derived, effect, onCleanup, type Child } from 'bingox'
+import { derived, effect, nextTick, onCleanup, type Child } from 'bingox'
 import { Table } from './data'
 import { Descriptions } from './display'
 
@@ -17,13 +17,40 @@ export function ResponsiveTable(p: {
   loading?: boolean
   emptyText?: string
 }) {
+  const refs = {} as { box?: HTMLDivElement }
   let width = 0
   let narrow = false
   // Publish only layout changes. Re-rendering for each pixel would move focused cells.
   effect(() => {
-    narrow = width > 0 && width <= (p.breakpoint ?? 620)
+    const next = width > 0 && width <= (p.breakpoint ?? 620)
+    const box = refs.box
+    const active = box?.ownerDocument.activeElement
+    // The same cell moves between two DOM parents. Browsers drop focus when
+    // detaching it. Keep it only if the user hasn't focused something else.
+    if (next !== narrow && box && active instanceof HTMLElement && box.contains(active)) {
+      const field =
+        active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement ? active : null
+      const start = field?.selectionStart
+      const end = field?.selectionEnd
+      const direction = field?.selectionDirection
+      nextTick().then(() => {
+        const doc = box.ownerDocument
+        if (!box.isConnected || !box.contains(active) || doc.activeElement !== doc.body) return
+        active.focus({ preventScroll: true })
+        if (
+          field &&
+          doc.activeElement === field &&
+          start != null &&
+          end != null &&
+          field.selectionStart != null
+        )
+          field.setSelectionRange(start, end, direction ?? undefined)
+      })
+    }
+    narrow = next
   })
   function measure(box: HTMLDivElement) {
+    refs.box = box
     // Swapping the table for cards changes its own height. Commit after the
     // observer delivery to avoid a second resize notification in the same frame.
     let frame = 0

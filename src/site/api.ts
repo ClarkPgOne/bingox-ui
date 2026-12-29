@@ -882,6 +882,14 @@ const more: Record<string, [string, string]> = {
     'Disable editing and discard any unsaved draft.',
   ],
   'ImagePreviewGroup.ratio': ['缩略图宽高比', 'Thumbnail aspect ratio'],
+  'InputNumber.onDraftChange': [
+    '输入时报告文本、数值和状态（empty、invalid 或 valid）。空值与非法值不会提交给 onUpdateValue',
+    'Receive text, numeric value and draft state (empty, invalid or valid) on input. Only valid edits can reach onUpdateValue.',
+  ],
+  'Toast.formatMessage': [
+    '展示时转换消息文本。切换语言会更新已显示的消息并保留剩余时间',
+    'Format each message at render time. Locale changes update visible messages without restarting their timers.',
+  ],
   'Toast.limit': ['同时展示的消息上限', 'Maximum visible notifications'],
 }
 const defaults: Record<string, Record<string, string | number>> = {

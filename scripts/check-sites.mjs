@@ -1,48 +1,63 @@
-// Run after refreshing the sibling sites. Verify the exact archive, not just semver.
+// Verify the exact archive and catalogs, including sites on a verified release
+// while Admin evaluates a preview build. Unknown or extra site archives fail.
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { readFileSync, existsSync, readdirSync } from 'node:fs'
 import { createHash } from 'node:crypto'
+
 const json = (file) => JSON.parse(readFileSync(file, 'utf8'))
+const integrity = (file) =>
+  'sha512-' + createHash('sha512').update(readFileSync(file)).digest('base64')
+const releases = json('scripts/ui-releases.json')
 const version = json('package.json').version
-const name = 'bingox-ui-' + version + '.tgz'
-const packageBytes = readFileSync('public/' + name)
-const integrity = 'sha512-' + createHash('sha512').update(packageBytes).digest('base64')
-const catalog = json('public/components.json')
-assert.equal(catalog.version, version)
-function check(folder, hasCatalog = false) {
-  assert.deepEqual(
-    readdirSync(folder).filter((n) => /^bingox-ui-.*\.tgz$/.test(n)),
-    [name],
-    folder,
-  )
-  assert.ok(packageBytes.equals(readFileSync(folder + '/' + name)), folder + ' archive differs')
+const siteVersion = version.includes('-') ? '0.5.1' : version
+const archive = (v) => 'bingox-ui-' + v + '.tgz'
+const catalogs = ['components.json', 'blocks.json']
+const current = Object.fromEntries(
+  [archive(version), ...catalogs].map((file) => [file, integrity('public/' + file)]),
+)
+if (releases[version]) assert.deepEqual(current, releases[version], 'Rebuild under a new version')
+assert.equal(json('public/components.json').version, version)
+
+function check(folder, expected, hasCatalog = false, local = false) {
+  const hashes = expected === version ? current : releases[expected]
+  const name = archive(expected)
+  const names = readdirSync(folder).filter((n) => /^bingox-ui-.*\.tgz$/.test(n))
+  assert.ok(names.includes(name), folder + ' is missing ' + name)
+  for (const file of names) {
+    // Local documentation builds may retain previously distributed downloads.
+    const pinned =
+      local && file !== name ? Object.values(releases).find((entry) => entry[file]) : hashes
+    assert.equal(integrity(folder + '/' + file), pinned?.[file], folder + '/' + file)
+  }
   if (hasCatalog)
-    for (const file of ['components.json', 'blocks.json'])
-      assert.ok(
-        readFileSync('public/' + file).equals(readFileSync(folder + '/' + file)),
-        folder + ' ' + file + ' differs',
-      )
+    for (const file of catalogs)
+      assert.equal(integrity(folder + '/' + file), hashes[file], folder + '/' + file)
+  return hashes[name]
 }
-check('public', true)
-check('dist', true)
-for (const [site, folder] of [
-  ['bingox-motion', 'public'],
-  ['bingox-motion-public', 'public'],
-  ['bingox-admin', 'vendor'],
+
+check('public', version, true, true)
+check('dist', version, true, true)
+for (const [site, folder, expected] of [
+  ['bingox-motion', 'public', siteVersion],
+  ['bingox-motion-public', 'public', siteVersion],
+  ['bingox-admin', 'vendor', version],
 ]) {
   const dir = '../' + site + '/'
   if (!existsSync(dir)) continue
-  check(dir + folder)
-  const dependency = 'file:' + folder + '/' + name
+  const digest = check(dir + folder, expected)
+  const file = folder + '/' + archive(expected)
+  const dependency = 'file:' + file
   assert.equal(json(dir + 'package.json').dependencies['@bingox/ui'], dependency, site)
   const lock = json(dir + 'package-lock.json').packages
   assert.equal(lock[''].dependencies['@bingox/ui'], dependency)
   const item = lock['node_modules/@bingox/ui']
-  assert.equal(item.version, version)
+  assert.equal(item.version, expected)
   assert.equal(item.resolved, dependency)
-  assert.equal(item.integrity, integrity, site)
-  if (existsSync(dir + 'node_modules/@bingox/ui/package.json')) {
-    assert.equal(json(dir + 'node_modules/@bingox/ui/package.json').version, version, site)
+  assert.equal(item.integrity, digest, site)
+  const installed = dir + 'node_modules/@bingox/ui/'
+  if (existsSync(installed + 'package.json')) {
+    assert.equal(json(installed + 'package.json').version, expected, site)
     for (const path of [
       'README.md',
       'lib/index.js',
@@ -51,21 +66,22 @@ for (const [site, folder] of [
       'lib/style.css',
       'lib/model.d.ts',
     ]) {
-      assert.ok(
-        readFileSync(dir + 'node_modules/@bingox/ui/' + path).equals(readFileSync(path)),
-        site + ' stale ' + path,
-      )
+      const contents = execFileSync('tar', ['-xOf', dir + file, 'package/' + path], {
+        maxBuffer: 8 * 1024 * 1024,
+      })
+      assert.ok(readFileSync(installed + path).equals(contents), site + ' stale ' + path)
+      if (expected === version) assert.ok(contents.equals(readFileSync(path)), 'Rebuild ' + path)
     }
   }
-  if (folder === 'public' && existsSync(dir + 'dist')) check(dir + 'dist')
-  console.log(site, version)
+  if (folder === 'public' && existsSync(dir + 'dist')) check(dir + 'dist', expected)
+  console.log(site, expected)
 }
 if (existsSync('../bingox-site'))
   for (const folder of ['public', 'dist']) {
     const base = '../bingox-site/' + folder
     if (!existsSync(base)) continue
-    check(base + '/ui', true)
-    check(base + '/motion')
-    console.log('bingox-site/' + folder, version)
+    check(base + '/ui', siteVersion, true)
+    check(base + '/motion', siteVersion)
+    console.log('bingox-site/' + folder, siteVersion)
   }
-console.log('BingoX UI package and metadata match v' + version)
+console.log('BingoX UI package and metadata verified for v' + version)

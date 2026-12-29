@@ -36,7 +36,7 @@ export function createToasts() {
   }
 }
 type ToastQueue = ReturnType<typeof createToasts>
-function Bubble(p: { item: ToastItem; close: () => void }) {
+function Bubble(p: { item: ToastItem; close: () => void; message: string }) {
   const local = useText()
   const state = {
     time: p.item.duration ?? 3500,
@@ -114,7 +114,7 @@ function Bubble(p: { item: ToastItem; close: () => void }) {
         }
         size={17}
       />
-      <span>{p.item.message}</span>
+      <span>{p.message}</span>
       {p.item.action && (
         <button
           type="button"
@@ -135,6 +135,7 @@ function Bubble(p: { item: ToastItem; close: () => void }) {
 // Each host owns its timers. Scope a queue to a page or supply it from the application root.
 export function Toast(p: {
   queue: ToastQueue
+  formatMessage?: (message: string) => string
   position?: Position
   limit?: number
   inline?: boolean
@@ -149,7 +150,13 @@ export function Toast(p: {
       data-position={p.position ?? 'bottom-right'}
     >
       <For each={p.queue.items.slice(0, Math.max(1, p.limit ?? 3))} by={(item) => item.id}>
-        {(item) => <Bubble item={item()} close={() => p.queue.dismiss(item().id)} />}
+        {(item) => (
+          <Bubble
+            item={item()}
+            message={p.formatMessage?.(item().message) ?? item().message}
+            close={() => p.queue.dismiss(item().id)}
+          />
+        )}
       </For>
     </section>
   )

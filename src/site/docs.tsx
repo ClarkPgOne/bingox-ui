@@ -221,8 +221,8 @@ export function Guide() {
       <h2>{t('1. 创建项目', '1. Create an app')}</h2>
       <p>
         {t(
-          '使用 Node.js 22.18 或更新版本。已有 BingoX 1.7 或 1.8 项目可直接安装。组件包也支持在本地试用 BingoX 1.9.0-dev.0。',
-          'Use Node.js 22.18 or later. Existing BingoX 1.7 and 1.8 apps can skip to installation. The package also accepts BingoX 1.9.0-dev.0 for local trials.',
+          '使用 Node.js 22.18 或更新版本。已有 BingoX 1.7 或 1.8 项目可直接安装。组件包也支持在本地试用 BingoX 1.9.0-dev.1。',
+          'Use Node.js 22.18 or later. Existing BingoX 1.7 and 1.8 apps can skip to installation. The package also accepts BingoX 1.9.0-dev.1 for local trials.',
         )}
       </p>
       <Code lang="Shell" text={'npm create bingox@1.8.0 my-app\ncd my-app\nnpm install'} />

@@ -1,7 +1,7 @@
 import { snippet } from '../src/site/snippet.ts'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { build } from 'vite'
@@ -9,6 +9,33 @@ import bingox from '@bingox/vite-plugin'
 
 const root = mkdtempSync(join(tmpdir(), 'bingox-example-'))
 try {
+  // Identical rebuilds are safe. Different bytes require a fresh version,
+  // even with the same peer range and the same download path.
+  const fixture = join(root, 'pack-fixture')
+  mkdirSync(join(fixture, 'public'), { recursive: true })
+  writeFileSync(
+    join(fixture, 'package.json'),
+    JSON.stringify({
+      name: '@bingox/ui',
+      version: '0.0.0-dev.0',
+      files: ['index.js'],
+    }),
+  )
+  const entry = join(fixture, 'index.js')
+  const archive = join(fixture, 'public/bingox-ui-0.0.0-dev.0.tgz')
+  const pack = () =>
+    execFileSync(process.execPath, [resolve('scripts/pack-ui.mjs')], {
+      cwd: fixture,
+      stdio: 'pipe',
+    })
+  writeFileSync(entry, 'export default 1')
+  pack()
+  const original = readFileSync(archive)
+  pack()
+  writeFileSync(entry, 'export default 2')
+  assert.throws(pack, /Bump the package version/)
+  assert.ok(original.equals(readFileSync(archive)))
+
   const { version, components } = JSON.parse(readFileSync('public/components.json', 'utf8'))
   const file = 'bingox-ui-' + version + '.tgz'
   const write = (name, text) => writeFileSync(join(root, name), text)

@@ -29,7 +29,6 @@ export type SelectProps = FieldProps & {
 } & ((Model<string> & { multiple?: false }) | (Model<string[]> & { multiple: true }))
 
 let sequence = 0
-const asArray = (v: string | string[]) => (Array.isArray(v) ? v : v ? [v] : [])
 
 export function Select(p: SelectProps) {
   const id = 'bx-select-' + ++sequence
@@ -60,7 +59,6 @@ export function Select(p: SelectProps) {
   let failed = false
   let prefix = ''
   let typedAt = 0
-  const selected = derived(() => asArray(model.value))
   const busy = derived(() => pending || !!p.loading)
   const editable = derived(() => !!(p.searchable || p.loadOptions || p.allowCreate))
   let created: Option[] = []
@@ -70,6 +68,18 @@ export function Select(p: SelectProps) {
       ? [...options, ...created.filter((c) => !options.some((o) => o.value === c.value))]
       : options
   })
+  // Empty strings are selectable keys when explicitly present in the option list.
+  // Otherwise '' continues to represent the unselected placeholder.
+  const hasEmpty = derived(
+    () =>
+      !p.multiple &&
+      (source.some((o) => o.value === '') ||
+        !!(p.loadOptions && p.options?.some((o) => o.value === ''))),
+  )
+  function asArray(v: string | string[]) {
+    return Array.isArray(v) ? v : v || hasEmpty ? [v] : []
+  }
+  const selected = derived(() => asArray(model.value))
   const candidate = derived(() =>
     p.allowCreate &&
     query.trim() &&
@@ -357,7 +367,7 @@ export function Select(p: SelectProps) {
         onInput={update}
         onChange={update}
       >
-        {!p.virtual && !p.multiple && (
+        {!p.virtual && !p.multiple && !hasEmpty && (
           <option value="" disabled>
             {prompt}
           </option>
@@ -472,20 +482,22 @@ export function Select(p: SelectProps) {
             <span class={choices.length ? '' : 'bx-select-placeholder'}>{description}</span>
           </button>
         )}
-        {p.clearable && !p.disabled && (selected.length > 0 || !!query) && (
-          <button
-            type="button"
-            aria-label={clearLabel}
-            class="bx-select-clear"
-            onClick={() => {
-              if (selected.length) commit([])
-              close()
-              focus()
-            }}
-          >
-            <Icon name="close" size={15} />
-          </button>
-        )}
+        {p.clearable &&
+          !p.disabled &&
+          ((selected.length > 0 && (p.multiple || selected[0] !== '')) || !!query) && (
+            <button
+              type="button"
+              aria-label={clearLabel}
+              class="bx-select-clear"
+              onClick={() => {
+                if (selected.length) commit([])
+                close()
+                focus()
+              }}
+            >
+              <Icon name="close" size={15} />
+            </button>
+          )}
         <Icon name="down" size={16} />
       </span>
       {open && (
