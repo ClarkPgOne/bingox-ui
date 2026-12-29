@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -35,6 +36,8 @@ try {
     ],
     { cwd: root, stdio: 'inherit' },
   )
+  const installed = JSON.parse(readFileSync(join(root, 'node_modules/@bingox/ui/package.json'), 'utf8'))
+  assert.equal(installed.homepage, 'https://ui.bingox.tech/')
   const samples = components
     .flatMap((item) => [item, ...item.variants])
     .flatMap((item) =>
