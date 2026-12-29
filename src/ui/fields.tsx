@@ -1,7 +1,7 @@
-import { bindText, useValueModel } from './model'
+import { bindText, groupRequirements, onFormReset, useValueModel } from './model'
 import { useText } from './config'
 import { useConfig } from './config'
-import { derived, effect, nextTick, onCleanup, type Child } from 'bingox'
+import { derived, effect, nextTick, onCleanup, signal, type Child } from 'bingox'
 import { Checkbox, type FieldProps, type Model, type Option } from './forms'
 import { Select } from './select'
 import { Icon } from './icon'
@@ -418,17 +418,21 @@ export function CheckboxGroup(
   },
 ) {
   const local = useText()
-  let current = p.defaultValue ?? []
-  const selected = derived(() => p.value ?? current)
+  const inherited = signal(false)
+  const model = useValueModel(p, p.defaultValue ?? [])
+  const selected = derived(() => model.value)
   const keys = derived(() => p.options.filter((o) => !o.disabled).map((o) => o.value))
   const count = derived(() => keys.filter((key) => selected.includes(key)).length)
   function update(next: string[]) {
-    current = next
-    p.onUpdateValue?.(next)
+    model.value = next
   }
   return (
     <div
       class="bx-checks"
+      ref={(el) => {
+        groupRequirements.set(el, inherited)
+        onFormReset(el, () => {}, model.reset)
+      }}
       role="group"
       aria-label={p.label}
       data-vertical={p.vertical ? '' : undefined}
@@ -455,7 +459,7 @@ export function CheckboxGroup(
           name={p.name}
           inputValue={o.value}
           disabled={p.disabled || o.disabled}
-          required={p.required && !count}
+          required={(p.required || inherited.value) && !count}
           value={selected.includes(o.value)}
           onUpdateValue={(checked) =>
             update(checked ? [...selected, o.value] : selected.filter((s) => s !== o.value))

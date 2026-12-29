@@ -1,4 +1,4 @@
-import { type Child, derived, nextTick, onCleanup } from 'bingox'
+import { type Child, derived, effect, nextTick, onCleanup } from 'bingox'
 import { Icon, type IconName } from './icon'
 import { attachMenu } from './popup'
 import { Drawer } from './feedback'
@@ -368,6 +368,38 @@ export function Menubar(p: {
     </div>
   )
 }
+// Only scroll the nearest constrained menu container. scrollIntoView would
+// also move the document and can displace a dialog containing the sidebar.
+function followSelection(nav: HTMLElement) {
+  function reveal() {
+    const item = nav.querySelector<HTMLElement>('[aria-current="page"]')
+    if (!item?.getClientRects().length) return
+    for (let box: HTMLElement | null = nav; box && box !== document.body; box = box.parentElement) {
+      if (
+        box.scrollHeight <= box.clientHeight ||
+        !/^(auto|scroll)$/.test(getComputedStyle(box).overflowY)
+      )
+        continue
+      const top = box.getBoundingClientRect().top + box.clientTop
+      const bottom = top + box.clientHeight
+      const row = item.getBoundingClientRect()
+      if (row.top < top) box.scrollTop += row.top - top
+      else if (row.bottom > bottom) box.scrollTop += row.bottom - bottom
+      break
+    }
+  }
+  const selection = new MutationObserver(reveal)
+  selection.observe(nav, { subtree: true, childList: true, attributeFilter: ['aria-current'] })
+  const size = new ResizeObserver(reveal)
+  size.observe(nav)
+  nextTick().then(() => {
+    if (nav.isConnected && nav.parentElement) size.observe(nav.parentElement)
+  })
+  onCleanup(() => {
+    selection.disconnect()
+    size.disconnect()
+  })
+}
 export function Sidebar(
   p: Model<string> &
     Actions & {
@@ -405,9 +437,18 @@ export function Sidebar(
     drawer = false
   }
   let hidden: string[] = []
+  const previous = { value: '', group: '' }
+  effect(() => {
+    const value = p.value ?? current
+    const group = p.items.find((item) => item.value === value)?.group ?? ''
+    if (previous.value === value && previous.group === group) return
+    previous.value = value
+    previous.group = group
+    if (group && hidden.includes(group)) hidden = hidden.filter((v) => v !== group)
+  })
   function list() {
     return (
-      <nav aria-label={label}>
+      <nav ref={followSelection} aria-label={label}>
         {p.items.map((item, i) => (
           <>
             {!collapsed &&

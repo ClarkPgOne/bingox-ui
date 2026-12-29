@@ -1,6 +1,7 @@
 import { testModels } from './test-model.mjs'
 import { testReview } from './test-review.mjs'
 import { testMore } from './test-more.mjs'
+import { testAdminControls } from './test-admin-controls.mjs'
 import { testPatterns } from './test-patterns.mjs'
 import { testAdditions } from './test-additions.mjs'
 import { testOverview } from './test-overview.mjs'
@@ -59,6 +60,7 @@ try {
         errors.push(error.message)
         console.error(engine.name(), page.url(), error.stack || error.message)
       })
+      await testAdminControls(page)
       await testModels(page)
       console.log(engine.name(), 'controlled fields, IME and native form reset OK')
       const click = (selector) => page.locator(selector).first().click()

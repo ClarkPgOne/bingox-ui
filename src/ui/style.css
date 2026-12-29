@@ -773,6 +773,26 @@
 .bx-card footer {
   margin-top: 12px;
 }
+.bx-responsive-table {
+  container-type: inline-size;
+  width: 100%;
+  min-width: 0;
+}
+.bx-table-cards > .bx-descriptions + .bx-descriptions {
+  border-top: 1px solid var(--bx-line);
+}
+.bx-table-cards[data-compact] > .bx-descriptions > div {
+  padding-block: 5px;
+}
+.bx-table-cards dd {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+@container (max-width: 360px) {
+  .bx-table-cards > .bx-descriptions {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
 .bx-table {
   overflow: auto;
 }
@@ -3298,7 +3318,7 @@ button.bx-backtop {
 .bx-field > small:empty {
   display: none;
 }
-.bx-field label:first-child > span,
+.bx-field-heading .bx-field-required,
 .bx-field [role='alert'],
 .bx-rule-error,
 .bx-upload-item [data-state='failed'] {

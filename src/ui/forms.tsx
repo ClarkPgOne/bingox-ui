@@ -1,6 +1,13 @@
-import { bindText, bindToggle, onFormReset, textEdits, useValueModel } from './model'
+import {
+  bindText,
+  bindToggle,
+  groupRequirements,
+  onFormReset,
+  textEdits,
+  useValueModel,
+} from './model'
 import { useConfig, useText } from './config'
-import { derived, effect, onCleanup, type Child } from 'bingox'
+import { derived, effect, onCleanup, signal, type Child } from 'bingox'
 import { Icon, type IconName } from './icon'
 
 export type Model<T> =
@@ -181,6 +188,7 @@ export function Radio(
 ) {
   const initial = p.defaultValue ?? ''
   const model = useValueModel(p, initial)
+  const inherited = signal(false)
   function update(e: Event) {
     const input = e.currentTarget as HTMLInputElement
     if (!input.checked || input.value === model.value) return
@@ -196,6 +204,9 @@ export function Radio(
   return (
     <span
       class="bx-radio"
+      ref={(el) => {
+        groupRequirements.set(el, inherited)
+      }}
       data-variant={p.variant}
       data-vertical={p.vertical ? '' : undefined}
       role="radiogroup"
@@ -208,7 +219,7 @@ export function Radio(
             name={p.name}
             value={opt.value}
             disabled={p.disabled || opt.disabled}
-            required={p.required}
+            required={p.required || inherited.value}
             checked={model.value === opt.value}
             onInput={update}
             onChange={update}
@@ -254,14 +265,23 @@ export function Field(p: {
   const refs = {} as { box: HTMLDivElement }
   function connect() {
     const box = refs.box
-    const field = box?.querySelector<FormControl>('input:not([type=hidden]),select,textarea')
-    if (!field) return
-    const control = visibleControl(field)
-    if (!control.id) control.id = id
-    box.querySelector('label')!.htmlFor = control.id
+    const target = box?.querySelector<HTMLElement>(
+      '.bx-checks, .bx-radio, input:not([type=hidden]), select, textarea',
+    )
+    if (!target) return
+    const group = groupRequirements.get(target)
+    const control = group ? target : visibleControl(target as FormControl)
+    const label = box.querySelector('.bx-field-heading > label')!
+    if (group) {
+      label.removeAttribute('for')
+      group.value = !!p.required
+    } else {
+      if (!control.id) control.id = id
+      label.setAttribute('for', control.id)
+      if (p.required !== undefined) (target as FormControl).required = p.required
+    }
     if (!control.hasAttribute('aria-label')) control.setAttribute('aria-labelledby', id + '-label')
     control.setAttribute('aria-describedby', id + '-help')
-    if (p.required !== undefined) field.required = p.required
     if (p.error) {
       control.setAttribute('aria-invalid', 'true')
       control.setAttribute('aria-errormessage', id + '-error')
@@ -279,6 +299,10 @@ export function Field(p: {
     <div
       ref={(el) => {
         refs.box = el
+        // A conditional child may switch from a scalar field to a group.
+        const observer = new MutationObserver(connect)
+        observer.observe(el, { childList: true })
+        onCleanup(() => observer.disconnect())
       }}
       class="bx-field"
       data-orientation={p.orientation}
@@ -287,7 +311,12 @@ export function Field(p: {
       <div class="bx-field-heading">
         <label id={id + '-label'}>
           {p.label}
-          {p.required && <span aria-hidden="true"> *</span>}
+          {p.required && (
+            <span class="bx-field-required" aria-hidden="true">
+              {' '}
+              *
+            </span>
+          )}
           {p.optional && !p.required && (
             <small>
               {(settings.locale ?? document.documentElement.lang).startsWith('zh')

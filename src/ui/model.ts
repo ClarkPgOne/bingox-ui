@@ -24,20 +24,25 @@ export function useValueModel<T>(props: Model<T>, initial: T) {
 }
 type ValueModel<T> = ReturnType<typeof useValueModel<T>>
 
+// Field can wrap a group supplied as an already created child. Keep the required
+// state on the group instead of mutating its first native control.
+export const groupRequirements = new WeakMap<Element, { value: boolean }>()
+
 // Refs run before insertion. Resolve the form owner once the tree is mounted.
 // Native reset applies defaults *after* dispatch, without input/change events.
 export function onFormReset(
-  el: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement,
+  el: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | HTMLDivElement,
   prepare: () => void,
   restore: () => void,
 ) {
+  const owner = () => ('form' in el ? el.form : el.closest('form'))
   let form: HTMLFormElement | null
   let disposed = false
   function reset(event: Event) {
-    if (event.defaultPrevented || el.form !== form) return
+    if (event.defaultPrevented || owner() !== form) return
     prepare()
     const apply = () => {
-      if (!disposed && !event.defaultPrevented && el.form === form) restore()
+      if (!disposed && !event.defaultPrevented && owner() === form) restore()
     }
     queueMicrotask(() => {
       // A user click can run microtasks between reset listeners. Wait for
@@ -48,7 +53,7 @@ export function onFormReset(
   }
   queueMicrotask(() => {
     if (disposed) return
-    form = el.form
+    form = owner()
     form?.addEventListener('reset', reset)
   })
   onCleanup(() => {
