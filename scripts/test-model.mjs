@@ -68,6 +68,59 @@ export async function testModels(page) {
     ['saved', 'saved', ['last']],
     ['early', 'saved', []],
   ])
+  const transfers = await page.evaluate(async () => {
+    const { bindText, mount, signal, useValueModel } = ui
+    const results = []
+    for (const tag of ['input', 'textarea']) {
+      for (const mode of ['per-row', 'shared', 'receiver-only', 'unchanged']) {
+        const form = document.querySelector('form')
+        const field = document.createElement(tag)
+        field.defaultValue = 'saved'
+        field.value = 'early'
+        const index = signal(0)
+        const rows = [signal('saved'), signal('saved')]
+        const edits = []
+        const listeners = rows.map((row, id) => (value) => {
+          edits.push([id, value])
+          row.value = value
+        })
+        const shared = (value) => listeners[index.value](value)
+        const model = useValueModel(
+          {
+            get value() {
+              return mode === 'receiver-only' ? 'saved' : rows[index.value].value
+            },
+            get onUpdateValue() {
+              if (mode === 'shared') return shared
+              if (mode === 'unchanged') return (value) => shared(value)
+              return listeners[index.value]
+            },
+          },
+          '',
+        )
+        const dispose = mount(() => {
+          bindText(field, model)
+          return field
+        }, form)
+        if (mode !== 'unchanged') index.value = 1
+        await Promise.resolve()
+        const first = [field.value, rows.map((row) => row.value), edits.slice()]
+        field.value = 'later'
+        field.dispatchEvent(new Event('input', { bubbles: true }))
+        results.push({ tag, mode, first, edits })
+        dispose()
+      }
+    }
+    return results
+  })
+  assert.equal(transfers.length, 8)
+  for (const { tag, mode, first, edits } of transfers) {
+    const unchanged = mode === 'unchanged'
+    const proposals = unchanged ? [[0, 'early']] : []
+    const text = unchanged ? 'early' : 'saved'
+    assert.deepEqual(first, [text, [text, 'saved'], proposals], tag + ' ' + mode)
+    assert.deepEqual(edits, [...proposals, [unchanged ? 0 : 1, 'later']], tag + ' ' + mode)
+  }
   const result = await page.evaluate(async () => {
     const { mount, signal, nextTick, Input, Textarea, Checkbox, Switch, Radio, Select } = ui
     const form = document.querySelector('form')

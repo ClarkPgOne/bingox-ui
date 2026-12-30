@@ -1,4 +1,4 @@
-import { effect, nextTick, onCleanup, signal } from 'bingox'
+import { computed, createRoot, effect, nextTick, onCleanup, signal } from 'bingox'
 import type { Model } from './forms'
 
 // Keep the UI compatible with 1.7. A controlled edit is only a proposal:
@@ -13,6 +13,11 @@ export function useValueModel<T>(props: Model<T>, initial: T) {
       if (Object.is(next, this.value)) return
       if (props.value === undefined) local.value = next
       props.onUpdateValue?.(next)
+    },
+    // The receiver can change independently of the displayed text.
+    capture() {
+      void props.onUpdateValue
+      return { value: props.value ?? local.value }
     },
     get resetValue(): T {
       return props.value ?? initial
@@ -246,15 +251,25 @@ export function bindText(
   // Wait until all siblings have claimed their server markup. The edit is
   // a proposal and a newer parent value, input or disposal takes precedence.
   if (pending) {
-    const before = model.value
-    queueMicrotask(() => {
-      if (!pending) return
-      pending = false
-      try {
-        if (model.value === before && el.value !== initial) model.value = el.value
-      } finally {
-        sync()
-      }
+    // Re-evaluation signals a change of owner even if two rows have the
+    // same text and share a listener. Observe only until this handoff ends.
+    createRoot((dispose) => {
+      const owner = computed(model.capture)
+      const before = owner.value
+      queueMicrotask(() => {
+        try {
+          if (!pending) return
+          pending = false
+          try {
+            if (owner.value === before && model.value === before.value && el.value !== initial)
+              model.value = el.value
+          } finally {
+            sync()
+          }
+        } finally {
+          dispose()
+        }
+      })
     })
   }
   function reconcile(event?: Event) {

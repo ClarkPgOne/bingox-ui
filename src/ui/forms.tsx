@@ -101,6 +101,7 @@ export function Input(p: InputProps) {
               get resetValue() {
                 return model.resetValue
               },
+              capture: model.capture,
               reset: model.reset,
             },
             {
