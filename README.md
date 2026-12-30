@@ -6,7 +6,7 @@ The project domains are assigned. Public launch is pending.
 
 BingoX UI is a standalone component library and documentation site built with BingoX 1.7.0, TypeScript, and Vite. The browser runtime uses no other UI framework.
 
-The **0.5.2-dev.0.6 local preview** includes 119 components, 1,032 runnable examples, and 60 application blocks. Each component has 8 to 20 examples. The English and Simplified Chinese versions of the examples and blocks provide 2,184 independently compilable TSX samples.
+The **0.5.2-dev.0.7 local preview** includes 119 components, 1,032 runnable examples, and 60 application blocks. Each component has 8 to 20 examples. The English and Simplified Chinese versions of the examples and blocks provide 2,184 independently compilable TSX samples.
 
 Browse the [component and example index](COMPONENT-GAPS.md) and the [application block guide](BLOCKS.md).
 
@@ -25,7 +25,7 @@ Component pages show every example. Each one has independent controls to view an
 
 ## Use the library in a BingoX app
 
-Download the package from the site's guide or copy `public/bingox-ui-0.5.2-dev.0.6.tgz` next to your application's `package.json`. Run `npm install ./bingox-ui-0.5.2-dev.0.6.tgz` from the application root. The component modules are precompiled. The host application supplies the BingoX runtime.
+Download the package from the site's guide or copy `public/bingox-ui-0.5.2-dev.0.7.tgz` next to your application's `package.json`. Run `npm install ./bingox-ui-0.5.2-dev.0.7.tgz` from the application root. The component modules are precompiled. The host application supplies the BingoX runtime.
 
 ```tsx
 import { mount } from 'bingox'
@@ -47,7 +47,7 @@ mount(App, '#app')
 
 The package provides a browser DOM entry point. It is distributed locally and has no public npm release, server rendering entry point, or hydration entry point.
 
-## Upgrading to 0.5.2-dev.0.6
+## Upgrading to 0.5.2-dev.0.7
 
 An edit made before hydration is delivered only if its original binding is still current. Switching between records with identical text cancels the pending edit. Subsequent input goes to the current record.
 

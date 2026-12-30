@@ -17,7 +17,7 @@ export function useValueModel<T>(props: Model<T>, initial: T) {
     // The receiver can change independently of the displayed text.
     capture() {
       void props.onUpdateValue
-      return { value: props.value ?? local.value }
+      return {}
     },
     get resetValue(): T {
       return props.value ?? initial
@@ -189,6 +189,26 @@ export function syncForm(form: HTMLFormElement) {
   flushSync()
 }
 
+// A signal holding an immutable record is invalidated by any sibling edit.
+// Only a single, directly observed cell can prove continuity here. Opaque
+// sources and dynamic selectors keep the conservative invalidation rule.
+// The optional observer slots differ between the 1.7 and 1.9 runtimes.
+function textRecord(observer: object) {
+  const { firstDep, second, secondDep, rest } = observer as {
+    firstDep?: { peek?(): unknown }
+    second?: unknown
+    secondDep?: unknown
+    rest?: unknown[]
+  }
+  if (!firstDep || second || secondDep || rest?.length) return
+  const record = firstDep.peek?.()
+  if (!record || typeof record !== 'object') return
+  // Don't execute application getters or treat a missing ID as a shared key.
+  const id: unknown = Object.getOwnPropertyDescriptor(record, 'id')?.value
+  if (typeof id === 'string' || typeof id === 'number' || typeof id === 'bigint')
+    return { cell: firstDep, id }
+}
+
 export function bindText(
   el: HTMLInputElement | HTMLTextAreaElement,
   model: ValueModel<string>,
@@ -253,18 +273,31 @@ export function bindText(
   // Wait until all siblings have claimed their server markup. The edit is
   // a proposal and a newer parent value, input or disposal takes precedence.
   if (pending) {
-    // Re-evaluation signals a change of owner even if two rows have the
-    // same text and share a listener. Observe only until this handoff ends.
+    // A different row can share both text and listener with this row.
+    // Dispose the temporary observer as soon as the proposal settles.
     createRoot((dispose) => {
-      const owner = computed(model.capture)
+      const target = computed(model.capture)
+      const receiver = target.value
+      const owner = computed(() => ({ value: model.value }))
       const before = owner.value
+      const original = textRecord(owner)
       queueMicrotask(() => {
         try {
           if (!pending) return
           pending = false
           try {
-            if (owner.value === before && model.value === before.value && el.value !== initial)
-              model.value = el.value
+            if (target.value !== receiver) return
+            if (owner.value !== before) {
+              const next = textRecord(owner)
+              if (
+                !original ||
+                !next ||
+                original.cell !== next.cell ||
+                !Object.is(original.id, next.id)
+              )
+                return
+            }
+            if (model.value === before.value && el.value !== initial) model.value = el.value
           } finally {
             sync()
           }

@@ -1,7 +1,7 @@
 {
   "name": "@bingox/ui",
   "homepage": "https://ui.bingox.tech/",
-  "version": "0.5.2-dev.0.6",
+  "version": "0.5.2-dev.0.7",
   "private": true,
   "type": "module",
   "description": "BingoX UI · Native interface components and documentation",

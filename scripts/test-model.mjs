@@ -121,6 +121,94 @@ export async function testModels(page) {
     assert.deepEqual(first, [text, [text, 'saved'], proposals], tag + ' ' + mode)
     assert.deepEqual(edits, [...proposals, [unchanged ? 0 : 1, 'later']], tag + ' ' + mode)
   }
+  // Both fields can be pending before their first hydration microtask.
+  // Accepting the first edit replaces the immutable record. The second
+  // proposal still belongs to it unless its owner or value actually changed.
+  const pendingFields = await page.evaluate(async () => {
+    const { bindText, mount, signal, useValueModel } = ui
+    const results = {}
+    for (const mode of [
+      'both',
+      'inline',
+      'refresh',
+      'next',
+      'swap',
+      'newer',
+      'receiver',
+      'dispose',
+    ]) {
+      const record = signal({ id: 0, name: 'name', notes: 'notes', flag: false })
+      const edits = []
+      const form = document.querySelector('form')
+      const first = document.createElement('input')
+      const last = document.createElement('textarea')
+      first.defaultValue = 'name'
+      first.value = mode === 'refresh' ? 'name' : 'entered'
+      last.defaultValue = 'notes'
+      last.value = 'edited'
+      const replace = (change) => (record.value = { ...record.value, ...change })
+      const receiver = signal(false)
+      const bind = (el, key) => {
+        const save = (value) => {
+          edits.push([record.value.id, key, value])
+          replace({ [key]: value })
+        }
+        const other = () => edits.push('wrong receiver')
+        const model = useValueModel(
+          {
+            get value() {
+              return record.value[key]
+            },
+            get onUpdateValue() {
+              if (mode === 'inline') return (value) => save(value)
+              if (key === 'notes' && mode === 'receiver' && receiver.value) return other
+              return save
+            },
+          },
+          '',
+        )
+        bindText(el, model)
+      }
+      const dispose = mount(() => {
+        bind(first, 'name')
+        bind(last, 'notes')
+        return [first, last]
+      }, form)
+      if (mode === 'refresh') replace({ flag: true })
+      if (mode === 'swap') replace({ id: 1 })
+      if (mode === 'receiver') receiver.value = true
+      if (mode === 'newer') replace({ notes: 'accepted' })
+      if (mode === 'dispose') dispose()
+      if (mode === 'next') {
+        first.value = 'latest'
+        first.dispatchEvent(new Event('input', { bubbles: true }))
+      }
+      await Promise.resolve()
+      results[mode] = [edits, [record.value.name, record.value.notes], [first.value, last.value]]
+      dispose()
+    }
+    return results
+  })
+  for (const [mode, observation] of Object.entries(pendingFields)) {
+    const name = ['swap', 'dispose', 'refresh'].includes(mode)
+      ? 'name'
+      : mode === 'next'
+        ? 'latest'
+        : 'entered'
+    const notes = ['swap', 'dispose', 'receiver'].includes(mode)
+      ? 'notes'
+      : mode === 'newer'
+        ? 'accepted'
+        : 'edited'
+    const edits = []
+    if (name !== 'name') edits.push([0, 'name', name])
+    if (notes === 'edited') edits.push([0, 'notes', notes])
+    assert.deepEqual(
+      observation,
+      [edits, [name, notes], mode === 'dispose' ? ['entered', 'edited'] : [name, notes]],
+      mode,
+    )
+  }
   const result = await page.evaluate(async () => {
     const { mount, signal, nextTick, Input, Textarea, Checkbox, Switch, Radio, Select } = ui
     const form = document.querySelector('form')
