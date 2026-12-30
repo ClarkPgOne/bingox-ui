@@ -75,7 +75,21 @@ export async function testReview(page, visit) {
     errorColor,
   )
 
-  await visit('components/formlist')
+  // Switching between visible links must preserve the sidebar's scroll and collapsed groups.
+  await visit('components/field')
+  const sidebar = page.locator('.sidebar')
+  const firstGroup = sidebar.locator('.group button').first()
+  await firstGroup.click()
+  const formList = sidebar.locator('a[href="#/components/formlist"]')
+  await formList.evaluate((link) => link.scrollIntoView({ block: 'center', behavior: 'instant' }))
+  const scrollTop = await sidebar.evaluate((el) => el.scrollTop)
+  assert.ok(scrollTop > 0)
+  await formList.click()
+  await page.locator('#content:focus .sample[data-name="FormListRowValidation"]').waitFor()
+  assert.equal(await formList.getAttribute('aria-current'), 'page')
+  assert.equal(await sidebar.evaluate((el) => el.scrollTop), scrollTop)
+  assert.equal(await firstGroup.getAttribute('aria-expanded'), 'false')
+
   const row = stage('FormListRowValidation')
     .locator('.bx-formlist input:not([type=hidden])')
     .first()

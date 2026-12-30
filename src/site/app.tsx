@@ -138,6 +138,11 @@ function Group(p: { group: (typeof groups)[number] }) {
 }
 
 function Sidebar() {
+  // Keep the same list and its scroll position while switching pages within a section.
+  let showBlocks = false
+  effect(() => {
+    showBlocks = active() === 'blocks'
+  })
   return (
     <div>
       {drawer.value && (
@@ -150,7 +155,7 @@ function Sidebar() {
       <aside
         class={drawer.value ? 'sidebar visible' : 'sidebar'}
         aria-label={
-          active() === 'blocks'
+          showBlocks
             ? t('区块导航', 'Block navigation')
             : t('组件导航', 'Component navigation')
         }
@@ -159,7 +164,7 @@ function Sidebar() {
         }}
       >
         <Nav />
-        {active() === 'blocks' ? (
+        {showBlocks ? (
           <BlockSidebar />
         ) : (
           <>
