@@ -1,4 +1,9 @@
 import {
+  LoginForm,
+  RegisterForm,
+  Dialog,
+  Button,
+  PasswordStrength,
   Checkbox,
   CheckboxGroup,
   ColorPicker,
@@ -174,4 +179,38 @@ export function PinInputPreview() {
 }
 export function TagInputPreview() {
   return <TagInput defaultValue={['UI', 'TS']} placeholder={t('新标签', 'New tag')} />
+}
+
+export function PasswordStrengthPreview() {
+  return (
+    <div class="preview-field">
+      <PasswordStrength value="Example2026" />
+    </div>
+  )
+}
+
+export function LoginFormPreview() {
+  let open = false
+  const label = () => t('登录', 'Sign in')
+  return (
+    <div class="preview-field">
+      <Button onClick={() => (open = true)}>{label()}</Button>
+      <Dialog title={label()} open={open} onUpdateOpen={(v) => (open = v)}>
+        {open && <LoginForm onSubmit={() => (open = false)} />}
+      </Dialog>
+    </div>
+  )
+}
+
+export function RegisterFormPreview() {
+  let open = false
+  const label = () => t('注册', 'Create account')
+  return (
+    <div class="preview-field">
+      <Button onClick={() => (open = true)}>{label()}</Button>
+      <Dialog title={label()} open={open} onUpdateOpen={(v) => (open = v)}>
+        {open && <RegisterForm onSubmit={() => (open = false)} />}
+      </Dialog>
+    </div>
+  )
 }

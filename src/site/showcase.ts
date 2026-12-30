@@ -1,6 +1,7 @@
 export * from './demos/basic'
 export * from './demos/layout'
 export * from './demos/form'
+export * from './demos/accounts'
 export * from './demos/data'
 export * from './demos/feedback'
 export * from './demos/navigation'

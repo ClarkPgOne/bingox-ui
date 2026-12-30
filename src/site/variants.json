@@ -1077,5 +1077,13 @@
     ["CustomColor", "独立配色", "Custom color"],
     ["SwitchDataset", "切换指标", "Switch dataset"],
     ["EmptyData", "空数据", "Empty data"]
-  ]
+  ],
+  "PasswordInput": [["New", "新密码", "New password"], ["Masked", "始终隐藏", "Always masked"], ["Required", "必填校验", "Required field"], ["Length", "长度限制", "Length limits"], ["Readonly", "只读状态", "Read only"], ["Disabled", "禁用状态", "Disabled"], ["Reset", "重置字段", "Reset field"]],
+  "PasswordStrength": [["Short", "较短示例", "Short sample"], ["Medium", "普通示例", "Fair sample"], ["Long", "长文本", "Long phrase"], ["Repeated", "重复字符", "Repeated characters"], ["Minimum", "提高最短长度", "Longer minimum"], ["Label", "自定义标题", "Custom label"], ["Scorer", "自定义评分", "Custom scoring"]],
+  "VerificationCode": [["Four", "四位输入", "Four digits"], ["Complete", "输入进度", "Input progress"], ["Retry", "发送失败", "Retry after failure"], ["Short", "短倒计时", "Short cooldown"], ["Recipient", "收件人联动", "Change recipient"], ["Custom", "操作文案", "Button labels"], ["Cancel", "取消发送", "Cancel pending delivery"]],
+  "LoginForm": [["Methods", "双模式登录", "Switch methods"], ["Identifier", "账号预填", "Preset username"], ["Remember", "记住账号", "Remember choice"], ["Second", "附加验证码", "Extra challenge"], ["Label", "自定义按钮", "Custom action"], ["Busy", "提交状态", "Submitting"], ["Reset", "重新填写", "Clear fields"]],
+  "RegisterForm": [["Recover", "找回密码", "Reset password"], ["Profile", "个性化资料", "Profile fields"], ["Invite", "邀请注册", "Invitation"], ["Policy", "密码长度", "Password length"], ["Verify", "邮箱验证", "Email verification"], ["Consent", "确认条款", "Confirm terms"], ["Action", "申请审批", "Request approval"]],
+  "PermissionTree": [["Mixed", "部分选中", "Mixed state"], ["Locked", "锁定权限", "Locked permission"], ["Modules", "多模块", "Two modules"], ["Summary", "已选统计", "Selection summary"], ["Readonly", "查看授权", "Review permissions"], ["Reset", "恢复预设", "Restore selection"], ["Required", "至少一项", "Require a choice"]],
+  "UserPicker": [["All", "全部用户", "All users"], ["Team", "多人选择", "Multiple people"], ["Same", "同名区分", "Duplicate names"], ["Locked", "停用成员", "Unavailable member"], ["Local", "异步检索", "Async results"], ["Controlled", "跟踪选择", "Selection ID"], ["Reset", "恢复负责人", "Restore owner"]],
+  "RolePicker": [["Checks", "复选框组", "Checkbox list"], ["Max", "最多两项", "Selection cap"], ["One", "单项上限", "Single selection"], ["Minimum", "最少两项", "Minimum selection"], ["Filter", "筛选角色", "Search roles"], ["Compare", "切换显示", "Switch display"], ["Summary", "已分配数量", "Assigned roles"]]
 }

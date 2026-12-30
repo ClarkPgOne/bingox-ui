@@ -1,7 +1,7 @@
 {
   "name": "@bingox/ui",
   "homepage": "https://ui.bingox.tech/",
-  "version": "0.5.2-dev.0.4",
+  "version": "0.5.2-dev.0.6",
   "private": true,
   "type": "module",
   "description": "BingoX UI · Native interface components and documentation",
@@ -36,7 +36,7 @@
     "node": ">=22.18.0"
   },
   "peerDependencies": {
-    "bingox": "^1.7.0 || 1.9.0-dev.0 || 1.9.0-dev.1 || 1.9.0-dev.2 || 1.9.0-rc.1 || 1.9.0-rc.2"
+    "bingox": "^1.7.0 || 1.9.0-dev.0 || 1.9.0-dev.1 || 1.9.0-dev.2 || 1.9.0-rc.1 || 1.9.0-rc.2 || 1.9.0-rc.3"
   },
   "devDependencies": {
     "@bingox/vite-plugin": "file:vendor/vite-plugin",

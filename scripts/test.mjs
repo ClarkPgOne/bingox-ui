@@ -15,7 +15,7 @@ import { preview } from 'vite'
 import { chromium, firefox, webkit } from 'playwright'
 
 const { components, version } = JSON.parse(await readFile('dist/components.json', 'utf8'))
-assert.equal(components.length, 111)
+assert.equal(components.length, 119)
 const formCount = components.filter((item) => item.category === 'form').length
 for (const item of components)
   assert.ok(item.variants.length >= 7, item.name + ' needs at least eight examples')

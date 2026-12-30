@@ -178,6 +178,7 @@ interface MatrixProps {
   fixedColumns?: number
   hiddenColumns?: number[]
   widths?: number[]
+  fitColumns?: boolean
   resizable?: boolean
   onWidthsChange?: (widths: number[]) => void
   virtual?: boolean
@@ -256,6 +257,25 @@ function Matrix(props: { options: MatrixProps; sortedColumn?: number }) {
   const width = derived(() => cols.reduce((sum, c) => sum + widths[c.i], 0))
   const height = derived(() => Math.max(80, p.height ?? 240))
   const rowSize = derived(() => Math.max(28, p.rowHeight ?? 40))
+  // CSS must fit the panel even before ResizeObserver runs. Keep sticky
+  // columns in pixels and distribute only the remaining width proportionally.
+  function pinned(index: number) {
+    return index < (p.fixedColumns ?? 0) || index >= cols.length - (p.fixedRight ?? 0)
+  }
+  const reserved = derived(() =>
+    p.fitColumns
+      ? cols.reduce((sum, col, index) => sum + (pinned(index) ? widths[col.i] : 0), 0)
+      : 0,
+  )
+  function columnSize(i: number) {
+    const px = widths[i]
+    if (!p.fitColumns || reserved === width || pinned(cols.findIndex((col) => col.i === i)))
+      return px + 'px'
+    // Mixed percent/pixel calculations on <col> are discarded by table layout.
+    // Container units resolve to a length before the fixed-width algorithm runs.
+    const ratio = px / (width - reserved)
+    return 'calc((min(100cqi, ' + width + 'px) - ' + reserved + 'px) * ' + ratio + ')'
+  }
   function position(i: number) {
     const index = cols.findIndex((col) => col.i === i)
     if (index >= (p.fixedColumns ?? 0)) return ''
@@ -327,6 +347,7 @@ function Matrix(props: { options: MatrixProps; sortedColumn?: number }) {
           if (p.virtual) top = (e.currentTarget as HTMLElement).scrollTop
         }}
         style={{ maxHeight: p.height || p.virtual ? height + 'px' : '' }}
+        data-fit={p.fitColumns ? '' : undefined}
         data-virtual={p.virtual ? '' : undefined}
         data-sized={sized ? '' : undefined}
         data-striped={p.striped ? '' : undefined}
@@ -338,12 +359,12 @@ function Matrix(props: { options: MatrixProps; sortedColumn?: number }) {
           aria-label={p.caption}
           aria-busy={!!busy}
           aria-rowcount={ordered.length + 1}
-          style={{ width: sized ? width + 'px' : '' }}
+          style={{ width: sized ? (p.fitColumns ? 'min(100%, ' + width + 'px)' : width + 'px') : '' }}
         >
           {sized && (
             <colgroup>
               {cols.map(({ i }) => (
-                <col style={{ width: widths[i] + 'px' }} />
+                <col style={{ width: columnSize(i) }} />
               ))}
             </colgroup>
           )}
@@ -699,6 +720,9 @@ function Records<T extends object>(props: { options: TableProps<T> }) {
     },
     get details() {
       return details
+    },
+    get fitColumns() {
+      return p.fitColumns
     },
     get widths() {
       return fields.some((c) => c.width)

@@ -46,18 +46,7 @@ export function SignIn(p: {
 }
 
 export function SignUp(p: { submit: (data: FormData) => void }) {
-  let mismatch = false
-  return (
-    <RegisterForm
-      minLength={10}
-      onSubmit={(data) => {
-        mismatch = data.get('new-password') !== data.get('confirm-password')
-        if (!mismatch) p.submit(data)
-      }}
-    >
-      {mismatch && <span role="alert">Passwords must match.</span>}
-    </RegisterForm>
-  )
+  return <RegisterForm minLength={10} onSubmit={p.submit} />
 }
 
 export function ChangePassword(p: { submit: (data: FormData) => void }) {

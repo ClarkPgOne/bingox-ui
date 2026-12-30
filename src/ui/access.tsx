@@ -1,4 +1,4 @@
-import { derived, signal } from 'bingox'
+import { derived, signal, effect, nextTick, onCleanup } from 'bingox'
 import { ChoiceList } from './choice-list'
 import { useText } from './config'
 import { CheckboxGroup } from './fields'
@@ -85,38 +85,86 @@ export function RolePicker(
       display?: 'select' | 'checkbox'
       searchable?: boolean
       placeholder?: string
+      minCount?: number
       maxCount?: number
     },
 ) {
   const t = useText()
   const model = useValueModel<string[]>(p, p.defaultValue ?? [])
   const label = derived(() => p.label ?? t('角色', 'Roles'))
+  const min = derived(() => Math.max(0, Math.floor(p.minCount ?? 0)))
+  const max = derived(() => Math.max(min, Math.floor(p.maxCount ?? Infinity)))
+  const reached = derived(() => model.value.length >= max)
+  const tooFew = derived(() => model.value.length < min)
+  const choices = derived(() =>
+    reached
+      ? p.options.map((o) => (model.value.includes(o.value) ? o : { ...o, disabled: true }))
+      : p.options,
+  )
+  const notice = derived(() =>
+    tooFew
+      ? t(
+          '至少选择 ' + min + ' 个角色',
+          'Select at least ' + min + (min === 1 ? ' role' : ' roles'),
+        )
+      : t('最多选择 ' + max + ' 个角色', 'Role limit: ' + max),
+  )
+  function update(next: string[]) {
+    if (next.length <= max || next.length < model.value.length) model.value = next
+  }
+  function connect(el: HTMLDivElement) {
+    bindModelReset(el, model)
+    let active = true
+    onCleanup(() => {
+      active = false
+    })
+    effect(() => {
+      void p.display
+      void choices
+      const message = !p.disabled && (tooFew || model.value.length > max) ? notice : ''
+      nextTick().then(() => {
+        if (!active) return
+        const controls = el.querySelectorAll<HTMLInputElement | HTMLSelectElement>(
+          'select,input[type=checkbox]',
+        )
+        let assigned = false
+        for (const control of controls) {
+          control.setCustomValidity(assigned || control.disabled ? '' : message)
+          if (!control.disabled) assigned = true
+        }
+      })
+    })
+  }
   return (
-    <div class="bx-role-picker" ref={(el) => bindModelReset(el, model)}>
+    <div class="bx-role-picker" ref={connect}>
       {p.display === 'checkbox' ? (
         <CheckboxGroup
           name={p.name}
           label={label}
-          options={p.options}
+          options={choices}
           disabled={p.disabled}
           required={p.required}
           value={model.value}
-          onUpdateValue={(v) => (model.value = v)}
+          onUpdateValue={update}
         />
       ) : (
         <Select
           multiple
           name={p.name}
           label={label}
-          options={p.options}
+          options={choices}
           disabled={p.disabled}
           required={p.required}
           searchable={p.searchable}
-          maxCount={p.maxCount}
           placeholder={p.placeholder ?? t('选择角色', 'Select roles')}
           value={model.value}
-          onUpdateValue={(v) => (model.value = v)}
+          onUpdateValue={update}
         />
+      )}
+      {(reached || tooFew) && (
+        <small class="bx-role-limit" role="status">
+          {notice}
+        </small>
       )}
     </div>
   )

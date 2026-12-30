@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 const { components, version } = JSON.parse(readFileSync('generated/catalog.json', 'utf8'))
 const count = (list) => list.reduce((sum, c) => sum + 1 + c.variants.length, 0)
-const base = 'http://127.0.0.1:4186/#/'
+const componentBase = 'https://ui.bingox.tech/#/'
 const lines = [
   '# BingoX UI 组件能力与示例索引',
   '',
@@ -11,16 +11,16 @@ const lines = [
     components.length +
     ' 个组件和 ' +
     count(components) +
-    ' 组可运行示例。每组提供中文和英文说明、预览与独立 TSX。点击名称跳转到对应示例。',
+    ' 组可运行示例。每组提供中文和英文说明、预览与独立 TSX。点击名称跳转到对应示例。下表链接指向组件库域名，公网入口待上线。本地预览时，按 [README](README.md#run-the-documentation-site) 启动服务，将链接中 `#` 前的地址替换为本地地址。',
   '',
   '[组件总览](' +
-    base +
+    componentBase +
     ') · [业务区块](' +
-    base +
+    componentBase +
     'blocks) · [主题编辑器](' +
-    base +
+    componentBase +
     'theme) · [使用指南](' +
-    base +
+    componentBase +
     'guide)',
   '',
   '每个详情页都可展开交互调试，调整基础示例的可用参数、方向和主题，然后生成代码。按 ⌘ K 或 Ctrl K 搜索示例与属性名。',
@@ -44,7 +44,7 @@ for (const [id, label] of Object.entries({
     '| --- | ---: | --- |',
   )
   for (const e of group) {
-    const url = base + 'components/' + e.name.toLowerCase()
+    const url = componentBase + 'components/' + e.name.toLowerCase()
     const examples = [{ zh: '基础用法', slug: 'basic' }, ...e.variants].map(
       (item) => '[' + item.zh + '](' + url + '?example=' + item.slug + ')',
     )
@@ -67,6 +67,7 @@ for (const [id, label] of Object.entries({
 writeFileSync('COMPONENT-GAPS.md', lines.join('\n'))
 
 const { groups } = JSON.parse(readFileSync('public/blocks.json', 'utf8'))
+const base = 'http://127.0.0.1:4186/#/'
 const blockCount = groups.reduce((n, g) => n + g.items.length, 0)
 const blockLines = [
   '# BingoX UI 业务区块 · Business blocks',

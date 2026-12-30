@@ -6,7 +6,7 @@ The project domains are assigned. Public launch is pending.
 
 BingoX UI is a standalone component library and documentation site built with BingoX 1.7.0, TypeScript, and Vite. The browser runtime uses no other UI framework.
 
-The **0.5.2-dev.0.4 local preview** includes 111 components, 968 runnable examples, and 60 application blocks. Each component has 8 to 20 examples. The English and Simplified Chinese versions of the examples and blocks provide 2,056 independently compilable TSX samples.
+The **0.5.2-dev.0.6 local preview** includes 119 components, 1,032 runnable examples, and 60 application blocks. Each component has 8 to 20 examples. The English and Simplified Chinese versions of the examples and blocks provide 2,184 independently compilable TSX samples.
 
 Browse the [component and example index](COMPONENT-GAPS.md) and the [application block guide](BLOCKS.md).
 
@@ -25,7 +25,7 @@ Component pages show every example. Each one has independent controls to view an
 
 ## Use the library in a BingoX app
 
-Download the package from the site's guide or copy `public/bingox-ui-0.5.2-dev.0.4.tgz` next to your application's `package.json`. Run `npm install ./bingox-ui-0.5.2-dev.0.4.tgz` from the application root. The component modules are precompiled. The host application supplies the BingoX runtime.
+Download the package from the site's guide or copy `public/bingox-ui-0.5.2-dev.0.6.tgz` next to your application's `package.json`. Run `npm install ./bingox-ui-0.5.2-dev.0.6.tgz` from the application root. The component modules are precompiled. The host application supplies the BingoX runtime.
 
 ```tsx
 import { mount } from 'bingox'
@@ -47,27 +47,30 @@ mount(App, '#app')
 
 The package provides a browser DOM entry point. It is distributed locally and has no public npm release, server rendering entry point, or hydration entry point.
 
-## Upgrading to 0.5.2-dev.0.4
+## Upgrading to 0.5.2-dev.0.6
 
 An edit made before hydration is delivered only if its original binding is still current. Switching between records with identical text cancels the pending edit. Subsequent input goes to the current record.
 
-This preview accepts stable BingoX releases in the `^1.7.0` range, `1.9.0-dev.0` through `1.9.0-dev.2`, `1.9.0-rc.1` and `1.9.0-rc.2` for local trials. Other prereleases require separate verification. Install the new UI archive before upgrading the runtime. Keep the matching Vite plugin, router and store from the same starter. Run `npm ls bingox --all` to verify the dependency tree after installation.
+This preview accepts stable BingoX releases in the `^1.7.0` range, `1.9.0-dev.0` through `1.9.0-dev.2`, and `1.9.0-rc.1` through `1.9.0-rc.3` for local trials. Other prereleases require separate verification. Install the new UI archive before upgrading the runtime. Keep the matching Vite plugin, router and store from the same starter. Run `npm ls bingox --all` to verify the dependency tree after installation.
 
 - `InputNumber` reports the editable text, parsed value and state through `onDraftChange`. The state is `valid`, `empty`, or `invalid`. Only valid changes reach `onUpdateValue`. Blur keeps incomplete input available for correction.
 - A single `Select` displays an explicit empty-string option such as All. Without that option, an empty string still shows the placeholder.
 - `ResponsiveTable` preserves focus and selection when the same control moves between layouts. `Toast` accepts a reactive `formatMessage` callback for localized notifications.
 - Build each changed package under a fresh version. Increment the development suffix for previews and the patch number for fixes to a release. The packer refuses to replace a different archive at the same path. Run `npm run test:sites` after synchronizing consumers. It checks each site's pinned version, archive integrity and installed files. Released sites can keep their verified package while Admin evaluates a preview.
 
-## Account and access blocks
+## Account and access components
 
-Import these blocks from `@bingox/ui` alongside the catalog controls and load `@bingox/ui/style.css` once.
+Import these components from `@bingox/ui` alongside the catalog controls and load `@bingox/ui/style.css` once.
 
 - Attach `const form = createForm()` with `<Form controller={form}>`. Use `form.sync()` before a custom action to reconcile silent fills. `getValue(name)` returns the first successful entry or null. `getValues()` supports repeated names and nested paths. Both read the form after synchronization. Submission and verification requests synchronize automatically.
+- Use `await form.getSettledValues()` for the snapshot after pending resets and rendering. `await form.validate()` checks native constraints and current rules without submitting. `setErrors({email: message})` keeps an error until that field is edited or the form resets. `setValues({name: value})` applies named inputs via their normal edit handlers. For a custom model pass a `write` callback to `createForm`.
+- To reuse a scalar model from `bingox/forms`, pass its state to `createForm({state})` and attach only the UI controller. Then `isDirty()` compares against the saved model and `reset()` restores its baseline. Without a model, dirty tracks edits since the last reset. Externally controlled props remain authoritative.
 - `PasswordInput` combines a labeled field, a reveal button, current or new password autocomplete, and an optional `strength` meter. Use `PasswordStrength` independently with a custom `score` from 1 to 3. Password policy belongs to the application.
 - `VerificationCode` accepts `onSend(signal)`, a recipient and purpose `scope`, a countdown in seconds (`cooldown`, default 60), and `onClear`. Return false or reject on failure. Changing scope clears the entry, aborts pending work and resets the timer. Dispose application-owned previews on unmount.
-- `LoginForm` includes username or email and current password. Enable `allowCode` to display the email method and supply the challenge as children. `RegisterForm` accepts a custom `profile`, an `extra` slot for invitations, and a `resetPassword` mode. Both call `onSubmit(FormData)`. The application verifies credentials and password confirmation.
-- `PermissionTree` takes groups with stable keys, labels and action options. Each parent toggles only editable children. `RolePicker` accepts a string array and either a select or checkbox display. `UserPicker` supports an all-users option, search, multiple selection and async options. These controls only edit selections. Apply authorization in the service.
+- `LoginForm` includes username or email and current password. Enable `allowCode` to display the email method and supply the challenge as children. `RegisterForm` accepts a custom `profile`, an `extra` slot for invitations, and a `resetPassword` mode. Both call `onSubmit(FormData)`. RegisterForm checks both password entries and accepts a localized `confirmMessage`. The application verifies credentials.
+- `PermissionTree` takes groups with stable keys, labels and action options. Each parent toggles only editable children. `RolePicker` accepts a string array and either a select or checkbox display. Both modes enforce `minCount` and `maxCount` and announce the limit. `UserPicker` supports an all-users option, search, multiple selection and async options. These controls only edit selections. Apply authorization in the service.
 - Use `Segmented` with `block equalWidth wrap={false} overflow="truncate"` or `overflow="scroll"` for narrow layouts. `ResponsiveTable` accepts strings or objects with `title`, `minWidth`, `width` and trailing `fixed: 'right'`. Object columns enable automatic layout unless you set a numeric breakpoint. Use `responsive="auto"` to measure text and use the breakpoint as a minimum. Set a minimum width for composite cells. Plain strings keep the original breakpoint behavior.
+- Automatic tables measure the first 30 visible-page rows. Specify `actions: true` for button groups. After reducing cell padding, the table collapses optional columns by ascending `priority`. Unmarked and fixed columns stay visible. Cards restore optional fields unless hidden by the user or marked with `hideInCards`. Set `minWidth` for wrapping action groups. On a sized `Table`, `fitColumns` keeps sticky columns in place and scales the other columns when the container shrinks. `onLayoutChange(mode, hidden)` reports table, compact or cards mode and the effective hidden indexes.
 
 ## Features in the 0.5 series
 
@@ -170,7 +173,7 @@ Customize styles with CSS variables and import named ESM exports. Each size meas
 
 | Path | Contents |
 | --- | --- |
-| `src/ui` | 111 components across fundamentals, layout, forms, data display, feedback, and navigation, plus theme styles |
+| `src/ui` | 119 components across fundamentals, layout, forms, data display, feedback, and navigation, plus theme styles |
 | `src/site` | Overview, quick search, guide, design guidelines, theme editor, bilingual documentation, and demos |
 | `src/site/previews` | Bilingual card summaries and interactive previews. Export `ComponentNamePreview` to override the default basic example. |
 | `scripts/catalog.mjs` | Reads TypeScript props and example source to generate `components.json`, `generated/catalog.json`, and `generated/sources.json` |

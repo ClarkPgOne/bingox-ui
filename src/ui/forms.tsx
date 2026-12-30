@@ -1,3 +1,4 @@
+import type { FormState } from 'bingox/forms'
 import { ChoiceList } from './choice-list'
 import {
   afterFormReset,
@@ -11,7 +12,7 @@ import {
   useValueModel,
 } from './model'
 import { useConfig, useText } from './config'
-import { derived, effect, nextTick, onCleanup, signal, type Child } from 'bingox'
+import { derived, effect, flushSync, nextTick, onCleanup, signal, type Child } from 'bingox'
 import { Icon, type IconName } from './icon'
 
 export type Model<T> =
@@ -416,30 +417,121 @@ function sameFormData(snapshot: FormData, latest: FormData) {
   return entries.next().done === true
 }
 
+export type FieldValues = Record<string, unknown>
 export interface FormController {
   sync(): void
   getValue(name: string): FormDataEntryValue | null
-  getValues(): Record<string, unknown>
+  getValues(): FieldValues
+  getSettledValues(): Promise<FieldValues>
+  validate(): Promise<boolean>
+  reset(): void
+  setValues(values: FieldValues): void
+  setErrors(errors: Record<string, string>): void
+  isDirty(): boolean
 }
 
-const owners = new WeakMap<FormController, HTMLFormElement>()
+interface Owner {
+  form: HTMLFormElement
+  validate(): Promise<boolean>
+  resetting(): Promise<void> | undefined
+  errors(messages: Record<string, string>): void
+  dirty(): boolean
+}
+const owners = new WeakMap<FormController, Owner>()
+type State = Pick<FormState<object>, 'ref' | 'dirty' | 'reset' | 'validate'>
+const states = new WeakMap<FormController, State>()
 
-/** Attach to one Form. Reads reconcile accepted control values before serialization. */
-export function createForm(): FormController {
+// Use the same input path as a user edit so controlled fields can normalize
+// or reject proposals. Composite controls can supply a typed model writer.
+function writeValues(form: HTMLFormElement, values: FieldValues) {
+  for (const field of Array.from(form.elements)) {
+    if (
+      !(
+        field instanceof HTMLInputElement ||
+        field instanceof HTMLSelectElement ||
+        field instanceof HTMLTextAreaElement
+      ) ||
+      field.form !== form ||
+      field.matches(':disabled, [readonly]') ||
+      !field.name ||
+      !Object.hasOwn(values, field.name)
+    )
+      continue
+    const value = values[field.name]
+    if (
+      field instanceof HTMLInputElement &&
+      ['file', 'submit', 'reset', 'button', 'image', 'hidden'].includes(field.type)
+    )
+      continue
+    const selected = Array.isArray(value) ? value.map(String) : [String(value ?? '')]
+    if (field instanceof HTMLInputElement && ['checkbox', 'radio'].includes(field.type)) {
+      const checked =
+        typeof value === 'boolean' && field.type === 'checkbox'
+          ? value
+          : selected.includes(field.value)
+      if (field.checked === checked || (field.type === 'radio' && !checked)) continue
+      field.checked = checked
+    } else if (field instanceof HTMLSelectElement && field.multiple) {
+      for (const option of field.options)
+        if (!option.disabled) option.selected = selected.includes(option.value)
+    } else field.value = selected[0] ?? ''
+    field.dispatchEvent(new Event('input', { bubbles: true }))
+  }
+  flushSync()
+}
+
+/** Attach to one Form. Optionally share a flat model and baseline with bingox/forms. */
+export function createForm<T extends object = FieldValues>(
+  options: {
+    state?: FormState<T>
+    write?: (values: Partial<T>) => void
+  } = {},
+): FormController {
   function snapshot() {
-    const form = owners.get(controller)
+    const form = owners.get(controller)?.form
     if (!form) return new FormData()
     syncForm(form)
     return new FormData(form)
   }
   const controller: FormController = {
     sync() {
-      const form = owners.get(controller)
+      const form = owners.get(controller)?.form
       if (form) syncForm(form)
     },
     getValue: (name) => snapshot().get(name),
     getValues: () => formValues(snapshot()),
+    async getSettledValues() {
+      const owner = owners.get(controller)
+      const reset = owner?.resetting()
+      if (reset) await reset
+      if (owners.get(controller) !== owner) return {}
+      controller.sync()
+      await nextTick()
+      return owner && owners.get(controller) === owner ? formValues(new FormData(owner.form)) : {}
+    },
+    async validate() {
+      return owners.get(controller)?.validate() ?? false
+    },
+    isDirty() {
+      return owners.get(controller)?.dirty() ?? false
+    },
+    reset() {
+      const owner = owners.get(controller)
+      if (owner) HTMLFormElement.prototype.reset.call(owner.form)
+    },
+    setValues(values) {
+      const form = owners.get(controller)?.form
+      if (!form) return
+      if (!options.write) return writeValues(form, values)
+      options.write(values as Partial<T>)
+      flushSync()
+      form.dispatchEvent(new Event('input', { bubbles: true }))
+    },
+    setErrors(messages) {
+      owners.get(controller)?.errors(messages)
+    },
   }
+  if (options.state) states.set(controller, options.state)
   return controller
 }
 
@@ -488,16 +580,62 @@ export function Form(p: {
     errors.clear()
   }
   onCleanup(cancel)
-  async function validate(form: HTMLFormElement, submit: boolean) {
+  const supplied = new Map<string, string>()
+  function showError(field: FormControl, msg: string) {
+    const control = visibleControl(field)
+    const notice = document.createElement('small')
+    notice.className = 'bx-rule-error'
+    notice.setAttribute('role', 'alert')
+    notice.id = id + '-' + errors.size
+    notice.textContent = msg
+    control.setAttribute('aria-invalid', 'true')
+    control.setAttribute('aria-errormessage', notice.id)
+    const group = field.closest('.bx-field')
+    if (group) group.append(notice)
+    else (field.closest('.bx-select,.bx-input,.bx-date,.bx-textarea') ?? field).after(notice)
+    errors.set(control, notice)
+  }
+  function showSupplied(form: HTMLFormElement) {
+    const seen = new Set<string>()
+    for (const node of form.elements) {
+      if (
+        !(
+          node instanceof HTMLInputElement ||
+          node instanceof HTMLSelectElement ||
+          node instanceof HTMLTextAreaElement
+        ) ||
+        node.matches(':disabled') ||
+        seen.has(node.name)
+      )
+        continue
+      const msg = supplied.get(node.name)
+      if (msg) {
+        showError(node, msg)
+        seen.add(node.name)
+      }
+    }
+  }
+  async function validate(
+    form: HTMLFormElement,
+    submit: boolean,
+    explicit = false,
+  ): Promise<boolean> {
     cancel()
-    if (submit) {
+    if (submit || explicit) {
+      if (p.disabled || p.submitting) return false
       syncForm(form)
-      if (!form.checkValidity()) return
+      if (!form.isConnected || !HTMLFormElement.prototype.checkValidity.call(form)) return false
+      if (p.controller && states.get(p.controller)?.validate() === false) return false
+    }
+    showSupplied(form)
+    if (errors.size) {
+      if (submit || explicit) errors.keys().next().value?.focus()
+      return false
     }
     const data = new FormData(form)
     if (!p.rules) {
       if (submit) finish(data)
-      return
+      return true
     }
     const request = new AbortController()
     validation.request = request
@@ -510,7 +648,7 @@ export function Form(p: {
           el instanceof HTMLSelectElement ||
           el instanceof HTMLTextAreaElement
         ) ||
-        el.disabled ||
+        el.matches(':disabled') ||
         !el.name ||
         seen.has(el.name) ||
         !Object.hasOwn(p.rules!, el.name)
@@ -534,32 +672,21 @@ export function Form(p: {
         }
       }),
     )
-    if (request.signal.aborted || !form.isConnected) return
+    if (request.signal.aborted || !form.isConnected) return false
     pending = false
     if (fields.some((field) => !form.contains(field)) || !sameFormData(data, new FormData(form)))
-      return
+      return false
     // A pending file check can invalidate the form without changing its accepted values.
-    if (submit && !form.checkValidity()) return
+    if ((submit || explicit) && !HTMLFormElement.prototype.checkValidity.call(form)) return false
     results.forEach((msg, i) => {
       if (!msg) return
-      const field = fields[i],
-        control = visibleControl(field)
-      const notice = document.createElement('small')
-      notice.className = 'bx-rule-error'
-      notice.setAttribute('role', 'alert')
-      notice.id = id + '-' + i
-      notice.textContent = msg
-      control.setAttribute('aria-invalid', 'true')
-      control.setAttribute('aria-errormessage', notice.id)
-      const group = field.closest('.bx-field')
-      if (group) group.append(notice)
-      else (field.closest('.bx-select,.bx-input,.bx-date,.bx-textarea') ?? field).after(notice)
-      errors.set(control, notice)
+      showError(fields[i], msg)
     })
-    if (submit) {
+    if (submit || explicit) {
       if (errors.size) errors.keys().next().value?.focus()
-      else finish(data)
+      else if (submit) finish(data)
     }
+    return !errors.size
   }
   const local = useText()
   // Subscribe to locale changes only while showing a native validation error.
@@ -608,6 +735,8 @@ export function Form(p: {
   function edited(event: Event) {
     const edit = formEdits.get(event)
     if (edit === 'internal') return
+    const input = event.target as FormControl
+    if (input.name && edit !== 'echo' && edit !== 'draft') supplied.delete(input.name)
     const form = event.currentTarget as HTMLFormElement
     // Firefox can update validity only on the input after compositionend.
     // Refresh the native error without repeating a rule or canceling its result.
@@ -637,15 +766,38 @@ export function Form(p: {
     p.onValuesChange?.(new FormData(form))
     if (p.rules && p.validateOn === 'input') void validate(form, false)
     else cancel()
+    if (supplied.size && !errors.size) showSupplied(form)
     refreshField()
   }
   function connect(form: HTMLFormElement) {
     effect(() => {
       const controller = p.controller
       if (!controller) return
-      owners.set(controller, form)
+      const state = states.get(controller)
+      state?.ref(form)
+      const owner: Owner = {
+        form,
+        async validate() {
+          if (validation.reset) await validation.reset
+          controller.sync()
+          await nextTick()
+          if (owners.get(controller) !== owner) return false
+          clear()
+          return validate(form, false, true)
+        },
+        resetting: () => validation.reset,
+        errors(messages) {
+          clear()
+          supplied.clear()
+          for (const [name, message] of Object.entries(messages))
+            if (message) supplied.set(name, message)
+          showSupplied(form)
+        },
+        dirty: () => state?.dirty ?? dirty,
+      }
+      owners.set(controller, owner)
       onCleanup(() => {
-        if (owners.get(controller) === form) owners.delete(controller)
+        if (owners.get(controller) === owner) owners.delete(controller)
       })
     })
     // Native validation still blocks submission. Replace only the browser's floating hint.
@@ -675,7 +827,17 @@ export function Form(p: {
         childList: true,
         subtree: true,
         attributes: true,
-        attributeFilter: ['required', 'disabled', 'min', 'max', 'pattern', 'minlength', 'maxlength', 'type', 'aria-busy'],
+        attributeFilter: [
+          'required',
+          'disabled',
+          'min',
+          'max',
+          'pattern',
+          'minlength',
+          'maxlength',
+          'type',
+          'aria-busy',
+        ],
       })
       target.focus()
     }
@@ -707,9 +869,18 @@ export function Form(p: {
       onChange={edited}
       onReset={(event: Event) => {
         const form = event.currentTarget as HTMLFormElement
+        if (p.controller && states.has(p.controller)) {
+          // FormState owns the reset and restores its last accepted baseline.
+          supplied.clear()
+          clear()
+          dirty = false
+          p.onDirtyChange?.(false)
+          return
+        }
         const request = validation.request
         const reset = afterFormReset(event, () => {
           if (!form.isConnected) return
+          supplied.clear()
           if (request === validation.request) clear()
           dirty = false
           p.onDirtyChange?.(false)

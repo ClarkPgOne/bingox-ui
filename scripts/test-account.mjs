@@ -215,9 +215,12 @@ export async function testAccount(page) {
   await page.getByText('Code', { exact: true }).click()
   assert.ok(await page.locator('.bx-segmented input').last().isChecked())
   const panel = page.locator('.bx-responsive-table')
-  await panel.evaluate((el) => {
+  // Check the resize itself, before the observer can recalculate column widths.
+  const stickyWidth = await panel.evaluate((el) => {
     el.style.width = '320px'
+    return el.querySelector('th[data-fixed]').getBoundingClientRect().width
   })
+  assert.ok(Math.abs(stickyWidth - 100) < 1)
   await panel.locator('table').waitFor()
   assert.equal(await panel.locator('th[data-fixed]').innerText(), 'Actions')
   await panel.evaluate((el) => {

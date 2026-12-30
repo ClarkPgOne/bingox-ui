@@ -847,7 +847,7 @@ export function MarqueePausedExample() {
   return <Marquee defaultValue={false}>BingoX · Release notes · v0.5</Marquee>
 }
 export function MarqueeManualPauseExample() {
-  return <Marquee pauseOnHover={false}>BingoX UI · 111 components</Marquee>
+  return <Marquee pauseOnHover={false}>BingoX UI · 119 components</Marquee>
 }
 export function MarqueeWithTagExample() {
   return (

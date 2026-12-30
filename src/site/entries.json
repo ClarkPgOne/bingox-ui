@@ -997,5 +997,77 @@
     "en": "Explore data with lightweight SVG and CSS charts.",
     "a11y": "按钮按数据顺序排列。使用 Tab 和空格选择并读取数值。",
     "keyboard": "Tab through the point buttons and press Space to inspect values."
+  },
+  {
+    "name": "PasswordInput",
+    "zh": "密码输入框",
+    "category": "form",
+    "desc": "按需显示当前密码或新密码。",
+    "en": "Enter a current or new password with a visibility toggle.",
+    "a11y": "Tab 移到显示按钮，空格切换可见性。",
+    "keyboard": "Tab to the reveal button and press Space to toggle visibility."
+  },
+  {
+    "name": "PasswordStrength",
+    "zh": "密码强度",
+    "category": "form",
+    "desc": "以三级进度条和文字显示强度估计。",
+    "en": "Display an advisory estimate as a three-level meter.",
+    "a11y": "文字同步表达等级，无需依赖颜色。输入时焦点留在原字段。",
+    "keyboard": "The text accompanies the color scale. Focus stays on the editing field."
+  },
+  {
+    "name": "VerificationCode",
+    "zh": "验证码",
+    "category": "form",
+    "desc": "组合分格输入、发送、倒计时和重试。",
+    "en": "Combine digit entry with sending, cooldown and retry.",
+    "a11y": "输入或粘贴数字，按 Tab 到发送按钮，按 Enter 操作。",
+    "keyboard": "Type or paste digits. Tab to the send button and press Enter."
+  },
+  {
+    "name": "LoginForm",
+    "zh": "登录表单",
+    "category": "form",
+    "desc": "用用户名或邮箱登录，可选邮箱验证码。",
+    "en": "Offer username or email sign-in and an optional email code.",
+    "a11y": "方向键切换登录方式，Tab 移动焦点，Enter 提交。请使用测试数据。",
+    "keyboard": "Use arrows to change method, Tab to move and Enter to submit test data."
+  },
+  {
+    "name": "RegisterForm",
+    "zh": "注册表单",
+    "category": "form",
+    "desc": "创建账号或设置新密码，支持自定义资料字段。",
+    "en": "Collect account details or reset a password with optional profile fields.",
+    "a11y": "使用 Tab 依次访问字段，按 Enter 提交。请仅输入测试数据。",
+    "keyboard": "Tab between fields and press Enter to submit. Use test data only."
+  },
+  {
+    "name": "PermissionTree",
+    "zh": "权限树",
+    "category": "form",
+    "desc": "按模块分配操作权限，保留锁定项并显示半选状态。",
+    "en": "Assign actions by module with locked items and mixed group states.",
+    "a11y": "按 Tab 逐项移动，空格切换。父项显示已选、未选或半选。",
+    "keyboard": "Tab between checkboxes and use Space. Group checkboxes support a mixed state."
+  },
+  {
+    "name": "UserPicker",
+    "zh": "用户选择器",
+    "category": "form",
+    "desc": "按姓名检索用户，以稳定标识区分同名成员。",
+    "en": "Find people by name and distinguish duplicate names with stable IDs.",
+    "a11y": "用方向键移动高亮，Enter 选择，Esc 关闭列表。",
+    "keyboard": "Move with arrow keys, press Enter to select and Escape to close."
+  },
+  {
+    "name": "RolePicker",
+    "zh": "角色选择器",
+    "category": "form",
+    "desc": "使用多选下拉框或复选框分配角色并限制选择数量。",
+    "en": "Assign roles with a multi-select or checkboxes and enforce selection limits.",
+    "a11y": "下拉框使用方向键和 Enter。复选框使用 Tab 和空格。",
+    "keyboard": "Use arrows and Enter in the list or Tab and Space on checkboxes."
   }
 ]

@@ -1,4 +1,4 @@
-import { computed, createRoot, effect, nextTick, onCleanup, signal } from 'bingox'
+import { computed, createRoot, effect, flushSync, nextTick, onCleanup, signal } from 'bingox'
 import type { Model } from './forms'
 
 // Keep the UI compatible with 1.7. A controlled edit is only a proposal:
@@ -183,8 +183,10 @@ export function registerField(el: Element, read: () => void) {
 export function syncForm(form: HTMLFormElement) {
   for (const control of Array.from(form.elements)) {
     if (control.matches(':disabled')) continue
-    synchronizers.get(control)?.()
+    if ((control as HTMLInputElement).form === form) synchronizers.get(control)?.()
   }
+  // A silent edit can change dependent controls before the next render.
+  flushSync()
 }
 
 export function bindText(

@@ -15,6 +15,7 @@ const blockGroups = JSON.parse(read('src/site/block-catalog.json'))
 const sources = [
   'examples',
   'demos/workflows',
+  'demos/accounts',
   'demos/extensions',
   'demos/blocks',
   ...readdirSync('src/site/demos')

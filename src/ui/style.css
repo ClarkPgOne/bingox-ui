@@ -3128,6 +3128,9 @@ button.bx-backtop {
   text-overflow: ellipsis;
   overflow: hidden;
 }
+.bx-table[data-fit] {
+  container-type: inline-size;
+}
 .bx-table[data-sized] {
   max-width: 100%;
   overflow-anchor: none;
@@ -4765,3 +4768,26 @@ button.bx-cell-edit {
   overflow-wrap: anywhere;
 }
 .bx-responsive-table[data-columns] .bx-table[data-sized] th { text-wrap: balance; }
+
+.bx-role-limit {
+  display: block;
+  margin-top: 5px;
+  color: var(--bx-muted);
+  line-height: 1.5;
+}
+.bx-responsive-table[data-layout='compact'] .bx-table table :is(td, th) {
+  padding-inline: 4px;
+}
+.bx-responsive-table[data-layout='compact'] .bx-table td :is(.bx-btn-link, .bx-tag) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.bx-responsive-table[data-layout='compact'] .bx-table td .bx-btn-link {
+  padding-inline: 0;
+}
+.bx-responsive-table[data-layout='compact'] .bx-table td .bx-tag {
+  font-size: 12px;
+  gap: 3px;
+  padding-inline: 5px;
+}

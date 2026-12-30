@@ -183,13 +183,23 @@ export function VerificationCode(
   return (
     <div
       class="bx-verification"
-      ref={(el) =>
+      ref={(el) => {
+        // Resolve a silent recipient edit before Button checks aria-disabled.
+        // Only the sender is observed. Other disabled actions stay inert.
+        function prepare(event: MouseEvent) {
+          const target = event.target
+          if (p.disabled || !(target instanceof Element)) return
+          const button = target.closest('button')
+          if (button?.form && (pending || remaining > 0)) syncForm(button.form)
+        }
+        el.addEventListener('click', prepare, true)
+        onCleanup(() => el.removeEventListener('click', prepare, true))
         onFormReset(
           el,
           () => {},
           () => clear(true),
         )
-      }
+      }}
     >
       <div class="bx-verification-row">
         <PinInput
@@ -348,6 +358,7 @@ export function RegisterForm(
     resetPassword?: boolean
     minLength?: number
     passwordHelp?: string
+    confirmMessage?: string
   },
 ) {
   const t = useText()
@@ -356,6 +367,12 @@ export function RegisterForm(
     <Form
       controller={p.controller}
       label={p.label ?? t('注册账号', 'Create account')}
+      rules={{
+        'confirm-password': (value, data) =>
+          value === data.get('new-password')
+            ? ''
+            : (p.confirmMessage ?? t('两次输入的密码不一致', 'Passwords do not match.')),
+      }}
       onSubmit={p.onSubmit}
       submitting={p.submitting}
     >
