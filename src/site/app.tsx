@@ -1,11 +1,23 @@
 import { derived, effect, nextTick, onCleanup } from 'bingox'
-import { Icon } from '../ui'
+import {
+  ArrowIcon,
+  BoxIcon,
+  CodeIcon,
+  DownIcon,
+  GridIcon,
+  LanguageIcon,
+  LayersIcon,
+  MenuIcon,
+  MoonIcon,
+  SearchIcon,
+  SunIcon,
+} from '@bingox/ui/icons'
 import {
   active,
   components,
   dark,
   drawer,
-  getRoute,
+  pageUrl,
   groups,
   label,
   links,
@@ -19,6 +31,7 @@ import {
   version,
   type Entry,
 } from './state'
+import { followLink, href, navigate, readLocation } from './navigation'
 import { matchBlocks, blockPath, type BlockItem } from './block-data'
 import { Blocks, BlockSidebar } from './blocks'
 import { Overview } from './overview'
@@ -46,7 +59,7 @@ function Nav() {
   return (
     <nav aria-label={t('站点导航', 'Site navigation')}>
       {links.map(([slug, zh, en]) => (
-        <a href={'#/' + slug} aria-current={active() === slug ? 'page' : undefined}>
+        <a href={pageUrl(slug)} aria-current={active() === slug ? 'page' : undefined}>
           {t(zh, en)}
         </a>
       ))}
@@ -62,9 +75,9 @@ function Header() {
         aria-expanded={drawer.value}
         onClick={() => (drawer.value = !drawer.value)}
       >
-        <Icon name="menu" size={20} />
+        <MenuIcon size={20} />
       </button>
-      <a class="logo" href="#/" aria-label="BingoX UI">
+      <a class="logo" href={pageUrl('')} aria-label="BingoX UI">
         <img
           src={dark.value ? './bingox-inverse.svg' : './bingox.svg'}
           width="33"
@@ -81,7 +94,7 @@ function Header() {
           aria-label={t('搜索组件', 'Search components')}
           onClick={() => (search.value = true)}
         >
-          <Icon name="search" size={17} />
+          <SearchIcon size={17} />
           <span>{t('搜索组件、区块…', 'Find components, blocks…')}</span>
           <kbd>⌘ K</kbd>
         </button>
@@ -89,9 +102,9 @@ function Header() {
           class="square"
           title={t('切换到英文', '切换到中文')}
           aria-label={t('切换到英文', 'Switch to Chinese')}
-          onClick={() => (locale.value = t('en', 'zh') as 'en' | 'zh')}
+          onClick={() => navigate(href(route.value, locale.value === 'zh' ? 'en' : 'zh') + location.search)}
         >
-          <Icon name="language" size={20} />
+          <LanguageIcon size={20} />
         </button>
         <button
           class="square"
@@ -99,7 +112,7 @@ function Header() {
           title={dark.value ? t('浅色模式', 'Light mode') : t('深色模式', 'Dark mode')}
           onClick={() => (dark.value = !dark.value)}
         >
-          <Icon name={dark.value ? 'sun' : 'moon'} size={20} />
+          {dark.value ? <SunIcon size={20} /> : <MoonIcon size={20} />}
         </button>
         <i />
         <Github />
@@ -109,7 +122,7 @@ function Header() {
 }
 
 function Group(p: { group: (typeof groups)[number] }) {
-  const [key, zh, en, icon] = p.group
+  const [key, zh, en, GroupIcon] = p.group
   let expanded = true
   const items = components.filter((e) => e.category === key)
   effect(() => {
@@ -118,10 +131,10 @@ function Group(p: { group: (typeof groups)[number] }) {
   return (
     <section class="group">
       <button onClick={() => (expanded = !expanded)} aria-expanded={expanded}>
-        <Icon name={icon} size={16} />
+        <GroupIcon size={16} />
         {t(zh.length === 2 ? zh + '组件' : zh, en)}
         <small>{items.length}</small>
-        <Icon name="down" size={14} />
+        <DownIcon size={14} />
       </button>
       {expanded && (
         <div>
@@ -170,10 +183,10 @@ function Sidebar() {
           <>
             <a
               class="overview-link"
-              href="#/"
+              href={pageUrl('')}
               aria-current={route.value === '' ? 'page' : undefined}
             >
-              <Icon name="grid" size={17} />
+              <GridIcon size={17} />
               {t('组件总览', 'Overview')}
             </a>
             {groups.map((group) => (
@@ -241,9 +254,8 @@ function Search() {
   function visit(match: Match) {
     search.value = false
     const target =
-      'block' in match ? '#/' + blockPath(match.block.slug) : url(match.entry, match.example?.slug)
-    if (location.hash !== target) location.hash = target
-    else nextTick().then(focusPage)
+      'block' in match ? pageUrl(blockPath(match.block.slug)) : url(match.entry, match.example?.slug)
+    navigate(target)
   }
   function keyboard(e: KeyboardEvent) {
     if (e.isComposing || !matches.length) return
@@ -279,7 +291,7 @@ function Search() {
     >
       <div>
         <label>
-          <Icon name="search" size={22} />
+          <SearchIcon size={22} />
           <input
             autofocus
             role="combobox"
@@ -305,19 +317,19 @@ function Search() {
             >
               {'block' in item ? (
                 <>
-                  <Icon name="layers" size={17} />
+                  <LayersIcon size={17} />
                   <span>{t(item.block.zh, item.block.en) + t(' · 业务区块', ' · Block')}</span>
                 </>
               ) : (
                 <>
-                  <Icon name={item.example ? 'code' : 'box'} size={17} />
+                  {item.example ? <CodeIcon size={17} /> : <BoxIcon size={17} />}
                   <span>
                     {label(item.entry)}
                     {item.example && ' · ' + t(item.example.zh, item.example.en)}
                   </span>
                 </>
               )}
-              <Icon name="arrow" size={16} />
+              <ArrowIcon size={16} />
             </button>
           ))}
           {!matches.length && (
@@ -348,7 +360,7 @@ function renderPage(slug: string) {
       return (
         <div class="document">
           <h1>404</h1>
-          <a href="#/">{t('返回组件总览', 'Back to components')}</a>
+          <a href={pageUrl('')}>{t('返回组件总览', 'Back to components')}</a>
         </div>
       )
   }
@@ -395,7 +407,9 @@ function focusPage() {
 export function App() {
   syncPage()
   function change() {
-    route.value = getRoute()
+    const current = readLocation(locale.value)
+    locale.value = current.lang
+    route.value = current.slug
     drawer.value = search.value = false
     nextTick().then(focusPage)
   }
@@ -411,10 +425,16 @@ export function App() {
     } else if (e.key === 'Escape') drawer.value = false
   }
   const initial = requestAnimationFrame(() => focusSection())
+  document.addEventListener('click', followLink)
+  window.addEventListener('popstate', change)
+  window.addEventListener('bx-doc-navigation', change)
   window.addEventListener('hashchange', change)
   window.addEventListener('keydown', key)
   onCleanup(() => {
     cancelAnimationFrame(initial)
+    document.removeEventListener('click', followLink)
+    window.removeEventListener('popstate', change)
+    window.removeEventListener('bx-doc-navigation', change)
     window.removeEventListener('hashchange', change)
     window.removeEventListener('keydown', key)
   })

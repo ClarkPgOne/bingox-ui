@@ -1,5 +1,14 @@
 import { onCleanup } from 'bingox'
-import { Icon } from '../ui'
+import {
+  CloseIcon,
+  DownIcon,
+  ExpandIcon,
+  ListIcon,
+  MoonIcon,
+  ResetIcon,
+  SunIcon,
+  UpIcon,
+} from '@bingox/ui/icons'
 import { Code } from './code'
 import { snippet } from './snippet'
 import type { Child } from 'bingox'
@@ -15,8 +24,13 @@ const demos: Record<string, unknown> = {}
 export function loaded(name: string) {
   return registry.get(name)
 }
+export let iconDocs: typeof import('./icons')
 export async function loadExamples(name: string) {
-  const page = await loaders['../../generated/pages/' + name + '.tsx']()
+  const [page, icons] = await Promise.all([
+    loaders['../../generated/pages/' + name + '.tsx'](),
+    name === 'Icon' ? import('./icons') : undefined,
+  ])
+  if (icons) iconDocs = icons
   registry.set(name, page)
   Object.assign(sources, page.sources)
   Object.assign(demos, page)
@@ -67,9 +81,9 @@ export function samplesFor(entry: Entry): Sample[] {
 }
 const exampleId = (s: Sample) => 'example-' + s.slug
 
-// A hash route names the component. Its query selects a section on that page.
+// Section links share the canonical component URL.
 export function focusSection() {
-  const query = new URLSearchParams(location.hash.split('?')[1])
+  const query = new URLSearchParams(location.search)
   const slug = query.get('example')
   const id = slug ? 'example-' + slug : query.get('section')
   if (!id) return false
@@ -81,7 +95,7 @@ export function focusSection() {
 }
 function follow(e: MouseEvent) {
   if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || e.button !== 0) return
-  if ((e.currentTarget as HTMLAnchorElement).hash === location.hash) {
+  if ((e.currentTarget as HTMLAnchorElement).href === location.href) {
     e.preventDefault()
     focusSection()
   }
@@ -89,6 +103,9 @@ function follow(e: MouseEvent) {
 
 export function Contents(p: Page) {
   const headings = [
+    ...(p.entry.name === 'Icon'
+      ? [{ id: 'icons', name: t('图标库', 'Icon library'), href: url(p.entry) + '?section=icons' }]
+      : []),
     ...p.samples.map((s) => ({
       id: exampleId(s),
       name: t(s.zh, s.en),
@@ -196,10 +213,10 @@ export function Contents(p: Page) {
         aria-expanded={open}
         onClick={() => (open = !open)}
       >
-        <Icon name="list" size={16} />
+        <ListIcon size={16} />
         {t('本页目录', 'On this page')}
         <span>{headings.find((h) => h.id === current)?.name}</span>
-        <Icon name={open ? 'up' : 'down'} size={15} />
+        {open ? <UpIcon size={15} /> : <DownIcon size={15} />}
       </button>
       <div id="section-list">
         {headings.map((item) => (
@@ -296,7 +313,7 @@ function ExampleCard(p: { entry: Entry; sample: Sample }) {
               title={t('重置示例', 'Reset example')}
               onClick={() => sequence++}
             >
-              <Icon name="reset" size={15} />
+              <ResetIcon size={15} />
             </button>
             <button
               type="button"
@@ -306,7 +323,7 @@ function ExampleCard(p: { entry: Entry; sample: Sample }) {
               aria-pressed={alternate}
               onClick={() => (alternate = !alternate)}
             >
-              <Icon name={dark.value !== alternate ? 'sun' : 'moon'} size={16} />
+              {dark.value !== alternate ? <SunIcon size={16} /> : <MoonIcon size={16} />}
             </button>
             <button
               type="button"
@@ -322,7 +339,7 @@ function ExampleCard(p: { entry: Entry; sample: Sample }) {
               title={expanded ? t('关闭预览', 'Close preview') : t('放大预览', 'Expand preview')}
               onClick={toggle}
             >
-              <Icon name={expanded ? 'close' : 'expand'} size={16} />
+              {expanded ? <CloseIcon size={16} /> : <ExpandIcon size={16} />}
             </button>
           </div>
           <p>{item.usage[locale.value]}</p>

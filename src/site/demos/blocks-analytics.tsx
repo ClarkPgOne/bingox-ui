@@ -16,6 +16,7 @@ import {
   Tag,
   Avatar,
 } from '../../ui'
+import DownloadIcon from '@bingox/ui/icons/download'
 
 export function ReportsBlockExample() {
   const records = [
@@ -55,7 +56,7 @@ export function ReportsBlockExample() {
             { value: '2', label: 'Q2' },
           ]}
         />
-        <Button icon="download" onClick={download}>
+        <Button icon={DownloadIcon} onClick={download}>
           {t('导出 CSV', 'Export CSV')}
         </Button>
       </div>
@@ -123,6 +124,7 @@ export function ChannelsBlockExample() {
         label={t('渠道占比', 'Channel share')}
         type="donut"
         data={labels.map((label, i) => ({ label, value: values()[i] }))}
+        activeIndex={index}
         onSelect={(_, i) => (index = i)}
       />
       <div style={{ display: 'grid', gap: '16px', minWidth: '0' }}>

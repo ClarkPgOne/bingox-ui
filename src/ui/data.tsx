@@ -3,7 +3,13 @@ import { Pagination } from './navigation'
 import { useConfig } from './config'
 import { derived, effect, onCleanup, type Child } from 'bingox'
 import type { Content } from './basic'
-import { Icon } from './icon'
+import RightIcon from '@bingox/ui/icons/right'
+import SortIcon from '@bingox/ui/icons/sort'
+import CheckIcon from '@bingox/ui/icons/check'
+import CloseIcon from '@bingox/ui/icons/close'
+import DownIcon from '@bingox/ui/icons/down'
+import EditIcon from '@bingox/ui/icons/edit'
+import UpIcon from '@bingox/ui/icons/up'
 
 export type Tone = 'primary' | 'success' | 'warning' | 'danger' | 'neutral' | 'info'
 export function Tag(
@@ -33,7 +39,7 @@ export function Tag(
       )}
       {p.onClose && (
         <button type="button" aria-label={p.closeLabel ?? 'Close'} onClick={p.onClose}>
-          <Icon name="close" size={13} />
+          <CloseIcon size={13} />
         </button>
       )}
     </span>
@@ -151,6 +157,8 @@ export interface TableProps<T extends object = Record<string, unknown>> extends 
   columns: (string | TableColumn<T>)[]
   rows?: Child[][]
   dataSource?: T[]
+  page?: number
+  onUpdatePage?: (page: number) => void
   rowKey?: (item: T) => string | number
   rowSelection?: boolean
   selectedKeys?: (string | number)[]
@@ -389,10 +397,7 @@ function Matrix(props: { options: MatrixProps; sortedColumn?: number }) {
                   {p.sortable?.includes(i) ? (
                     <button type="button" disabled={busy || !rows.length} onClick={() => toggle(i)}>
                       {column}
-                      <Icon
-                        size={14}
-                        name={sortColumn !== i ? 'sort' : direction === 'ascending' ? 'up' : 'down'}
-                      />
+                      {sortColumn !== i ? <SortIcon size={14} /> : direction === 'ascending' ? <UpIcon size={14} /> : <DownIcon size={14} />}
                     </button>
                   ) : (
                     column
@@ -606,7 +611,15 @@ function Records<T extends object>(props: { options: TableProps<T> }) {
   const filtered = derived(() => ordered(p.dataSource ?? []))
   const length = derived(() => Math.max(1, Math.floor(p.pageSize ?? (filtered.length || 1))))
   const total = derived(() => Math.max(1, Math.ceil(filtered.length / length)))
-  const current = derived(() => Math.min(page, total))
+  const current = derived(() => {
+    const requested = p.page ?? page
+    return Number.isFinite(requested) ? Math.max(1, Math.min(Math.trunc(requested), total)) : 1
+  })
+  function changePage(next: number) {
+    if (next === (p.page ?? page)) return
+    if (p.page === undefined) page = next
+    p.onUpdatePage?.(next)
+  }
   const rows = derived(() => {
     const out: Row[] = []
     function add(items: T[], level: number) {
@@ -676,7 +689,7 @@ function Records<T extends object>(props: { options: TableProps<T> }) {
                     : [...expanded, id]
                 }}
               >
-                <Icon name={expanded.includes(id) ? 'down' : 'right'} size={14} />
+                {expanded.includes(id) ? <DownIcon size={14} /> : <RightIcon size={14} />}
               </button>
             )}
             {cell(row, c)}
@@ -771,7 +784,7 @@ function Records<T extends object>(props: { options: TableProps<T> }) {
     onSort(index, direction) {
       sort = fields[index - offset].key
       order = direction
-      page = 1
+      changePage(1)
     },
   }
   return (
@@ -789,7 +802,7 @@ function Records<T extends object>(props: { options: TableProps<T> }) {
             value={filters[c.key] ?? ''}
             onUpdateValue={(v) => {
               filters = { ...filters, [c.key]: v }
-              page = 1
+              changePage(1)
             }}
           />
         ))}
@@ -818,7 +831,7 @@ function Records<T extends object>(props: { options: TableProps<T> }) {
                 aria-label={t('前移 ', 'Move earlier ') + c.title}
                 onClick={() => move(i, -1)}
               >
-                <Icon name="up" size={14} />
+                <UpIcon size={14} />
               </button>
               <button
                 type="button"
@@ -826,7 +839,7 @@ function Records<T extends object>(props: { options: TableProps<T> }) {
                 aria-label={t('后移 ', 'Move later ') + c.title}
                 onClick={() => move(i, 1)}
               >
-                <Icon name="down" size={14} />
+                <DownIcon size={14} />
               </button>
             </div>
           ))}
@@ -837,7 +850,7 @@ function Records<T extends object>(props: { options: TableProps<T> }) {
         <Pagination
           pages={total}
           value={current}
-          onUpdateValue={(n) => (page = n)}
+          onUpdateValue={changePage}
           size="sm"
           hideOnSinglePage
         />
@@ -876,10 +889,10 @@ function EditCell(p: {
     >
       <Input size="sm" label={p.label} bind:value={draft} />
       <button type="button" aria-label="OK" onClick={save}>
-        <Icon name="check" size={15} />
+        <CheckIcon size={15} />
       </button>
       <button type="button" aria-label="Cancel" onClick={() => (editing = false)}>
-        <Icon name="close" size={15} />
+        <CloseIcon size={15} />
       </button>
       {error && <small role="alert">{error}</small>}
     </span>
@@ -894,7 +907,7 @@ function EditCell(p: {
       }}
     >
       {p.value}
-      <Icon name="edit" size={14} />
+      <EditIcon size={14} />
     </button>
   )}</>
 }

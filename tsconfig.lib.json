@@ -5,6 +5,7 @@
     "emitDeclarationOnly": true,
     "noEmit": false,
     "rootDir": "src/ui",
+    "paths": { "@bingox/ui/icons/*": ["./src/ui/icon-module.d.ts"] },
     "outDir": "lib"
   },
   "include": ["src/ui"]

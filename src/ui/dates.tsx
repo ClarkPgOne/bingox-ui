@@ -1,3 +1,8 @@
+import CalendarIcon from '@bingox/ui/icons/calendar'
+import CloseIcon from '@bingox/ui/icons/close'
+import DownIcon from '@bingox/ui/icons/down'
+import LeftIcon from '@bingox/ui/icons/left'
+import RightIcon from '@bingox/ui/icons/right'
 import {
   compositeEdit,
   internalEdit,
@@ -10,7 +15,6 @@ import {
 } from './model'
 import { useConfig } from './config'
 import { derived, effect, nextTick } from 'bingox'
-import { Icon } from './icon'
 import { Select } from './select'
 import type { Model, FieldProps } from './forms'
 import { attachMenu } from './popup'
@@ -100,7 +104,7 @@ export function Calendar(
       for (let i = 0; i < 366 && clamp(iso(d)) === iso(d) && isBlocked(iso(d)); i++)
         d.setDate(d.getDate() + Math.sign(delta))
       if (!isBlocked(iso(d))) cursor = iso(d)
-    } else move(e.key === 'PageUp' ? -1 : 1)
+    } else movePage(e.key === 'PageUp' ? -1 : 1)
     nextTick().then(() => document.getElementById(id + tabDay)?.focus({ preventScroll: true }))
   }
   return (
@@ -112,7 +116,7 @@ export function Calendar(
           aria-label={p.week ? (zh() ? '上周' : 'Previous week') : zh() ? '上月' : 'Previous month'}
           onClick={() => movePage(-1)}
         >
-          <Icon name="left" size={15} />
+          <LeftIcon size={15} />
         </button>
         <strong aria-live="polite">{label}</strong>
         <button
@@ -128,7 +132,7 @@ export function Calendar(
           aria-label={p.week ? (zh() ? '下周' : 'Next week') : zh() ? '下月' : 'Next month'}
           onClick={() => movePage(1)}
         >
-          <Icon name="right" size={15} />
+          <RightIcon size={15} />
         </button>
       </div>
       <section onKeyDown={handle}>
@@ -155,10 +159,19 @@ export function Calendar(
             }}
             onFocus={() => p.onPreview?.(iso(day))}
             disabled={p.disabled || isBlocked(iso(day))}
-            onClick={() => {
-              current = iso(day)
-              cursor = current
-              p.onUpdateValue?.(current)
+            onClick={(event) => {
+              const button = event.currentTarget
+              const focused = document.activeElement === button
+              const date = iso(day)
+              if (p.value === undefined) current = date
+              cursor = date
+              p.onUpdateValue?.(date)
+              // Rebuilding the date grid must not strand keyboard focus on body.
+              if (focused)
+                nextTick().then(() => {
+                  if (document.activeElement === document.body && !button.isConnected)
+                    document.getElementById(id + date)?.focus({ preventScroll: true })
+                })
             }}
           >
             {day.getDate()}
@@ -212,7 +225,11 @@ export function DatePicker(
     open = false
     refs.button.focus({ preventScroll: true })
   }
+  effect(() => {
+    if (p.disabled) open = false
+  })
   function pick(day: string) {
+    if (p.disabled) return
     const previous = submitted(value)
     if (p.dates) {
       p.onDatesChange?.(
@@ -288,13 +305,13 @@ export function DatePicker(
         disabled={p.disabled}
         onClick={() => (open ? close() : show())}
       >
-        <Icon name="calendar" size={16} />
+        <CalendarIcon size={16} />
         <span>
           {(p.dates ? p.dates.join(', ') : value && (p.formatDate?.(value) ?? value)) ||
             p.placeholder ||
             (zh() ? '选择日期' : 'Select date')}
         </span>
-        <Icon name="down" size={15} />
+        <DownIcon size={15} />
       </button>
       {p.clearable && !!submitted(value) && (
         <button
@@ -304,7 +321,7 @@ export function DatePicker(
           disabled={p.disabled}
           onClick={() => pick('')}
         >
-          <Icon name="close" size={15} />
+          <CloseIcon size={15} />
         </button>
       )}
       {open && (
@@ -574,7 +591,12 @@ function DatePanel(
       pad(Math.floor(now.getMinutes() / step) * step) +
       (p.seconds ? ':' + pad(now.getSeconds()) : '')
   }
+  effect(() => {
+    // Reopening always starts a new draft from the committed value.
+    if (p.disabled) open = false
+  })
   function selectRange(pair: string[]) {
+    if (p.disabled || !open) return
     if (!p.needConfirm) commit(pair)
     else {
       start = pair[0]
@@ -587,12 +609,14 @@ function DatePanel(
     refs.button.focus({ preventScroll: true })
   }
   function commit(dates: string[]) {
+    if (p.disabled) return
     const previous = p.value
     p.onPick(dates)
     close()
     notifyFieldChange(refs.field, p, previous)
   }
   function show() {
+    if (p.disabled) return
     const [d, t] = (p.value[0] ?? '').split('T')
     const today = iso(new Date())
     day =
@@ -611,6 +635,7 @@ function DatePanel(
     )
   }
   function select(v: string) {
+    if (p.disabled || !open) return
     day = v
     if (!p.range) return
     if (start && !end) selectRange([start, v].sort())
@@ -674,9 +699,9 @@ function DatePanel(
         disabled={p.disabled}
         onClick={() => (open ? close() : show())}
       >
-        <Icon name="calendar" size={16} />
+        <CalendarIcon size={16} />
         <span>{text || hint}</span>
-        <Icon name="down" size={15} />
+        <DownIcon size={15} />
       </button>
       {p.clearable && text && (
         <button
@@ -686,7 +711,7 @@ function DatePanel(
           aria-label={zh() ? '清空' : 'Clear'}
           onClick={() => commit([])}
         >
-          <Icon name="close" size={15} />
+          <CloseIcon size={15} />
         </button>
       )}
       {open && (

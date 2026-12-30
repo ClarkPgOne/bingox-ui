@@ -1,5 +1,7 @@
 export * from './basic'
 export * from './icon'
+export * from './icon-catalog'
+export * from './icon-search'
 export * from './forms'
 export * from './select'
 export * from './data'

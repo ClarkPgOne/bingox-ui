@@ -3,7 +3,14 @@ import { ChoiceList } from './choice-list'
 import { useText } from './config'
 import { CheckboxGroup } from './fields'
 import { Checkbox, type FieldProps, type Model, type Option } from './forms'
-import { bindModelReset, compositeEdit, groupRequirements, useValueModel } from './model'
+import {
+  bindModelReset,
+  choiceWriters,
+  compositeEdit,
+  groupRequirements,
+  notifyFieldChange,
+  useValueModel,
+} from './model'
 import { Select, type SelectProps } from './select'
 
 export interface PermissionGroup {
@@ -17,10 +24,9 @@ export function PermissionTree(p: Model<string[]> & FieldProps & { groups: Permi
   const model = useValueModel<string[]>(p, p.defaultValue ?? [])
   const inherited = signal(false)
   const selected = derived(() => model.value)
+  const hasEnabled = derived(() => p.groups.some((group) => keys(group).length > 0))
   const needsSelection = derived(
-    () =>
-      !!(p.required || inherited.value) &&
-      !p.groups.some((group) => group.options.some((item) => selected.includes(item.value))),
+    () => !!(p.required || inherited.value) && !p.groups.some((group) => count(group) > 0),
   )
   function keys(group: PermissionGroup) {
     return group.options.filter((item) => !item.disabled).map((item) => item.value)
@@ -44,6 +50,9 @@ export function PermissionTree(p: Model<string[]> & FieldProps & { groups: Permi
         bindModelReset(el, model)
       }}
     >
+      {needsSelection && !hasEnabled && !p.disabled && (
+        <select class="bx-visually-hidden" tabindex="-1" aria-label={p.label} required />
+      )}
       <ChoiceList each={p.groups} by={(g) => g.key}>
         {(group) => (
           <div role="group" aria-label={group().label}>
@@ -94,11 +103,15 @@ export function RolePicker(
   const label = derived(() => p.label ?? t('角色', 'Roles'))
   const min = derived(() => Math.max(0, Math.floor(p.minCount ?? 0)))
   const max = derived(() => Math.max(min, Math.floor(p.maxCount ?? Infinity)))
-  const reached = derived(() => model.value.length >= max)
-  const tooFew = derived(() => model.value.length < min)
+  // Only keys that can enter FormData count towards the limits. Do not mutate
+  // the parent's model when the options change or a default becomes unavailable.
+  const available = derived(() => new Set(p.options.filter((o) => !o.disabled).map((o) => o.value)))
+  const selected = derived(() => [...new Set(model.value)].filter((key) => available.has(key)))
+  const reached = derived(() => selected.length >= max)
+  const tooFew = derived(() => selected.length < min)
   const choices = derived(() =>
     reached
-      ? p.options.map((o) => (model.value.includes(o.value) ? o : { ...o, disabled: true }))
+      ? p.options.map((o) => (selected.includes(o.value) ? o : { ...o, disabled: true }))
       : p.options,
   )
   const notice = derived(() =>
@@ -110,28 +123,43 @@ export function RolePicker(
       : t('最多选择 ' + max + ' 个角色', 'Role limit: ' + max),
   )
   function update(next: string[]) {
-    if (next.length <= max || next.length < model.value.length) model.value = next
+    if (!p.disabled && (next.length <= max || next.length < selected.length)) model.value = next
   }
   function connect(el: HTMLDivElement) {
     bindModelReset(el, model)
-    let active = true
-    onCleanup(() => {
-      active = false
+    choiceWriters.set(el, (keys, field) => {
+      if (keys.length > max || !keys.every((key) => available.has(key))) return
+      const previous = model.value
+      if (keys.length === previous.length && keys.every((key) => previous.includes(key))) return
+      update(keys)
+      notifyFieldChange(field, model, previous)
     })
+    onCleanup(() => choiceWriters.delete(el))
+    const validity = {} as { field?: HTMLInputElement | HTMLSelectElement }
     effect(() => {
       void p.display
       void choices
-      const message = !p.disabled && (tooFew || model.value.length > max) ? notice : ''
+      const message = !p.disabled && (tooFew || selected.length > max) ? notice : ''
+      function syncValidity() {
+        const field = message
+          ? el.querySelector<HTMLInputElement | HTMLSelectElement>(
+              'select:enabled,input[type=checkbox]:enabled',
+            )
+          : null
+        if (field !== validity.field) validity.field?.setCustomValidity('')
+        field?.setCustomValidity(message)
+        validity.field = field ?? undefined
+      }
+      // setValues() can be followed immediately by requestSubmit(). Recheck
+      // after mounting if a change of options also replaced the native inputs.
+      syncValidity()
+      if (!message) return
+      let active = true
+      onCleanup(() => {
+        active = false
+      })
       nextTick().then(() => {
-        if (!active) return
-        const controls = el.querySelectorAll<HTMLInputElement | HTMLSelectElement>(
-          'select,input[type=checkbox]',
-        )
-        let assigned = false
-        for (const control of controls) {
-          control.setCustomValidity(assigned || control.disabled ? '' : message)
-          if (!control.disabled) assigned = true
-        }
+        if (active) syncValidity()
       })
     })
   }
@@ -143,8 +171,8 @@ export function RolePicker(
           label={label}
           options={choices}
           disabled={p.disabled}
-          required={p.required}
-          value={model.value}
+          required={p.required || min > 0}
+          value={selected}
           onUpdateValue={update}
         />
       ) : (
@@ -154,10 +182,10 @@ export function RolePicker(
           label={label}
           options={choices}
           disabled={p.disabled}
-          required={p.required}
+          required={p.required || min > 0}
           searchable={p.searchable}
           placeholder={p.placeholder ?? t('选择角色', 'Select roles')}
-          value={model.value}
+          value={selected}
           onUpdateValue={update}
         />
       )}
@@ -182,10 +210,19 @@ export function UserPicker(
 ) {
   const t = useText()
   const label = derived(() => p.label ?? t('用户', 'Users'))
-  const options = derived(() => [
-    ...(p.all && !p.multiple ? [{ value: '', label: p.all }] : []),
-    ...(p.options ?? []),
-  ])
+  function withAll(rows: Option[]) {
+    if (!p.all || p.multiple) return rows
+    return [{ value: '', label: p.all }, ...rows.filter((o) => o.value !== '')]
+  }
+  const options = derived(() => withAll(p.options ?? []))
+  const loader = derived(() => {
+    const load = p.loadOptions
+    if (!load || !p.all || p.multiple) return load
+    return async (query: string, signal: AbortSignal) => {
+      const rows = await load(query, signal)
+      return query ? rows : withAll(rows)
+    }
+  })
   const model = useValueModel<string | string[]>(
     p as Model<string | string[]>,
     p.defaultValue ?? (p.multiple ? [] : ''),
@@ -219,7 +256,7 @@ export function UserPicker(
           emptyText={p.emptyText}
           placeholder={p.placeholder}
           searchable={p.searchable ?? true}
-          loadOptions={p.loadOptions}
+          loadOptions={loader}
           required={p.required}
           disabled={p.disabled}
           onUpdateValue={update}

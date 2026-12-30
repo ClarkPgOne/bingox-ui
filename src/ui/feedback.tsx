@@ -1,6 +1,11 @@
 import { effect, onCleanup, type Child } from 'bingox'
 import { useText } from './config'
-import { Icon, type IconName } from './icon'
+import type { IconSource } from './icon'
+import InfoIcon from '@bingox/ui/icons/info'
+import SuccessIcon from '@bingox/ui/icons/success'
+import BellIcon from '@bingox/ui/icons/bell'
+import CloseIcon from '@bingox/ui/icons/close'
+import { IconSlot } from './icon-slot'
 import type { Tone } from './data'
 
 export interface OverlayProps {
@@ -111,7 +116,7 @@ export function Dialog(p: OverlayProps & { draggable?: boolean; fullscreen?: boo
             aria-label={p.closeLabel ?? local('关闭', 'Close')}
             onClick={() => p.onUpdateOpen(false)}
           >
-            <Icon name="close" />
+            <CloseIcon />
           </button>
         </header>
         {p.children}
@@ -157,7 +162,7 @@ export function Drawer(
             aria-label={p.closeLabel ?? local('关闭', 'Close')}
             onClick={() => p.onUpdateOpen(false)}
           >
-            <Icon name="close" />
+            <CloseIcon />
           </button>
         </header>
         {p.children}
@@ -167,10 +172,10 @@ export function Drawer(
   )
 }
 
-export function Message(p: { tone?: Tone; children?: Child; icon?: IconName }) {
+export function Message(p: { tone?: Tone; children?: Child; icon?: IconSource }) {
   return (
     <span role="status" class={'bx-msg bx-tone-' + (p.tone ?? 'success')}>
-      <Icon name={!p.tone || p.tone === 'success' ? 'success' : 'info'} />
+      <IconSlot source={p.icon ?? (!p.tone || p.tone === 'success' ? SuccessIcon : InfoIcon)} />
       {p.children}
     </span>
   )
@@ -179,14 +184,14 @@ export function Message(p: { tone?: Tone; children?: Child; icon?: IconName }) {
 export function Notification(p: {
   title: string
   children?: Child
-  icon?: IconName
+  icon?: IconSource
   onClose?: () => void
   closeLabel?: string
 }) {
   const local = useText()
   return (
     <section role="status" class="bx-note">
-      <Icon name={p.icon ?? 'bell'} />
+      <IconSlot source={p.icon ?? BellIcon} />
       <div>
         <strong>{p.title}</strong>
         {p.children}
@@ -197,7 +202,7 @@ export function Notification(p: {
           aria-label={p.closeLabel ?? local('关闭', 'Close')}
           onClick={p.onClose}
         >
-          <Icon name="close" size={16} />
+          <CloseIcon size={16} />
         </button>
       )}
     </section>

@@ -705,16 +705,21 @@ export function UserPickerExample() {
 
 export function UserPickerAllExample() {
   return (
-    <Form>
+    <Form layout="inline">
       <UserPicker
+        name="creator"
+        label={t('创建人', 'Created by')}
+        searchable={false}
         options={[
           { value: 'alex', label: t('林知夏', 'Alex') },
           { value: 'maya', label: t('陈思远', 'Maya') },
           { value: 'ken', label: t('吴明月', 'Ken') },
         ]}
         all={t('全部用户', 'All users')}
-        defaultValue="alex"
       />
+      <Button type="reset" variant="default">
+        {t('重置', 'Reset')}
+      </Button>
     </Form>
   )
 }
@@ -896,16 +901,20 @@ export function RolePickerMinimumExample() {
 
 export function RolePickerFilterExample() {
   return (
-    <Form>
+    <Form layout="inline">
       <RolePicker
+        name="roles"
         options={[
           { value: 'sales', label: t('业务员', 'Sales') },
           { value: 'review', label: t('审核员', 'Reviewer') },
-          { value: 'stock', label: t('仓管员', 'Stock clerk') },
+          { value: 'stock', label: t('跨区域仓储与配送管理员', 'Regional warehouse and delivery manager') },
         ]}
         searchable
         placeholder={t('查找角色', 'Find roles')}
       />
+      <Button type="reset" variant="default">
+        {t('重置', 'Reset')}
+      </Button>
     </Form>
   )
 }

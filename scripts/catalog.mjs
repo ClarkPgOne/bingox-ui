@@ -1,3 +1,5 @@
+import { paths } from '../lib/icon-paths.js'
+import { iconComponentName, iconImportLine } from '../src/site/icon-import.ts'
 import { propDetails } from '../src/site/api.ts'
 import { snippet } from '../src/site/snippet.ts'
 import { mkdirSync, readFileSync, writeFileSync, copyFileSync, readdirSync } from 'node:fs'
@@ -10,6 +12,7 @@ writeFileSync(
   'lib/QR-LICENSE.txt',
   read('LICENSE').replace('2026 ClarkPgOne', '2009 Kazuhiko Arase'),
 )
+copyFileSync('public/lucide-LICENSE.txt', 'lib/lucide-LICENSE.txt')
 const entries = JSON.parse(read('src/site/entries.json'))
 const blockGroups = JSON.parse(read('src/site/block-catalog.json'))
 const sources = [
@@ -78,6 +81,11 @@ function usage(name) {
   return { zh, en }
 }
 
+const iconKeys = new Map(Object.keys(paths).map((key) => [iconComponentName(key), key]))
+const directImport = (tag) => iconImportLine(iconKeys.get(tag))
+const sampleModules = new Map()
+const uiTags = new Set(['For', ...api.map((item) => item.name)])
+
 function exampleFor(name) {
   const demo = examples.find((s) => ts.isFunctionDeclaration(s) && s.name.text === name + 'Example')
   if (!demo) throw new Error('Missing example for ' + name)
@@ -85,21 +93,28 @@ function exampleFor(name) {
   function visit(node) {
     if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
       const tag = node.tagName.getText()
-      if (/^[A-Z]/.test(tag)) used.add(tag)
+      // Local JSX tags (e.g. a glyph in a map callback) need no import.
+      if (uiTags.has(tag)) used.add(tag)
     }
+    // An imported icon can be a JSX tag, a prop, or a value in nested item data.
+    if (ts.isIdentifier(node) && iconKeys.has(node.text)) used.add(node.text)
     ts.forEachChild(node, visit)
   }
   if (demo.getText().includes('createToasts(')) used.add('createToasts')
+  if (demo.getText().includes('searchIcons(')) used.add('searchIcons')
   visit(demo)
   const framework = used.delete('For') ? "import { For } from 'bingox'\n" : ''
-  return (
-    'import { ' +
-    [...used].join(', ') +
-    " } from '@bingox/ui'\nimport '@bingox/ui/style.css'\n" +
-    framework +
-    '\n' +
-    demo.getText()
-  )
+  const icons = [...used].filter((tag) => iconKeys.has(tag))
+  for (const tag of icons) used.delete(tag)
+  const body = demo.getText()
+  sampleModules.set(name, { used, icons, framework, body })
+  // Show a dedicated subpath for one fixed icon and a named import for a set.
+  const lines = []
+  if (used.size) lines.push('import { ' + [...used].join(', ') + " } from '@bingox/ui'")
+  if (icons.length === 1) lines.push(directImport(icons[0]))
+  if (icons.length > 1) lines.push('import { ' + icons.join(', ') + " } from '@bingox/ui/icons'")
+  lines.push("import '@bingox/ui/style.css'")
+  return lines.join('\n') + '\n' + framework + '\n' + body
 }
 const components = await Promise.all(
   entries.map(async (entry) => {
@@ -117,15 +132,20 @@ const components = await Promise.all(
         resolveDir: process.cwd(),
       },
       format: 'esm',
+      // Count only the initial ESM graph. Optional QR and name lookups load on use.
+      splitting: true,
+      outdir: 'size-check',
       external: ['bingox'],
       bundle: true,
       minify: true,
       write: false,
     })
+    const main = outputFiles.find((file) => file.path.endsWith('/stdin.js'))
+    if (!main) throw new Error('Missing ESM entry for ' + entry.name)
     return {
       ...entry,
       params,
-      gzipBytes: gzipSync(outputFiles[0].contents).length,
+      gzipBytes: gzipSync(main.contents).length,
       usage: usage(entry.name),
       example: exampleFor(entry.name),
       variants: (variants[entry.name] ?? []).map(([suffix, zh, en]) => ({
@@ -142,10 +162,24 @@ const components = await Promise.all(
     }
   }),
 )
+// Keep the complete union on Icon.name and reference it from other component props.
+const iconNames = components
+  .find((c) => c.name === 'Icon')
+  .params.find((p) => p.name === 'name').type
 for (const item of components) {
+  if (item.name !== 'Icon')
+    for (const param of item.params) param.type = param.type.replaceAll(iconNames, 'IconName')
   const slugs = item.variants.map((v) => v.slug)
   if (slugs.includes('') || new Set(slugs).size !== slugs.length)
     throw new Error('Invalid example URL for ' + item.name)
+}
+// A subpath gives dependency prebundlers an explicit list of used exports.
+// Re-exporting keeps provider context and the name cache shared with the root.
+mkdirSync('lib/components', { recursive: true })
+for (const { name } of components) {
+  const source = 'export { ' + name + ', ' + name + " as default } from '../index.js'\n"
+  writeFileSync('lib/components/' + name + '.js', source)
+  writeFileSync('lib/components/' + name + '.d.ts', source)
 }
 const meta = { name: '@bingox/ui', version: JSON.parse(read('package.json')).version, components }
 // Bundle each TSX template once, but keep both localized examples in the public API.
@@ -158,7 +192,10 @@ const sourcesByName = Object.fromEntries(
 writeFileSync('generated/sources.json', JSON.stringify(sourcesByName))
 writeFileSync(
   'generated/catalog.json',
-  JSON.stringify(meta, (key, value) => (key === 'example' ? undefined : value)),
+  JSON.stringify(meta, (key, value) => {
+    if (key === 'example') return undefined
+    return key === 'type' && value === iconNames ? 'IconName' : value
+  }),
 )
 const localize = (key, value) =>
   key === 'example' ? { zh: snippet(value, 'zh'), en: snippet(value, 'en') } : value
@@ -170,7 +207,6 @@ const manifest = {
   })),
 }
 writeFileSync('lib/components.json', JSON.stringify(manifest, localize, 2) + '\n')
-copyFileSync('lib/components.json', 'public/components.json')
 copyFileSync('src/ui/style.css', 'lib/style.css')
 console.log('Generated examples and declarations for ' + components.length + ' components')
 
@@ -179,18 +215,21 @@ console.log('Generated examples and declarations for ' + components.length + ' c
 mkdirSync('generated/pages', { recursive: true })
 function moduleText(list, root) {
   const used = new Set()
-  const framework = new Set()
-  const bodies = list.map(({ example }) => {
-    const [, names, extra, body] = example.match(
-      /^import \{ (.*?) \} from .*?\n.*?\n((?:import .*?\n)*)\n([^]*)$/,
-    )
-    if (extra) framework.add(extra)
-    names
-      .split(', ')
-      .filter(Boolean)
-      .forEach((n) => used.add(n))
+  const imports = new Set()
+  const bodies = list.map(({ name }) => {
+    const { used: names, icons, framework, body } = sampleModules.get(name)
+    for (const tag of names) used.add(tag)
+    if (framework) imports.add(framework)
+    // Import shared icons only once, even when examples mix named and direct imports.
+    for (const tag of icons) imports.add(directImport(tag) + '\n')
     return body
   })
+  // Keep the search catalog in the lazy icon example module.
+  if (used.has('searchIcons')) {
+    used.delete('searchIcons')
+    used.delete('Icon')
+    imports.add("import { Icon, searchIcons } from '@bingox/ui'\n")
+  }
   return (
     "import {t} from '" +
     root +
@@ -199,7 +238,7 @@ function moduleText(list, root) {
     "} from '" +
     root +
     "src/ui'\n" +
-    [...framework].join('') +
+    [...imports].join('') +
     bodies.join('\n')
   )
 }
@@ -236,7 +275,7 @@ for (const c of components) {
       if (type === 'boolean') knobs[name] = ['true', 'false']
       else if (type === 'Tone')
         knobs[name] = ['primary', 'success', 'warning', 'danger', 'neutral', 'info']
-      else if (name === 'icon' && type.includes('"search"'))
+      else if (name === 'icon' && type === 'IconSource')
         knobs[name] = ['search', 'check', 'edit', 'info', 'star', 'heart']
       else if (
         type === 'number' &&
@@ -309,7 +348,10 @@ for (const group of blockGroups) {
       throw new Error('Invalid block metadata: ' + b.name)
     const key = b.name + 'Block'
     const raw = blockSources[key]
-    b.components = raw.match(/^import \{ (.*?) \}/)[1].split(', ')
+    const { used, icons } = sampleModules.get(key)
+    b.components = [...used]
+    b.icons = icons.map((tag) => iconKeys.get(tag))
+    if (icons.length && !used.has('Icon')) b.components.push('Icon')
     if (b.components.some((name) => !entries.some((e) => e.name === name)))
       throw new Error('Unknown component in ' + key)
     if (/\bt\(/.test(snippet(raw, 'en'))) throw new Error('Untranslated block ' + key)
@@ -319,7 +361,7 @@ for (const group of blockGroups) {
   writeFileSync(
     'generated/blocks/' + group.id + '.tsx',
     moduleText(
-      Object.values(code).map((example) => ({ example })),
+      Object.keys(code).map((name) => ({ name })),
       '../../',
     ) +
       '\nexport const sources=' +
@@ -331,6 +373,6 @@ writeFileSync('generated/blocks.json', JSON.stringify(blockSources))
 writeFileSync('generated/block-index.json', JSON.stringify(blockGroups))
 // The main documentation site imports this catalog for its own search.
 writeFileSync(
-  'public/blocks.json',
+  'generated/site-blocks.json',
   JSON.stringify({ version: meta.version, groups: blockGroups }) + '\n',
 )

@@ -8,7 +8,6 @@ import {
   ConfigProvider,
   Dropdown,
   Grid,
-  Icon,
   Input,
   List,
   Menu,
@@ -23,6 +22,14 @@ import {
   Tag,
   Typography,
 } from '../../ui'
+import {
+  FolderIcon,
+  GridIcon,
+  HomeIcon,
+  ListIcon,
+  SearchIcon,
+  SettingsIcon,
+} from '@bingox/ui/icons'
 import { t } from '../state'
 
 export function MenuHorizontalExample() {
@@ -33,7 +40,7 @@ export function MenuIconsExample() {
   return (
     <Menu
       items={[t('首页', 'Home'), t('文件', 'Files'), t('设置', 'Settings')]}
-      icons={['home', 'folder', 'settings']}
+      icons={[HomeIcon, FolderIcon, SettingsIcon]}
     />
   )
 }
@@ -61,7 +68,7 @@ export function MenuFilterExample() {
         gridTemplateColumns: 'minmax(0,1fr)',
       }}
     >
-      <Input icon="search" placeholder="UI" clearable bind:value={q} />
+      <Input icon={SearchIcon} placeholder="UI" clearable bind:value={q} />
       <Menu items={items.filter((x) => x.toLowerCase().includes(q.toLowerCase()))} />
       {!items.some((x) => x.toLowerCase().includes(q.toLowerCase())) && (
         <Typography variant="muted">{t('没有匹配项', 'No matches')}</Typography>
@@ -298,8 +305,8 @@ export function SegmentedIconsExample() {
     <Segmented
       label={t('视图', 'View')}
       options={[
-        { label: t('列表', 'List'), value: 'list', icon: 'list' },
-        { label: t('网格', 'Grid'), value: 'grid', icon: 'grid' },
+        { label: t('列表', 'List'), value: 'list', icon: ListIcon },
+        { label: t('网格', 'Grid'), value: 'grid', icon: GridIcon },
       ]}
     />
   )
@@ -491,7 +498,7 @@ export function AnchorPanelExample() {
               background: i % 2 ? 'var(--bx-low)' : 'var(--bx-surface)',
             }}
           >
-            <Icon name="folder" /> {item.label}
+            <FolderIcon /> {item.label}
           </section>
         ))}
       </div>
@@ -544,7 +551,7 @@ export function AnchorTrackingExample() {
               background: i % 2 ? 'var(--bx-low)' : 'var(--bx-surface)',
             }}
           >
-            <Icon name="folder" /> {item.label}
+            <FolderIcon /> {item.label}
           </section>
         ))}
       </div>
@@ -587,7 +594,7 @@ export function AnchorToggleExample() {
               background: i % 2 ? 'var(--bx-low)' : 'var(--bx-surface)',
             }}
           >
-            <Icon name="folder" /> {item.label}
+            <FolderIcon /> {item.label}
           </section>
         ))}
       </div>
@@ -634,7 +641,7 @@ export function AnchorDynamicExample() {
               background: i % 2 ? 'var(--bx-low)' : 'var(--bx-surface)',
             }}
           >
-            <Icon name="folder" /> {item.label}
+            <FolderIcon /> {item.label}
           </section>
         ))}
       </div>
@@ -675,7 +682,7 @@ export function AnchorCombinedExample() {
               background: i % 2 ? 'var(--bx-low)' : 'var(--bx-surface)',
             }}
           >
-            <Icon name="folder" /> {item.label}
+            <FolderIcon /> {item.label}
           </section>
         ))}
       </div>
@@ -997,7 +1004,7 @@ export function PageHeaderSearchExample() {
     >
       <PageHeader title={t('项目', 'Projects')}>
         <div style={{ maxWidth: '132px' }}>
-          <Input icon="search" size="sm" clearable placeholder={t('搜索', 'Find')} bind:value={q} />
+          <Input icon={SearchIcon} size="sm" clearable placeholder={t('搜索', 'Find')} bind:value={q} />
         </div>
       </PageHeader>
       <List

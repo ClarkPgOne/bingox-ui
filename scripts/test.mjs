@@ -1,3 +1,4 @@
+import { testIcons } from './test-icons.mjs'
 import { testWorkflows } from './test-workflows.mjs'
 import { testModels } from './test-model.mjs'
 import { testInteractions } from './test-interactions.mjs'
@@ -81,14 +82,30 @@ try {
         )
       }
       const visit = async (slug) => {
-        await page.goto(base + '#/' + slug)
+        const url = base + (slug ? slug + '/' : '')
+        const response = await page.goto(url)
+        // Firefox can revalidate cached HTML on a repeat visit. Verify an
+        // uncached request to the same route still serves the full document.
+        if (response.status() === 304) {
+          const fresh = await page.request.get(url, { maxRedirects: 0 })
+          assert.equal(fresh.status(), 200, slug)
+          assert.match(fresh.headers()['content-type'], /text\/html/)
+          await fresh.dispose()
+        } else {
+          assert.equal(response.status(), 200, slug)
+        }
+        await page.waitForSelector('main#content')
         await page.waitForFunction(
           (expected) => document.title.startsWith(expected),
           slug.split('/')[1]
             ? components.find((x) => x.name.toLowerCase() === slug.split('/')[1]).name
             : '',
         )
-        if (slug.startsWith('components/')) await page.waitForSelector('.sample')
+        if (slug.startsWith('components/')) {
+          await page.locator('.sample').first().waitFor().catch((error) => {
+            throw new Error('Missing interactive examples at ' + slug, { cause: error })
+          })
+        }
         await page.waitForTimeout(40)
       }
       const checkWidth = async () => {
@@ -524,6 +541,8 @@ try {
       await testMore(page, visit)
       await testReview(page, visit)
       await testWorkflows(page, visit)
+      await testIcons(page, visit)
+      console.log(engine.name(), 'icon library, search, categories and copying OK')
       console.log(
         engine.name(),
         'record tables, forms, parameter editor, blocks and accessibility OK',
@@ -547,7 +566,13 @@ try {
         await visit('components/' + item.name.toLowerCase())
         assert.equal(await page.locator('.api tbody tr').count(), item.params.length, item.name)
         const examples = [item, ...item.variants]
-        assert.equal(await page.locator('.contents a').count(), examples.length + 3, item.name)
+        const iconLink = page.locator('.contents a[data-target="icons"]')
+        assert.equal(await iconLink.count(), item.name === 'Icon' ? 1 : 0, item.name)
+        assert.equal(
+          await page.locator('.contents a:not([data-target="icons"])').count(),
+          examples.length + 3,
+          item.name,
+        )
         assert.equal(await page.locator('.sample .code pre:visible').count(), 0, item.name)
         if (item.name === 'Input')
           await page.locator('#example-basic .stage input').fill('BingoX'.repeat(24))

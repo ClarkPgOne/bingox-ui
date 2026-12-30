@@ -6,7 +6,6 @@ import {
   Drawer,
   Empty,
   Form,
-  Icon,
   Input,
   Popconfirm,
   Popover,
@@ -16,6 +15,7 @@ import {
   Switch,
   Tooltip,
 } from '../../ui'
+import { BellIcon, CloseIcon, ExpandIcon, FileIcon, ResetIcon } from '@bingox/ui/icons'
 import { t } from '../state'
 
 // The small window is a single trigger. Only the expanded panel takes over focus.
@@ -38,7 +38,7 @@ export function DialogPreview() {
         <span class="window-surface">
           <strong>
             {title}
-            <Icon name="expand" size={13} />
+            <ExpandIcon size={13} />
           </strong>
           <span>{name}</span>
         </span>
@@ -81,7 +81,7 @@ export function DrawerPreview() {
         <span class="window-surface">
           <strong>
             {title}
-            <Icon name="expand" size={13} />
+            <ExpandIcon size={13} />
           </strong>
           <span>
             {notify}
@@ -95,10 +95,10 @@ export function DrawerPreview() {
       </button>
       <Drawer title={title} bind:open={open} closeLabel={t('关闭', 'Close')}>
         <div class="preview-settings">
-          <Switch bind:value={alerts} icon="bell">
+          <Switch bind:value={alerts} icon={BellIcon}>
             {notify}
           </Switch>
-          <Switch bind:value={saves} icon="file">
+          <Switch bind:value={saves} icon={FileIcon}>
             {save}
           </Switch>
         </div>
@@ -148,7 +148,7 @@ export function PopoverPreview() {
             type="button"
             onClick={(e) => dismiss(e, () => (initial = false))}
           >
-            <Icon name="close" size={14} />
+            <CloseIcon size={14} />
           </button>
         </div>
       ) : null}
@@ -203,7 +203,7 @@ export function PopconfirmPreview() {
       ) : done ? (
         <Button
           variant="soft"
-          icon="reset"
+          icon={ResetIcon}
           onClick={(e) =>
             dismiss(e, () => {
               done = false

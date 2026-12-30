@@ -34,6 +34,23 @@ import {
   Typography,
   Upload,
 } from '../../ui'
+import {
+  BellIcon,
+  BookIcon,
+  ClockIcon,
+  CompassIcon,
+  DownloadIcon,
+  EditIcon,
+  ExternalIcon,
+  FileIcon,
+  FolderIcon,
+  MailIcon,
+  MessageIcon,
+  PlusIcon,
+  StarIcon,
+  UploadIcon,
+  WarningIcon,
+} from '@bingox/ui/icons'
 import { t } from '../state'
 
 export function DialogGuardExample() {
@@ -248,7 +265,7 @@ export function DrawerDraftExample() {
       <Button
         variant="default"
         size="sm"
-        icon="edit"
+        icon={EditIcon}
         label={t('编辑', 'Edit')}
         onClick={() => {
           draft = v
@@ -400,14 +417,14 @@ export function MessageCountExample() {
     <Space vertical>
       <Button
         size="sm"
-        icon="plus"
+        icon={PlusIcon}
         onClick={() => {
           n++
         }}
       >
         {t('新增', 'Add')}
       </Button>
-      <Message icon="file" tone="info">
+      <Message icon={FileIcon} tone="info">
         {t('文件数', 'Files ')} {n}
       </Message>
     </Space>
@@ -436,7 +453,7 @@ export function MessageValidationExample() {
 
 export function NotificationPersistentExample() {
   return (
-    <Notification title={t('维护安排', 'Maintenance')} icon="clock">
+    <Notification title={t('维护安排', 'Maintenance')} icon={ClockIcon}>
       22:00 – 23:00
     </Notification>
   )
@@ -488,7 +505,7 @@ export function NotificationTaskExample() {
       }}
     >
       <Notification
-        icon="upload"
+        icon={UploadIcon}
         title={n === 100 ? t('上传完成', 'Complete') : t('正在上传', 'Uploading')}
       >
         <Progress label={t('上传', 'Upload')} value={n} />
@@ -508,7 +525,7 @@ export function NotificationTaskExample() {
 
 export function NotificationRichExample() {
   return (
-    <Notification title={t('收到评论', 'New comment')} icon="message">
+    <Notification title={t('收到评论', 'New comment')} icon={MessageIcon}>
       <Space>
         <Avatar size={24} name="Jo" />
         Jo · {t('设计已更新', 'Updated design')}
@@ -664,7 +681,7 @@ export function LoadingDelayedExample() {
 export function TooltipIconsExample() {
   return (
     <Tooltip
-      icon="download"
+      icon={DownloadIcon}
       label={t('导出', 'Export')}
       text={t('下载当前视图中的记录', 'Download the visible rows')}
     />
@@ -733,7 +750,7 @@ export function PopoverPlacementExample() {
 
 export function PopoverCopyExample() {
   return (
-    <Popover label={t('分享', 'Share')} icon="external" title={t('项目编号', 'Project ID')}>
+    <Popover label={t('分享', 'Share')} icon={ExternalIcon} title={t('项目编号', 'Project ID')}>
       <Space>
         <code>BX-1008</code>
         <CopyButton text="BX-1008" iconOnly />
@@ -747,7 +764,7 @@ export function PopoverEditExample() {
   return (
     <Space vertical>
       <Statistic title={t('数量', 'Quantity')} value={n} />
-      <Popover label={t('修改', 'Edit')} icon="edit">
+      <Popover label={t('修改', 'Edit')} icon={EditIcon}>
         <InputNumber min={1} max={10} bind:value={n} />
       </Popover>
     </Space>
@@ -936,7 +953,7 @@ export function AlertActionExample() {
 
 export function AlertBannerExample() {
   return (
-    <Alert banner title={t('新版已发布', 'Release available')} icon="bell" tone="info">
+    <Alert banner title={t('新版已发布', 'Release available')} icon={BellIcon} tone="info">
       <Link href="#/guide">{t('查看更新指南', 'View guide')}</Link>
     </Alert>
   )
@@ -1029,7 +1046,7 @@ export function ResultWarningExample() {
 
 export function ResultMissingExample() {
   return (
-    <Result title="404" icon="compass" tone="neutral" detail={t('未找到页面', 'Page not found')}>
+    <Result title="404" icon={CompassIcon} tone="neutral" detail={t('未找到页面', 'Page not found')}>
       <Link href="#/">{t('回到组件总览', 'Component overview')}</Link>
     </Result>
   )
@@ -1277,7 +1294,7 @@ export function EmptyFilterExample() {
     >
       <Switch bind:value={filter}>{t('只看收藏', 'Favorites only')}</Switch>
       {filter ? (
-        <Empty icon="star" title={t('还没有收藏', 'No favorites')}>
+        <Empty icon={StarIcon} title={t('还没有收藏', 'No favorites')}>
           <Button
             size="sm"
             variant="link"
@@ -1302,7 +1319,7 @@ export function EmptyOfflineExample() {
       {online ? (
         <Tag tone="success">{t('已连接', 'Connected')}</Tag>
       ) : (
-        <Empty title={t('连接不可用', 'Connection unavailable')} icon="warning">
+        <Empty title={t('连接不可用', 'Connection unavailable')} icon={WarningIcon}>
           <Button
             variant="default"
             size="sm"
@@ -1333,7 +1350,7 @@ export function EmptyFolderExample() {
       {files.length ? (
         <FileCard name={files[0].name} bytes={files[0].size} />
       ) : (
-        <Empty icon="folder" title={t('文件夹为空', 'Empty folder')} />
+        <Empty icon={FolderIcon} title={t('文件夹为空', 'Empty folder')} />
       )}
       <Upload
         onFiles={(v) => {
@@ -1358,7 +1375,7 @@ export function EmptyInboxExample() {
           BingoX UI
         </Notification>
       ) : (
-        <Empty icon="mail" title={t('已全部处理', 'Inbox zero')} />
+        <Empty icon={MailIcon} title={t('已全部处理', 'Inbox zero')} />
       )}
     </div>
   )
@@ -1367,7 +1384,7 @@ export function EmptyInboxExample() {
 export function EmptyGuideExample() {
   return (
     <Empty
-      icon="book"
+      icon={BookIcon}
       title={t('还没有示例', 'No examples yet')}
       detail={t('从安装组件库开始', 'Start by installing the library')}
     >

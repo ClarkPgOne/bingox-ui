@@ -1,8 +1,11 @@
 {
-  "Button": ["点击添加累加计数，重置按钮可将计数归零。", "Add to the counter or reset it to zero."],
+  "Button": [
+    "把 PlusIcon 传给 icon。点击「添加」累加计数，点击「重置」归零。",
+    "Pass PlusIcon to icon. Add to the counter or reset it to zero."
+  ],
   "ButtonStates": [
-    "导出期间显示加载图标并阻止重复点击。",
-    "Export once and disable repeat clicks while it runs."
+    "导出时阻止重复点击。完成后，图标按名称从 download 切换到 check。",
+    "Export once. The button blocks repeat clicks, then switches from download to check by name."
   ],
   "ButtonDemo1": [
     "点击任一按钮，下方会显示对应的 variant 值。",
@@ -17,31 +20,37 @@
     "Compare the three heights and click a button to see its size value."
   ],
   "ButtonDemo4": [
-    "添加一页，按页码查找或切到下一页。下载按钮会把当前页码保存为文本文件。",
-    "Add a page, find a page by number or go to the next one. Download saves the current page number as a text file."
+    "一次引入多个图标，使用 iconPosition 调整箭头位置。点击下载可保存当前页码。",
+    "Import multiple icons together and position the arrow with iconPosition. Download saves the current page number."
   ],
   "ButtonDemo5": [
     "点击两个通栏按钮，在邮箱和手机号码输入框之间切换。",
     "Use the full-width buttons to switch between email and phone number fields."
   ],
   "ButtonDemo6": [
-    "点击按钮切换收藏状态，同时更新图标和文字。",
-    "Toggle the saved state, icon and label together."
+    "点击切换收藏状态。图标随状态在星标和对勾之间切换，使用动态名称。",
+    "Toggle the saved state. A dynamic name switches between a star and a check mark."
   ],
   "ButtonDemo7": [
     "第一次点击请求确认，移除后仍可撤销。",
     "Confirm on the second click, then try undoing the action."
   ],
   "Icon": [
-    "常用操作图标沿用同一套线条和尺寸。",
-    "Common actions share a consistent stroke and size."
+    "从 @bingox/ui/icons 一次引入这 5 个图标，打包时可移除其余图标。",
+    "Import these five icons from @bingox/ui/icons so tree shaking can remove the rest."
   ],
   "IconDemo1": [
-    "比较同一图标的五种尺寸，为其提供读屏名称。",
-    "Render one labeled icon at five sizes."
+    "单独引入 CompassIcon，用 size 设置尺寸，用 label 提供读屏名称。",
+    "Import CompassIcon directly. Set its size and give it a screen reader label."
   ],
-  "IconDemo2": ["点击切换图标，同步改变视图名称。", "Toggle the icon and its view label together."],
-  "IconDemo3": ["在状态标签中配合图标和文字传递含义。", "Pair an icon with each status label."],
+  "IconDemo2": [
+    "点击按钮在网格和列表之间切换。Icon 的 name 和视图名称同步更新。",
+    "Click to switch views. The name prop on Icon changes between grid and list along with the view label."
+  ],
+  "IconDemo3": [
+    "按需引入时钟、对勾和警告图标，用文字和颜色区分三种状态。",
+    "Import only ClockIcon, CheckIcon and WarningIcon. Pair each with text and color to communicate status."
+  ],
   "Typography": ["用标题、正文和代码区分三类信息。", "Compare a heading, body text and code."],
   "TypographyDemo1": [
     "用次要文字弱化发布时间，突出更新内容。",
@@ -204,7 +213,7 @@
     "编辑输入框，实时替换水印文字。",
     "Edit the field to update the watermark immediately."
   ],
-  "Input": ["输入姓名，下方的问候语会同步变化。", "Type a name to update the greeting below."],
+  "Input": ["将 UserIcon 传给 icon 即可同步显示。输入姓名，查看问候语变化。", "Pass UserIcon to icon for immediate display. Type a name to update the greeting."],
   "InputDemo1": [
     "比较默认、填充和无边框三种输入样式。",
     "Compare outlined, filled and borderless fields."
@@ -214,8 +223,8 @@
     "Compare three field heights for toolbars and forms."
   ],
   "InputDemo3": [
-    "输入关键词筛选项目，点击清空恢复全部结果。",
-    "Filter projects by keyword and clear to restore the list."
+    "将 SearchIcon 传给 icon。输入关键词筛选项目，点击清空恢复全部结果。",
+    "Pass SearchIcon to icon. Type to filter projects and clear to restore all results."
   ],
   "InputDemo4": [
     "点击眼睛图标在明文和掩码之间切换。",
@@ -586,8 +595,8 @@
   "CarouselDemo3": ["从轮播容器外部切换当前项。", "Change slides from outside the carousel."],
   "Calendar": ["用左右箭头切换月份，点击日期选中。", "Navigate months and select a date."],
   "CalendarWeek": [
-    "每次显示一周，日期会同步到下方。",
-    "Browse one week at a time and see the selected date."
+    "每次显示一周。聚焦日期后按 Page Up 或 Page Down 切换前后周。",
+    "Focus a date and press Page Up or Page Down to move by a week."
   ],
   "CalendarDemo2": ["通过日期下方的圆点标记重要日子。", "Mark important days with small dots."],
   "CalendarDemo3": [
@@ -842,7 +851,10 @@
     "在右侧菜单切换文件格式，左侧按钮会按当前格式生成文件名。",
     "Choose a format on the right, then use the left button to generate the file name."
   ],
-  "Segmented": ["使用图标和文字在两种布局之间切换。", "Switch between labeled views with icons."],
+  "Segmented": [
+    "为两个选项分别传入 ListIcon 和 GridIcon，点击切换布局。",
+    "Assign ListIcon and GridIcon to the options and click to switch layouts."
+  ],
   "SegmentedDemo2": [
     "让日、周、月三个选项平分可用宽度。",
     "Distribute day, week and month evenly across the row."
@@ -1503,20 +1515,20 @@
     "Change form density while keeping current input and selection values."
   ],
   "IconColor": [
-    "图标与文字继承相同的主题色，试试深色预览。",
-    "Switch themes to see icons inherit their text color."
+    "只引入一个 StarIcon，复用它来展示三种文字颜色。",
+    "Import StarIcon once and reuse it with three different text colors."
   ],
   "IconFavorite": [
-    "点击按钮切换图标和可访问名称。",
-    "Toggle both the glyph and the accessible name."
+    "点击收藏或取消收藏，Icon 根据收藏状态切换加号和对勾。",
+    "Toggle the saved state to switch the icon between plus and check."
   ],
   "IconPicker": [
-    "搜索英文图标名，点击图标复制名称。",
-    "Filter by name and copy a matching icon name."
+    "输入框使用固定的 SearchIcon，前 8 个搜索结果按名称显示图标。点击按钮复制名称。",
+    "The field uses a fixed SearchIcon. Render the first eight matches by name and click to copy a name."
   ],
   "IconScale": [
-    "拖动滑块观察同一笔画在不同尺寸下的效果。",
-    "Resize the icon and compare stroke scaling."
+    "拖动滑块调整 CompassIcon 的 size。图形始终相同，只需引入一次。",
+    "Drag the slider to change the size of a single CompassIcon. The icon itself stays the same."
   ],
   "TypographyTone": [
     "配合文字区分结果，避免只靠颜色传达状态。",
@@ -2223,8 +2235,8 @@
     "Change the existing status when local work finishes."
   ],
   "MessageCount": [
-    "连续点击时合并计数，避免重复渲染消息。",
-    "Combine repeated actions into one counter."
+    "使用 FileIcon 标记文件消息。连续点击「新增」更新同一条消息的计数。",
+    "Use FileIcon for the file message. Add files to update the count in the same message."
   ],
   "MessageValidation": [
     "输入有效邮箱格式后切换反馈。",
@@ -2247,8 +2259,8 @@
     "Show the sender and a short summary."
   ],
   "NotificationRead": [
-    "将通知标记为已读后保留原始内容。",
-    "Acknowledge the notice while retaining the text."
+    "点击标记已读，铃铛会切换为对勾，通知内容保留。",
+    "Mark the notification as read to switch the bell to a check mark and keep the message."
   ],
   "LoadingInline": [
     "将小尺寸指示器与简短状态放在一行。",
@@ -2365,7 +2377,10 @@
     "Guide first-time visitors to relevant documentation."
   ],
   "MenuHorizontal": ["小屏宽度不足时自动换行。", "Wrap horizontal items when space is limited."],
-  "MenuIcons": ["为每个菜单项配对一个语义图标。", "Pair each destination with a distinct icon."],
+  "MenuIcons": [
+    "按菜单顺序把图标组件放入 icons 数组，点击菜单项切换选中状态。",
+    "Pass imported components in the icons array in menu order. Click an item to select it."
+  ],
   "MenuDisabled": [
     "启用并选中 Motion，再将它禁用。当前项会回到第一个可用入口。",
     "Enable and select Motion, then disable it. The first available item becomes current."
@@ -2828,8 +2843,8 @@
   ],
   "ButtonColorChoices": ["用颜色区分常用操作和风险操作。", "Choose a color based on the action."],
   "ButtonDelayedSpinner": [
-    "操作立即禁用，等待 300 毫秒后再显示加载图标。",
-    "Disable immediately and reveal the icon after 300 ms."
+    "点击后立即禁用按钮，300 毫秒后用 loadingIcon 显示按需引入的 UploadIcon。",
+    "Disable the button immediately and show the imported UploadIcon via loadingIcon after 300 ms."
   ],
   "ButtonExtendedSizes": [
     "比较特小按钮和醒目的大按钮。",
@@ -2900,8 +2915,8 @@
     "Choose both stops to produce a CSS gradient."
   ],
   "UploadPasteAndValidate": [
-    "聚焦后粘贴图片，拒绝超过 2 MB 的文件，最多三张。",
-    "Focus and paste images. Allow up to three files smaller than 2 MB each."
+    "选择或粘贴图片，每张小于 2 MB，最多三张。混合批次会保留合格图片并提示跳过的文件。",
+    "Choose or paste up to three images under 2 MB each. Mixed batches keep valid images and report skipped files."
   ],
   "UploadControlledFiles": [
     "由父组件管理文件并一键清空。",
@@ -2912,8 +2927,8 @@
     "Search full paths and select multiple leaves."
   ],
   "CascaderLoadOnDemand": [
-    "选择父节点后再加载子项。",
-    "Load children after selecting their parent."
+    "选择父节点后加载子项，加载期间暂停表单提交，失败后可重试。",
+    "Load children after selecting a parent. Submission waits for the lookup to succeed. Retry on failure."
   ],
   "DialogDraggableWindow": [
     "拖动标题栏移动对话框，按确认关闭。",
@@ -3008,7 +3023,7 @@
   "PermissionTreeReset": ["修改操作后重置至初始选项。", "Restore the original actions after editing."],
   "PermissionTreeRequired": ["取消所有选择后尝试提交。", "Clear the group and submit to see validation."],
   "UserPicker": ["搜索成员，选中后在字段中显示姓名。", "Filter the list and choose a name."],
-  "UserPickerAll": ["通过空值选项恢复全员范围。", "Choose the empty value to include everyone."],
+  "UserPickerAll": ["按创建人筛选，点重置或选择“全部用户”恢复全部范围。", "Filter by creator. Reset or choose All users to include everyone."],
   "UserPickerTeam": ["添加或移除项目成员。", "Add or remove people from a team."],
   "UserPickerSame": ["给同名成员增加部门信息。", "Use a department to distinguish identical names."],
   "UserPickerLocked": ["停用成员在列表中仍然可见。", "Keep an unavailable member visible in the list."],
@@ -3020,7 +3035,7 @@
   "RolePickerMax": ["选择两个角色后，其他未选项会禁用。", "After two selections the remaining option becomes unavailable."],
   "RolePickerOne": ["勾选一个角色，取消后可选其他角色。", "Choose a role and clear it to enable the other choices."],
   "RolePickerMinimum": ["提交时至少需要两个角色。", "Choose at least two roles before submitting."],
-  "RolePickerFilter": ["按角色名称搜索，可连续添加多项。", "Filter by role name and add several matches."],
+  "RolePickerFilter": ["搜索并添加多个角色。长名称在菜单内换行，点击标签上的关闭按钮可移除角色。", "Search and add roles. Long names wrap in the list. Use the close button on a tag to remove it."],
   "RolePickerCompare": ["在两种模式间切换时保留已选值。", "Switch between a menu and checkboxes without losing the selection."],
   "RolePickerSummary": ["在外部显示当前分配的角色数量。", "Show the number of assigned roles next to the picker."]
 }

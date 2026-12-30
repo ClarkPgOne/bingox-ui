@@ -1,7 +1,8 @@
-import { ChoiceList } from './choice-list'
-import { derived, effect, For, nextTick, onCleanup, type Child } from 'bingox'
+import { ChoiceList, useButtonChoices } from './choice-list'
+import { derived, effect, For, nextTick, onCleanup, signal, type Child } from 'bingox'
 import {
   internalEdit,
+  groupRequirements,
   useValueModel,
   onFormReset,
   notifyFieldChange,
@@ -12,7 +13,15 @@ import {
 import { useText } from './config'
 import type { Model, FieldProps } from './forms'
 import { Button } from './basic'
-import { Icon, type IconName } from './icon'
+import type { IconSource } from './icon'
+import CheckIcon from '@bingox/ui/icons/check'
+import CloseIcon from '@bingox/ui/icons/close'
+import DownIcon from '@bingox/ui/icons/down'
+import EditIcon from '@bingox/ui/icons/edit'
+import MinusIcon from '@bingox/ui/icons/minus'
+import PlusIcon from '@bingox/ui/icons/plus'
+import UpIcon from '@bingox/ui/icons/up'
+import { IconSlot } from './icon-slot'
 import { TimePicker } from './dates'
 import { attachMenu } from './popup'
 
@@ -103,7 +112,7 @@ export function Toggle(
   p: Model<boolean> & {
     children?: Child
     label?: string
-    icon?: IconName
+    icon?: IconSource
     disabled?: boolean
     size?: Size
     outline?: boolean
@@ -122,7 +131,7 @@ export function Toggle(
       data-outline={p.outline ? '' : undefined}
       onClick={() => (model.value = !model.value)}
     >
-      {p.icon && <Icon name={p.icon} size={16} />}
+      {p.icon && <IconSlot source={p.icon} size={16} />}
       {p.children}
     </button>
   )
@@ -130,7 +139,7 @@ export function Toggle(
 export interface ToggleOption {
   label: string
   value: string
-  icon?: IconName
+  icon?: IconSource
   disabled?: boolean
 }
 export function ToggleGroup(
@@ -144,20 +153,16 @@ export function ToggleGroup(
       allowEmpty?: boolean
     },
 ) {
-  const model = useValueModel(p, p.defaultValue ?? [])
+  const group = useButtonChoices(p, () => !!p.multiple)
   const local = useText()
-  const refs = {} as { root: HTMLDivElement }
   function select(value: string) {
-    const old = model.value
+    const old = group.selected.value
     const next = old.includes(value)
       ? old.filter((k) => k !== value)
       : p.multiple
         ? [...old, value]
         : [value]
-    if (next.length || (!p.required && p.allowEmpty !== false)) {
-      model.value = next
-      notifyFieldChange(refs.root, model, old)
-    }
+    if (next.length || (!group.required() && p.allowEmpty !== false)) group.update(next)
   }
   return (
     <div
@@ -167,8 +172,7 @@ export function ToggleGroup(
       aria-orientation={p.vertical ? 'vertical' : 'horizontal'}
       data-outline={p.outline ? '' : undefined}
       ref={(el) => {
-        refs.root = el
-        bindModelReset(el, model)
+        group.connect(el)
         rove(el, 'button')
       }}
     >
@@ -178,17 +182,14 @@ export function ToggleGroup(
             size={p.size}
             icon={o().icon}
             disabled={p.disabled || o().disabled}
-            value={model.value.includes(o().value)}
+            value={group.selected.value.includes(o().value)}
             onUpdateValue={() => select(o().value)}
           >
             {o().label}
           </Toggle>
         )}
       </ChoiceList>
-      {p.name &&
-        model.value.map((v) => (
-          <input type="hidden" name={p.name} value={v} disabled={p.disabled} />
-        ))}
+      {group.field()}
     </div>
   )
 }
@@ -315,9 +316,9 @@ export function EditableText(
               bind:value={draft}
             />
           )}
-          <Button icon="check" size="sm" label={t('保存', 'Save')} onClick={() => finish(true)} />
+          <Button icon={CheckIcon} size="sm" label={t('保存', 'Save')} onClick={() => finish(true)} />
           <Button
-            icon="close"
+            icon={CloseIcon}
             variant="text"
             size="sm"
             label={t('取消', 'Cancel')}
@@ -333,7 +334,7 @@ export function EditableText(
           onClick={start}
         >
           {model.value || p.placeholder || t('点击编辑', 'Edit')}
-          <Icon name="edit" size={14} />
+          <EditIcon size={14} />
         </button>
       )}
       {editing && error && <small role="alert">{error}</small>}
@@ -407,7 +408,7 @@ export function TimeRangePicker(
   )
 }
 
-type NavLink = { label: string; href: string; description?: string; icon?: IconName }
+type NavLink = { label: string; href: string; description?: string; icon?: IconSource }
 export function NavigationMenu(p: {
   label?: string
   items: { label: string; href?: string; links?: NavLink[]; disabled?: boolean }[]
@@ -514,7 +515,7 @@ export function NavigationMenu(p: {
             onClick={(e) => (index === i ? close() : show(e.currentTarget, i))}
           >
             {o.label}
-            <Icon name="down" size={13} />
+            <DownIcon size={13} />
           </button>
         ),
       )}
@@ -533,7 +534,7 @@ export function NavigationMenu(p: {
               aria-current={link.href === p.active ? 'page' : undefined}
               onClick={() => go(link.href)}
             >
-              {link.icon && <Icon name={link.icon} size={16} />}
+              {link.icon && <IconSlot source={link.icon} size={16} />}
               <span>
                 {link.label}
                 {link.description && <small>{link.description}</small>}
@@ -561,6 +562,8 @@ export function FormList(
   const t = useText(),
     m = useValueModel<string[]>(p, p.defaultValue ?? [''])
   const refs = { id: 0 } as { id: number; box: HTMLDivElement; input: HTMLInputElement }
+  const inherited = signal(false)
+  const required = derived(() => !!(p.required || inherited.value))
   let rows: Row[] = m.value.map((text) => ({ id: ++refs.id, text }))
   effect(() => {
     const current = m.value
@@ -575,7 +578,10 @@ export function FormList(
     // Typing already bubbles a native input event. Only structural edits move focus.
     if (focus != null) {
       notifyFieldChange(refs.input, m, previous)
-      nextTick().then(() => rowInputs()[focus]?.focus())
+      nextTick().then(() => {
+        const next = rowInputs()[focus] ?? refs.box.querySelector<HTMLButtonElement>(':scope > button')
+        next?.focus()
+      })
     }
   }
   return (
@@ -585,8 +591,12 @@ export function FormList(
       aria-label={p.label ?? t('列表', 'List')}
       ref={(el) => {
         refs.box = el
+        groupRequirements.set(el, inherited)
       }}
     >
+      {required && !rows.length && !p.disabled && (
+        <select class="bx-visually-hidden" tabindex="-1" aria-label={p.label} required />
+      )}
       <input
         type="hidden"
         ref={(el) => {
@@ -611,7 +621,7 @@ export function FormList(
               name={p.name}
               disabled={p.disabled}
               value={read().text}
-              required={p.required}
+              required={required}
               placeholder={p.placeholder}
               aria-label={(p.label ?? t('项目', 'Item')) + ' ' + (at() + 1)}
               ref={(el) =>
@@ -628,7 +638,7 @@ export function FormList(
             {p.reorder && (
               <Button
                 size="sm"
-                icon="up"
+                icon={UpIcon}
                 variant="text"
                 label={t('上移', 'Move up')}
                 disabled={p.disabled || at() === 0}
@@ -642,7 +652,7 @@ export function FormList(
             )}
             <Button
               size="sm"
-              icon="minus"
+              icon={MinusIcon}
               label={t('移除', 'Remove')}
               variant="text"
               disabled={p.disabled || rows.length <= (p.min ?? 0)}
@@ -659,7 +669,7 @@ export function FormList(
       <Button
         size="sm"
         variant="outline"
-        icon="plus"
+        icon={PlusIcon}
         disabled={p.disabled || rows.length >= (p.max ?? Infinity)}
         onClick={() => commit([...rows, { id: ++refs.id, text: '' }], rows.length)}
       >

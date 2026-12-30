@@ -1,7 +1,26 @@
 import { effect, derived, nextTick, onCleanup, type Child } from 'bingox'
-import { Button, Empty, Icon, Input, Pagination, type IconName } from '../ui'
+import { Button, Empty, Input, Pagination, type IconComponent } from '../ui'
+import {
+  BoxIcon,
+  CodeIcon,
+  DownIcon,
+  EditIcon,
+  ExternalIcon,
+  FileIcon,
+  FolderIcon,
+  GridIcon,
+  LayersIcon,
+  LeftIcon,
+  MessageIcon,
+  ResetIcon,
+  SearchIcon,
+  SettingsIcon,
+  TableIcon,
+  UserIcon,
+} from '@bingox/ui/icons'
 import { Code } from './code'
-import { locale, route, t } from './state'
+import { iconComponentName } from './icon-import'
+import { locale, route, t, pageUrl } from './state'
 import { snippet } from './snippet'
 import {
   blockGroups,
@@ -16,20 +35,21 @@ import {
 
 type Examples = { sources: Record<string, string> } & Record<string, () => Child>
 const loaders = import.meta.glob<Examples>('../../generated/blocks/*.tsx')
-const icons: Record<string, IconName> = {
-  admin: 'grid',
-  account: 'user',
-  forms: 'edit',
-  team: 'layers',
-  analytics: 'table',
-  commerce: 'box',
-  billing: 'file',
-  content: 'folder',
-  system: 'settings',
-  support: 'message',
+const icons: Record<string, IconComponent> = {
+  admin: GridIcon,
+  account: UserIcon,
+  forms: EditIcon,
+  team: LayersIcon,
+  analytics: TableIcon,
+  commerce: BoxIcon,
+  billing: FileIcon,
+  content: FolderIcon,
+  system: SettingsIcon,
+  support: MessageIcon,
 }
 function BlockGroup(p: { group: (typeof blockGroups)[number] }) {
   const g = p.group
+  const GroupIcon = icons[g.id]
   let expanded = false
   const current = () =>
     findCategory(route.value)?.id === g.id || findBlock(route.value)?.group.id === g.id
@@ -40,10 +60,10 @@ function BlockGroup(p: { group: (typeof blockGroups)[number] }) {
     <section class="group block-group">
       <div class="block-heading">
         <a
-          href={'#/' + categoryPath(g.id)}
+          href={pageUrl(categoryPath(g.id))}
           aria-current={route.value === categoryPath(g.id) ? 'page' : undefined}
         >
-          <Icon name={icons[g.id]} size={16} />
+          <GroupIcon size={16} />
           {t(g.zh, g.en)}
           <small>{g.items.length}</small>
         </a>
@@ -52,14 +72,14 @@ function BlockGroup(p: { group: (typeof blockGroups)[number] }) {
           aria-expanded={expanded}
           onClick={() => (expanded = !expanded)}
         >
-          <Icon name="down" size={14} />
+          <DownIcon size={14} />
         </button>
       </div>
       {expanded && (
         <div>
           {g.items.map((item) => (
             <a
-              href={'#/' + blockPath(item.slug)}
+              href={pageUrl(blockPath(item.slug))}
               aria-current={route.value === blockPath(item.slug) ? 'page' : undefined}
             >
               {t(item.zh, item.en)}
@@ -75,10 +95,10 @@ export function BlockSidebar() {
     <div class="block-nav">
       <a
         class="overview-link"
-        href="#/blocks"
+        href={pageUrl('blocks')}
         aria-current={route.value === 'blocks' ? 'page' : undefined}
       >
-        <Icon name="layers" size={17} />
+        <LayersIcon size={17} />
         {t('全部区块', 'All blocks')}
         <small>{blockList.length}</small>
       </a>
@@ -88,6 +108,40 @@ export function BlockSidebar() {
     </div>
   )
 }
+// A changed step or an active filter can remove the control that triggered
+// the update. Keep keyboard navigation within this preview when that happens.
+function keepPreviewFocus(root: HTMLElement) {
+  const selector = 'button:enabled, input:enabled:not([type=hidden]), textarea:enabled, a[href]'
+  const controls = () =>
+    Array.from(root.querySelectorAll<HTMLElement>(selector)).filter(
+      (el) =>
+        el.tabIndex >= 0 && el.getClientRects().length && !el.closest('[inert],[aria-hidden=true]'),
+    )
+  function remember(event: Event) {
+    const current = document.activeElement
+    if (!(current instanceof HTMLElement) || !root.contains(current)) return
+    if (event.type === 'click' && event.target instanceof Node && !current.contains(event.target))
+      return
+    const before = controls()
+    const index = before.indexOf(current)
+    if (index < 0) return
+    setTimeout(() => {
+      if (!root.isConnected || document.activeElement !== document.body) return
+      if (current.isConnected && current.matches(':enabled') && current.getClientRects().length)
+        return
+      const after = controls()
+      const next = after[index] ?? after.at(-1) ?? root
+      next.focus({ preventScroll: true })
+    }, 0)
+  }
+  root.addEventListener('click', remember, true)
+  root.addEventListener('submit', remember, true)
+  onCleanup(() => {
+    root.removeEventListener('click', remember, true)
+    root.removeEventListener('submit', remember, true)
+  })
+}
+
 function Block(p: { item: BlockItem; single?: boolean }) {
   const b = p.item
   const key = b.name + 'Block'
@@ -119,13 +173,13 @@ function Block(p: { item: BlockItem; single?: boolean }) {
       <div class="block-intro">
         <div>
           {p.single ? (
-            <a class="inline-link" href={'#/' + categoryPath(b.group.id)}>
+            <a class="inline-link" href={pageUrl(categoryPath(b.group.id))}>
               {t(b.group.zh, b.group.en)}
             </a>
           ) : (
             <h2>
-              <a href={'#/' + blockPath(b.slug)}>
-                {t(b.zh, b.en)} <Icon name="external" size={14} />
+              <a href={pageUrl(blockPath(b.slug))}>
+                {t(b.zh, b.en)} <ExternalIcon size={14} />
               </a>
             </h2>
           )}
@@ -135,7 +189,7 @@ function Block(p: { item: BlockItem; single?: boolean }) {
           <Button
             variant="default"
             size="sm"
-            icon="code"
+            icon={CodeIcon}
             disabled={!loaded}
             onClick={() => (code = !code)}
           >
@@ -144,14 +198,14 @@ function Block(p: { item: BlockItem; single?: boolean }) {
           <Button
             variant="text"
             size="sm"
-            icon="reset"
+            icon={ResetIcon}
             disabled={!loaded}
             label={t('重置预览', 'Reset preview')}
             onClick={() => revision++}
           />
         </span>
       </div>
-      <div class="block-live">
+      <div class="block-live" tabindex="-1" ref={keepPreviewFocus}>
         {loaded ? (
           preview(loaded, revision)
         ) : failed ? (
@@ -167,9 +221,16 @@ function Block(p: { item: BlockItem; single?: boolean }) {
         <div class="block-notes">
           <strong>{t('接入说明', 'Integration')}</strong>
           <p>{t(b.note, b.guide)}</p>
+          {b.icons.length > 0 && (
+            <p>
+              {t('按需引入 ', 'Imported icons ')}
+              <code>{b.icons.map(iconComponentName).join(', ')}</code>
+              {t('。复制时保留顶部的图标导入。', '. Keep these imports when copying the block.')}
+            </p>
+          )}
           <div>
             {b.components.map((name) => (
-              <a href={'#/components/' + name.toLowerCase()}>{name}</a>
+              <a href={pageUrl('components/' + name.toLowerCase())}>{name}</a>
             ))}
           </div>
         </div>
@@ -183,8 +244,8 @@ export function Blocks() {
   if (selected)
     return (
       <article class="document blocks-page">
-        <a class="trail" href="#/blocks">
-          <Icon name="left" size={14} />
+        <a class="trail" href={pageUrl('blocks')}>
+          <LeftIcon size={14} />
           {t('全部区块', 'All blocks')}
         </a>
         <h1>{t(selected.zh, selected.en)}</h1>
@@ -200,7 +261,7 @@ export function Blocks() {
           {selected.group.items
             .filter((b) => b.slug !== selected.slug)
             .map((b) => (
-              <a href={'#/' + blockPath(b.slug)}>{t(b.zh, b.en)}</a>
+              <a href={pageUrl(blockPath(b.slug))}>{t(b.zh, b.en)}</a>
             ))}
         </div>
       </article>
@@ -209,7 +270,7 @@ export function Blocks() {
     return (
       <article class="document">
         <h1>404</h1>
-        <a href="#/blocks">{t('返回业务区块', 'Back to blocks')}</a>
+        <a href={pageUrl('blocks')}>{t('返回业务区块', 'Back to blocks')}</a>
       </article>
     )
   let query = '',
@@ -233,7 +294,7 @@ export function Blocks() {
         </h1>
         <div class="block-search">
           <Input
-            icon="search"
+            icon={SearchIcon}
             clearable
             label={t('搜索区块', 'Search blocks')}
             placeholder={t('搜索场景、区块或组件名', 'Find a block or component')}
@@ -252,11 +313,11 @@ export function Blocks() {
         )}
       </p>
       <div class="block-tabs">
-        <a href="#/blocks" aria-current={!category ? 'page' : undefined}>
+        <a href={pageUrl('blocks')} aria-current={!category ? 'page' : undefined}>
           {t('全部', 'All')}
         </a>
         {blockGroups.map((g) => (
-          <a href={'#/' + categoryPath(g.id)} aria-current={g === category ? 'page' : undefined}>
+          <a href={pageUrl(categoryPath(g.id))} aria-current={g === category ? 'page' : undefined}>
             {t(g.zh, g.en)}
           </a>
         ))}

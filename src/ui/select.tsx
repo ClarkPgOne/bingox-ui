@@ -1,9 +1,13 @@
-import { internalEdit, onFormReset, useValueModel } from './model'
+import { choiceWriters, internalEdit, notifyFieldChange, onFormReset, useValueModel } from './model'
 import { visibleRange } from './window'
 import { useConfig } from './config'
 import { derived, effect, nextTick, onCleanup } from 'bingox'
 import type { FieldProps, Model, Option } from './forms'
-import { Icon, type IconName } from './icon'
+import type { IconSource } from './icon'
+import CheckIcon from '@bingox/ui/icons/check'
+import CloseIcon from '@bingox/ui/icons/close'
+import DownIcon from '@bingox/ui/icons/down'
+import { IconSlot } from './icon-slot'
 import { attachMenu } from './popup'
 
 export type SelectProps = FieldProps & {
@@ -16,7 +20,7 @@ export type SelectProps = FieldProps & {
   size?: 'sm' | 'md' | 'lg'
   renderOption?: (option: Option) => import('bingox').Child
   placeholder?: string
-  icon?: IconName
+  icon?: IconSource
   searchable?: boolean
   virtual?: boolean
   clearable?: boolean
@@ -79,7 +83,7 @@ export function Select(p: SelectProps) {
   function asArray(v: string | string[]) {
     return Array.isArray(v) ? v : v || hasEmpty ? [v] : []
   }
-  const selected = derived(() => asArray(model.value))
+  const requested = derived(() => asArray(model.value))
   const candidate = derived(() =>
     p.allowCreate &&
     query.trim() &&
@@ -117,16 +121,19 @@ export function Select(p: SelectProps) {
     const all = new Map<string, Option>()
     for (const opt of p.options ?? []) all.set(opt.value, opt)
     for (const opt of source) all.set(opt.value, opt)
-    for (const key of selected) {
+    for (const key of requested) {
       if (!all.has(key)) all.set(key, retained.get(key) ?? { value: key, label: key })
     }
     return Array.from(all.values())
   })
   const choices = derived(() =>
-    selected
-      .map((key) => nativeOptions.find((o) => o.value === key))
+    [...new Set(requested)]
+      .map((key) => nativeOptions.find((o) => o.value === key && !o.disabled))
       .filter((o): o is Option => !!o),
   )
+  // Keep labels, limits and both native projections on the same set of keys.
+  // A remote result is only one page, so nativeOptions retains prior selections.
+  const selected = derived(() => choices.map((option) => option.value))
   const prompt = derived(() => p.placeholder ?? (zh ? '请选择' : 'Select'))
   const description = derived(() =>
     !p.multiple && choices.length ? choices[0].label : choices.length ? '' : prompt,
@@ -209,12 +216,15 @@ export function Select(p: SelectProps) {
   // Keep the form field mounted for native validation, FormData and reset().
   // A virtual select needs only the selected native options for FormData.
   function syncVirtual(field: HTMLSelectElement, keys: string[]) {
-    field.replaceChildren(
-      ...keys.map(
-        (key) =>
-          new Option(nativeOptions.find((o) => o.value === key)?.label ?? key, key, false, true),
-      ),
-    )
+    const options: HTMLOptionElement[] = []
+    for (const key of keys) {
+      const item = nativeOptions.find((o) => o.value === key)
+      if (!item) continue
+      const option = new Option(item.label, key, false, true)
+      option.disabled = !!item.disabled
+      options.push(option)
+    }
+    field.replaceChildren(...options)
   }
   function syncField() {
     const field = refs.field
@@ -225,6 +235,19 @@ export function Select(p: SelectProps) {
   }
   function field(el: HTMLSelectElement) {
     refs.field = el
+    effect(() => {
+      if (!p.virtual) return
+      choiceWriters.set(el, (keys) => {
+        if (p.disabled || keys.length > (p.multiple ? (p.maxCount ?? Infinity) : 1)) return
+        if (!p.multiple && keys[0] === '' && !hasEmpty) keys = []
+        if (!keys.every((key) => nativeOptions.some((o) => o.value === key && !o.disabled))) return
+        if (keys.length === selected.length && keys.every((key) => selected.includes(key))) return
+        const previous = model.value
+        model.value = p.multiple ? keys : (keys[0] ?? '')
+        notifyFieldChange(el, model, previous)
+      })
+      onCleanup(() => choiceWriters.delete(el))
+    })
     onFormReset(
       el,
       () => {
@@ -241,22 +264,17 @@ export function Select(p: SelectProps) {
   }
   function update() {
     const control = refs.field
-    // A rejected input restores only the keys present in the native options.
-    // Compare change against that projection, including while options load.
-    // Virtual controls intentionally replace their options on every edit.
-    const available = p.virtual
-      ? selected
-      : selected.filter((key) => nativeOptions.some((option) => option.value === key))
+    // A rejected input has already restored the native projection before change.
     let next: string | string[]
     if (p.multiple) {
       const keys = Array.from(control.selectedOptions, (option) => option.value)
-      if (keys.length === available.length && keys.every((key) => available.includes(key))) return
+      if (keys.length === selected.length && keys.every((key) => selected.includes(key))) return
       next = [
         ...selected.filter((key) => keys.includes(key)),
         ...keys.filter((key) => !selected.includes(key)),
       ]
     } else {
-      if (control.value === (available[0] ?? '')) return
+      if (control.value === (selected[0] ?? '')) return
       next = control.value
     }
     try {
@@ -270,7 +288,8 @@ export function Select(p: SelectProps) {
     // Resync after options mount, even if the controlled selection is unchanged.
     void nativeOptions
     void selected
-    nextTick().then(syncField)
+    if (p.virtual && refs.field?.isConnected) syncField()
+    else nextTick().then(syncField)
   })
   function commit(values: string[]) {
     if (p.disabled) return
@@ -397,11 +416,13 @@ export function Select(p: SelectProps) {
           }
         }}
       >
-        {p.icon && <Icon name={p.icon} size={16} />}
+        {p.icon && <IconSlot source={p.icon} size={16} />}
         {p.multiple &&
           choices.slice(0, limit).map((opt) => (
             <span class="bx-select-chip">
-              <span>{p.renderTag ? p.renderTag(opt) : opt.label}</span>
+              <span title={p.renderTag ? undefined : opt.label}>
+                {p.renderTag ? p.renderTag(opt) : opt.label}
+              </span>
               <button
                 type="button"
                 disabled={p.disabled}
@@ -411,7 +432,7 @@ export function Select(p: SelectProps) {
                   focus()
                 }}
               >
-                <Icon name="close" size={13} />
+                <CloseIcon size={13} />
               </button>
             </span>
           ))}
@@ -447,6 +468,7 @@ export function Select(p: SelectProps) {
             data-filled={choices.length ? '' : undefined}
             value={query}
             placeholder={description}
+            title={choices.length && !query ? description : undefined}
             onChange={internalEdit}
             onInput={(e) => {
               internalEdit(e)
@@ -479,7 +501,12 @@ export function Select(p: SelectProps) {
             }}
             onKeyDown={keydown}
           >
-            <span class={choices.length ? '' : 'bx-select-placeholder'}>{description}</span>
+            <span
+              class={choices.length ? '' : 'bx-select-placeholder'}
+              title={choices.length ? description : undefined}
+            >
+              {description}
+            </span>
           </button>
         )}
         {p.clearable &&
@@ -495,10 +522,10 @@ export function Select(p: SelectProps) {
                 focus()
               }}
             >
-              <Icon name="close" size={15} />
+              <CloseIcon size={15} />
             </button>
           )}
-        <Icon name="down" size={16} />
+        <DownIcon size={16} />
       </span>
       {open && (
         <span
@@ -556,11 +583,11 @@ export function Select(p: SelectProps) {
                 }}
                 onClick={() => choose(i)}
               >
-                <span>
+                <span title={p.virtual && !p.renderOption ? opt.label : undefined}>
                   {p.virtual && opt.group ? opt.group + ' / ' : ''}
                   {p.renderOption ? p.renderOption(opt) : opt.label}
                 </span>
-                {selected.includes(opt.value) && <Icon name="check" size={16} />}
+                {selected.includes(opt.value) && <CheckIcon size={16} />}
               </span>
             </span>
           ))}

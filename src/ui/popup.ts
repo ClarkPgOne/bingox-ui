@@ -18,8 +18,20 @@ export function attachMenu(
   const outside = (e: Event) => {
     if (!e.composedPath().includes(trigger) && !e.composedPath().includes(menu)) close()
   }
-  function place() {
+  let anchor: DOMRect
+  let frame = 0
+  // A validation message or a recentered dialog can move the anchor without
+  // resizing it. Only recalculate the menu geometry when its position changes.
+  function trackPosition() {
+    if (signal.aborted) return
     const rect = trigger.getBoundingClientRect()
+    if (rect.left !== anchor.left || rect.top !== anchor.top) place()
+    if (!signal.aborted) frame = requestAnimationFrame(trackPosition)
+  }
+  function place() {
+    if (signal.aborted) return
+    const rect = trigger.getBoundingClientRect()
+    anchor = rect
     const width = document.documentElement.clientWidth
     const height = document.documentElement.clientHeight
     if (rect.bottom <= 0 || rect.top >= height || rect.right <= 0 || rect.left >= width) {
@@ -29,8 +41,9 @@ export function attachMenu(
     const gap = Math.max(0, offset)
     const below = height - rect.bottom - gap - 8
     const above = rect.top - gap - 8
-    const size = Math.min(widthHint ?? rect.width, width - 16)
-    menu.style.width = size + 'px'
+    menu.style.width = Math.min(widthHint ?? rect.width, width - 16) + 'px'
+    // A narrow trigger can have a wider list. Clamp using the rendered width.
+    const size = menu.offsetWidth
     const max = Math.min(maxHeight, menu.scrollHeight + 2)
     const flip = preferTop ? above >= max || above > below : below < max && above > below
     menu.style.maxHeight = Math.max(0, Math.min(maxHeight, flip ? above : below)) + 'px'
@@ -50,6 +63,8 @@ export function attachMenu(
     if (signal.aborted || !menu.isConnected) return
     menu.showPopover?.()
     place()
+    if (signal.aborted) return
+    frame = requestAnimationFrame(trackPosition)
     resize.observe(trigger)
     resize.observe(menu)
     window.addEventListener('resize', place, { signal })
@@ -59,6 +74,7 @@ export function attachMenu(
   })
   onCleanup(() => {
     events.abort()
+    cancelAnimationFrame(frame)
     resize.disconnect()
   })
 }

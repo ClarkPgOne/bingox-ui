@@ -17,6 +17,27 @@ import {
   Tour,
   Typography,
 } from '../../ui'
+import {
+  BellIcon,
+  CloseIcon,
+  CopyIcon,
+  DownIcon,
+  DownloadIcon,
+  EditIcon,
+  EyeIcon,
+  FileIcon,
+  FolderIcon,
+  HomeIcon,
+  InfoIcon,
+  MailIcon,
+  MessageIcon,
+  PlusIcon,
+  SearchIcon,
+  SettingsIcon,
+  StarIcon,
+  UpIcon,
+  UserIcon,
+} from '@bingox/ui/icons'
 import { t } from '../state'
 
 export function ContextMenuNestedExample() {
@@ -29,13 +50,13 @@ export function ContextMenuNestedExample() {
           {
             label: t('导出', 'Export'),
             value: 'export',
-            icon: 'download',
+            icon: DownloadIcon,
             children: [
               { label: 'CSV', value: 'csv' },
               { label: 'JSON', value: 'json' },
             ],
           },
-          { label: t('打开', 'Open'), value: 'open', icon: 'folder' },
+          { label: t('打开', 'Open'), value: 'open', icon: FolderIcon },
         ]}
         onSelect={(v) => {
           format = v
@@ -50,7 +71,7 @@ export function ContextMenuNestedExample() {
           }}
         >
           <Space>
-            <Icon name="file" size={16} />
+            <FileIcon size={16} />
             report.csv
           </Space>
         </div>
@@ -136,7 +157,7 @@ export function ContextMenuRowsExample() {
     >
       {['index.ts', 'theme.css'].map((name) => (
         <ContextMenu
-          items={[{ label: t('添加到收藏', 'Save to favorites'), icon: 'star', value: 'star' }]}
+          items={[{ label: t('添加到收藏', 'Save to favorites'), icon: StarIcon, value: 'star' }]}
           onSelect={() => {
             chosen = name
           }}
@@ -162,7 +183,7 @@ export function ContextMenuConfirmExample() {
     <div>
       {visible ? (
         <ContextMenu
-          items={[{ label: t('移除', 'Remove'), value: 'remove', danger: true, icon: 'close' }]}
+          items={[{ label: t('移除', 'Remove'), value: 'remove', danger: true, icon: CloseIcon }]}
           onSelect={() => {
             show = true
           }}
@@ -176,7 +197,7 @@ export function ContextMenuConfirmExample() {
             }}
           >
             <Space>
-              <Icon name="file" size={16} />
+              <FileIcon size={16} />
               report.csv
             </Space>
           </div>
@@ -250,11 +271,11 @@ export function MenubarLooksExample() {
   const menus = [
     {
       label: t('文件', 'File'),
-      items: [{ label: t('新建', 'New'), value: 'new', icon: 'plus' as const }],
+      items: [{ label: t('新建', 'New'), value: 'new', icon: PlusIcon }],
     },
     {
       label: t('编辑', 'Edit'),
-      items: [{ label: t('复制', 'Copy'), value: 'copy', icon: 'copy' as const }],
+      items: [{ label: t('复制', 'Copy'), value: 'copy', icon: CopyIcon }],
     },
   ]
   let action = ''
@@ -293,7 +314,7 @@ export function MenubarNestedExample() {
         menus={[
           {
             label: t('文件', 'File'),
-            icon: 'folder',
+            icon: FolderIcon,
             items: [
               {
                 label: t('最近打开', 'Open recent'),
@@ -301,10 +322,10 @@ export function MenubarNestedExample() {
                 children: ['index.ts', 'styles.css', 'App.tsx'].map((label) => ({
                   label,
                   value: label,
-                  icon: 'file' as const,
+                  icon: FileIcon,
                 })),
               },
-              { label: t('新建', 'New'), value: 'untitled.ts', icon: 'plus' },
+              { label: t('新建', 'New'), value: 'untitled.ts', icon: PlusIcon },
             ],
           },
         ]}
@@ -326,7 +347,7 @@ export function MenubarChecksExample() {
         menus={[
           {
             label: t('视图', 'View'),
-            icon: 'eye',
+            icon: EyeIcon,
             items: [
               { label: t('侧栏', 'Sidebar'), value: 'side', checked: sidebar },
               { label: t('状态栏', 'Status bar'), value: 'status', checked: status },
@@ -417,20 +438,20 @@ export function SidebarGroupsExample() {
         {
           group: t('工作区', 'Workspace'),
           label: t('项目', 'Projects'),
-          icon: 'folder',
+          icon: FolderIcon,
           value: 'projects',
         },
         {
           group: t('工作区', 'Workspace'),
           label: t('成员', 'Members'),
-          icon: 'user',
+          icon: UserIcon,
           value: 'team',
         },
-        { group: t('个人', 'Account'), label: t('通知', 'Alerts'), icon: 'bell', value: 'alerts' },
+        { group: t('个人', 'Account'), label: t('通知', 'Alerts'), icon: BellIcon, value: 'alerts' },
         {
           group: t('个人', 'Account'),
           label: t('设置', 'Settings'),
-          icon: 'settings',
+          icon: SettingsIcon,
           value: 'settings',
         },
       ]}
@@ -446,9 +467,9 @@ export function SidebarMailboxExample() {
       defaultValue="star"
       label={t('邮件', 'Mail')}
       items={[
-        { label: t('收件箱', 'Inbox'), value: 'inbox', icon: 'mail', badge: unread || undefined },
-        { label: t('星标', 'Starred'), value: 'star', icon: 'star', badge: 3 },
-        { label: t('归档', 'Archive'), value: 'archive', icon: 'folder', disabled: true },
+        { label: t('收件箱', 'Inbox'), value: 'inbox', icon: MailIcon, badge: unread || undefined },
+        { label: t('星标', 'Starred'), value: 'star', icon: StarIcon, badge: 3 },
+        { label: t('归档', 'Archive'), value: 'archive', icon: FolderIcon, disabled: true },
       ]}
       onSelect={(v) => {
         if (v === 'inbox') unread = 0
@@ -459,15 +480,15 @@ export function SidebarMailboxExample() {
 
 export function SidebarFilterExample() {
   const items = [
-    { label: t('概览', 'Home'), value: 'home', icon: 'home' as const },
-    { label: t('项目', 'Projects'), value: 'projects', icon: 'folder' as const },
-    { label: t('成员', 'Members'), value: 'members', icon: 'user' as const },
+    { label: t('概览', 'Home'), value: 'home', icon: HomeIcon },
+    { label: t('项目', 'Projects'), value: 'projects', icon: FolderIcon },
+    { label: t('成员', 'Members'), value: 'members', icon: UserIcon },
   ]
   let query = ''
   return (
     <div style={{ width: '204px', maxWidth: '100%', display: 'grid', gap: '10px' }}>
       <Input
-        icon="search"
+        icon={SearchIcon}
         size="sm"
         clearable
         placeholder={t('搜索菜单', 'Search menu')}
@@ -489,9 +510,9 @@ export function SidebarFilterExample() {
 
 export function SidebarFooterExample() {
   const items = [
-    { label: t('概览', 'Home'), value: 'home', icon: 'home' as const },
-    { label: t('项目', 'Projects'), value: 'projects', icon: 'folder' as const },
-    { label: t('成员', 'Members'), value: 'members', icon: 'user' as const },
+    { label: t('概览', 'Home'), value: 'home', icon: HomeIcon },
+    { label: t('项目', 'Projects'), value: 'projects', icon: FolderIcon },
+    { label: t('成员', 'Members'), value: 'members', icon: UserIcon },
   ]
   return (
     <Sidebar
@@ -511,9 +532,9 @@ export function SidebarFooterExample() {
 
 export function SidebarStylesExample() {
   const items = [
-    { label: t('概览', 'Home'), value: 'home', icon: 'home' as const },
-    { label: t('项目', 'Projects'), value: 'projects', icon: 'folder' as const },
-    { label: t('成员', 'Members'), value: 'members', icon: 'user' as const },
+    { label: t('概览', 'Home'), value: 'home', icon: HomeIcon },
+    { label: t('项目', 'Projects'), value: 'projects', icon: FolderIcon },
+    { label: t('成员', 'Members'), value: 'members', icon: UserIcon },
   ]
   let look = 'outline'
   return (
@@ -538,9 +559,9 @@ export function SidebarStylesExample() {
 
 export function SidebarRightExample() {
   const items = [
-    { label: t('概览', 'Home'), value: 'home', icon: 'home' as const },
-    { label: t('项目', 'Projects'), value: 'projects', icon: 'folder' as const },
-    { label: t('成员', 'Members'), value: 'members', icon: 'user' as const },
+    { label: t('概览', 'Home'), value: 'home', icon: HomeIcon },
+    { label: t('项目', 'Projects'), value: 'projects', icon: FolderIcon },
+    { label: t('成员', 'Members'), value: 'members', icon: UserIcon },
   ]
   let value = 'projects'
   return (
@@ -558,7 +579,7 @@ export function FloatButtonVariantsExample() {
       <Space gap={16}>
         <FloatButton
           inline
-          icon="edit"
+          icon={EditIcon}
           label={t('编辑', 'Edit')}
           onClick={() => {
             selected = t('编辑', 'Edit')
@@ -567,7 +588,7 @@ export function FloatButtonVariantsExample() {
         <FloatButton
           variant="default"
           inline
-          icon="copy"
+          icon={CopyIcon}
           label={t('复制', 'Copy')}
           onClick={() => {
             selected = t('复制', 'Copy')
@@ -576,7 +597,7 @@ export function FloatButtonVariantsExample() {
         <FloatButton
           inline
           variant="soft"
-          icon="star"
+          icon={StarIcon}
           label={t('收藏', 'Save')}
           onClick={() => {
             selected = t('收藏', 'Save')
@@ -611,7 +632,7 @@ export function FloatButtonBadgeExample() {
         inline
         variant="default"
         badge={count}
-        icon="bell"
+        icon={BellIcon}
         label={t('全部已读', 'Mark as read')}
         onClick={() => {
           count = 0
@@ -642,8 +663,8 @@ export function FloatButtonControlledExample() {
           bind:open={open}
           label={t('创建', 'Create')}
           actions={[
-            { label: t('写消息', 'Message'), value: 'message', icon: 'message' as const },
-            { label: t('新建文档', 'Document'), value: 'file', icon: 'file' as const },
+            { label: t('写消息', 'Message'), value: 'message', icon: MessageIcon },
+            { label: t('新建文档', 'Document'), value: 'file', icon: FileIcon },
           ]}
           onSelect={(v) => {
             action = v
@@ -657,8 +678,8 @@ export function FloatButtonControlledExample() {
 
 export function FloatButtonPlacementExample() {
   const actions = [
-    { label: t('写消息', 'Message'), value: 'message', icon: 'message' as const },
-    { label: t('新建文档', 'Document'), value: 'file', icon: 'file' as const },
+    { label: t('写消息', 'Message'), value: 'message', icon: MessageIcon },
+    { label: t('新建文档', 'Document'), value: 'file', icon: FileIcon },
   ]
   let value = ''
   return (
@@ -666,7 +687,7 @@ export function FloatButtonPlacementExample() {
       <Space gap={18}>
         <FloatButton
           inline
-          icon="up"
+          icon={UpIcon}
           actions={actions}
           label={t('向上展开', 'Open above')}
           onSelect={(v) => {
@@ -675,7 +696,7 @@ export function FloatButtonPlacementExample() {
         />
         <FloatButton
           inline
-          icon="down"
+          icon={DownIcon}
           placement="bottom"
           actions={actions}
           label={t('向下展开', 'Open below')}
@@ -715,7 +736,7 @@ export function FloatButtonBackExample() {
         <FloatButton
           inline
           label={t('回到顶部', 'Back to top')}
-          icon="up"
+          icon={UpIcon}
           onClick={() => {
             refs.box.scrollTop = 0
           }}
@@ -746,7 +767,7 @@ export function HoverCardDocumentExample() {
     <HoverCard
       trigger={
         <Space>
-          <Icon name="file" size={16} />
+          <FileIcon size={16} />
           Guidelines.pdf
         </Space>
       }
@@ -771,7 +792,7 @@ export function HoverCardControlledExample() {
     <Space gap={18}>
       <Switch bind:value={open}>{t('显示说明', 'Show help')}</Switch>
       <HoverCard
-        trigger={<Icon name="info" />}
+        trigger={<InfoIcon />}
         label={t('说明', 'Help')}
         bind:open={open}
         align="center"

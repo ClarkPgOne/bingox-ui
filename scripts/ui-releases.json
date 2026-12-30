@@ -3,5 +3,100 @@
     "bingox-ui-0.5.1.tgz": "sha512-dEa6bTb8HzCqL8OsmS9NaAz9llsiMN3leTl/2SkQ78ImFcH17r27968zgkAAEVyH2unbq2IP26cchb9BVI4Rwg==",
     "blocks.json": "sha512-pRva1Xyfwm8A9MdrFh6//y5nDX4oE44q/emyHl6tFj5lvpmTD0bvu201KG++Bp7YE4NSXeJGqdnuGm6BysmwDw==",
     "components.json": "sha512-/WRLhHFf8sYsYOF4yjFydLt2bU9wWk3PdEjVZWFiwUtfTmlYrRUNFIPe9r8Gv4nHySURGkIU39ZuV4m/ALYdJA=="
+  },
+  "0.5.2-dev.0": {
+    "bingox-ui-0.5.2-dev.0.tgz": "sha512-kPR/4mWEUxN20sVsUUH0441pdPbj8oge6DZvH74vjTIzJrGlCiabsGaxx8foQlrmQp8m7uybWme+ojdhKMm9Rg==",
+    "blocks.json": "sha512-zASO6wXVibwhrHDJYxYWHgZOxhjd/5Lr0SrquT9RwBn/SsYj2qMD0OpJFoq56gy61fsX+RDVoUUDKKq6PFNBbg==",
+    "components.json": "sha512-aSa549Bk9POlmjpK7I7lwRcshExy8QhLrn7E18QgQjkTu8v5BJkKqr+KaMENb9FyVKL4A4eV1zELVvFFs9BImA=="
+  },
+  "0.5.2-dev.1": {
+    "bingox-ui-0.5.2-dev.1.tgz": "sha512-whqMfYwHLOAN8W62EYGNCE8PrYU6AeqqMWM4ZaFUCLLlkOCLmawJj5ba83l++EszEoHKlfzuIKB3bCppTmoCnw==",
+    "blocks.json": "sha512-soqk7gijfbZY88+RVtzwWJCUygcZCG32Cc//6+OgOThVowPBYA/5i6iJzI0NfvZgNY/TktkJca7Uflxdh800hA==",
+    "components.json": "sha512-VicrP6KbfbbXgDzEmkwhjFSc9QQrNly8Yr5kvF4A4vsNxdodGHuMoB/kK2TDYHI4mWYhJqu6/gsBvos6rEAuqA=="
+  },
+  "0.5.2-dev.2": {
+    "bingox-ui-0.5.2-dev.2.tgz": "sha512-wojgCu4CzAbqS257iCBVhP/3JnmUS/7ZaDvcUmUyuQxGbd+RTJ5ZKxBus+jnk44KnihVgmztRFsVkB+1PVaUYQ==",
+    "blocks.json": "sha512-lIxojbhuujjSBWHN/GOQ0eKJAG5D62UQ62mcpG+B9hw/yPVIjS0pcK/yN0cli4m1KgslTU2s72YSfNXzf6vabg==",
+    "components.json": "sha512-CM4idd1nUrbjuZzBLV7HpiRlD4l+OPICVE1JWjdPLHPFDytZtJDvFylPmidVK1CELK6gAuIy1Q6R0isqk/8+bw=="
+  },
+  "0.5.2-dev.3": {
+    "bingox-ui-0.5.2-dev.3.tgz": "sha512-e2qr+/FRLgOn72H+Uv5ygT43Yc/R4zp5iCpfPUf3C4AcZQFWkHShSrYJvnROUZh5+a7RhLHyM3AsUl9JdItnmA==",
+    "blocks.json": "sha512-8FgnCc4f5vO/F1i6t65Scgz6xFhsbs4usNuykgZVy5ezXFzkZ7Yx9Ug/Cg8eRs/ct4Nkj2iNKOp9oie3jkrRmQ==",
+    "components.json": "sha512-UCHBWAdQXTkkqRxOcLXO/Xtn0Z/gVIC/CnvVr6i230R2lbA+KIQS+uBhCnVCB1xQXiIRkq0Ai019pzVX7KRcGA=="
+  },
+  "0.5.2-dev.4": {
+    "bingox-ui-0.5.2-dev.4.tgz": "sha512-raquVc4qpKgDkMpmuVwTQn3TmYka/sZbYKjRSgJkpSe9rAb1aSaGLH0CE/AMkbMf+ljIDra3jrIktTBPL4FU5A==",
+    "blocks.json": "sha512-6h43MuB9CEO6UeUFecvm9Jeg5ZqxlqQ0g+W59yIXYJEYPFw3AdMfIlK14u26prB6Je/J+mIBvwnVTGBE8LfKaQ==",
+    "components.json": "sha512-bNFmXgNVlSJG8WSyQlCUESf3nCKH9ACQlSDigajyGEk+lj4vO2k6N5s9bGmiOg5atOZ8aFpIPJ4zBdGyusXVOw=="
+  },
+  "0.5.2-dev.5": {
+    "bingox-ui-0.5.2-dev.5.tgz": "sha512-6HdjbT3ivzBrd4VQJlXHUy8c3LBBTMCJktQTueV7HOGT2ctLZZYYyZhAYwPVDfd6vFMHl1rkcoCvy0SkaTNMGQ==",
+    "blocks.json": "sha512-cylB+aFOCwPaPC4ILd7GuCtpkYh+M8VULpr6RAe6apLayH2CDV2cTezZueY2jpDeXLq2T9sZil2LKBzxTKQKHw==",
+    "components.json": "sha512-SKCNM0DsJD0LunEcR3EqQWkog2zN+gYQII2Mb2VA5ZDLRVV4IAptznQGcHRuLocI3OO9lpq7zzJhV6+VUGKbmw=="
+  },
+  "0.5.2-dev.5.1": {
+    "bingox-ui-0.5.2-dev.5.1.tgz": "sha512-ald4wI+YP7XG2o+3nxTXj8tbz658X6Q1Kt/lMbZn+8W9pwman72k6ZAluA0iFxFMHBlxKkTuILWMyHSSAeXF6A==",
+    "blocks.json": "sha512-Ifa7pliGtSVdLmUCjsD7bfhb4WOM+hypUzLSZj2ViEUKH+plL9EStBZUVSlbil1DHmJ/F4Ioyu8Nzue5yL+IvA==",
+    "components.json": "sha512-lZSMxVxb1MQuWWIyvTylFbFtMRBuqqsCqq/2GtO3djVW+NCmCWYsBRols2AOMk2kYMlU1xRwnmhNI0w4DqLviQ=="
+  },
+  "0.5.2-dev.6": {
+    "bingox-ui-0.5.2-dev.6.tgz": "sha512-HoUtD9k0dyRFpO59fP4Jm5UI0T1trwyu3GKCNFZXDllaqSG+SiOxITeL57zDNf14K91va/0Y7Mjya8iMyBnYcg==",
+    "blocks.json": "sha512-3HJgaDm0SYsZnlkQNfYN4RxYIlrQAxXBzJpQW20I+MFqIr7wPzGkByaHXLh7DzY9INUx+rG13DYHz7XalmGkPA==",
+    "components.json": "sha512-U0Ws465R4J1SX2YC/ueKT2pRkWsB06RdmDhjxswerMFgiRy4V3bET7X54fFLXz4tuYaz65BsGP2xz7P8D3Slzw=="
+  },
+  "0.5.2-dev.7": {
+    "bingox-ui-0.5.2-dev.7.tgz": "sha512-hrF/g54Wsw6Fpcf6/1mi/Lz873b4CvItnDdSjsULVsqqsnp/fIVgdEDTijBnfTkhlprOL8iFCsFa8qYKOHccNg==",
+    "blocks.json": "sha512-LSVl8r8a0v8Bh+0uNs8gMnguOKFHx2tyfGLWJpL80/hXXn/xqGS2Gv1dWNmpu56L7tbRP6Gg5iUDLgHzwovYXQ==",
+    "components.json": "sha512-w/q29iPKrI9O5jPsrHGDv2C+KlkBDM70CSQ9QleDI0dNKqNByVNJDN/lPxfldLvuOiULh+Li6ZQwQsH3CF999Q=="
+  },
+  "0.5.2-dev.7.1": {
+    "bingox-ui-0.5.2-dev.7.1.tgz": "sha512-JxB/srjDswpJlUzenwxy4SqQLcZJG7YES/PahCi+pGfX2/TAYA0jkYrrV7/XwljrV8V5QctZ2rgtiRnDXkielg==",
+    "blocks.json": "sha512-wmNaCz88/TXOap2FR8JyoTUZvC0Ir+KVBPLOw2hEvqSznpqJtMmzs9WcLpukguoQLSCTFMOowTzP3e0SOUdTTQ==",
+    "components.json": "sha512-tdkVWVVHDXlIXX40KFk9L1eMr98vN/n8bhYd9+8a6jT6cT+VK4WDzuUUB2aI1nqlOyd7hQhczhm9J7W3v9SDpg=="
+  },
+  "0.5.2-dev.8": {
+    "bingox-ui-0.5.2-dev.8.tgz": "sha512-4//4ZsslqiwZBLZ8ldxTOGcgDLsUm39YT04lihZOPMJzUV8CNsVpQr5zaleCwy5kI+7wfQcCOcyOAXMLzHWkAA==",
+    "blocks.json": "sha512-2y4EK1O3tx85H5ZRPvdiI03cdR0Gz6mg3RCRpQvz6WB0iRseVcxfex0dsU9nnogM/QHG72oUFlRg715JF/OUHQ==",
+    "components.json": "sha512-EOGVdYiBH5vaQZgQCFI2q5xW/MGHVxwLDFQIorgJfWXZ/B+9FjO74U0vxduVNda/8WM0XQC+IQsOhUKcBDEf3g=="
+  },
+  "0.5.2-dev.8.1": {
+    "bingox-ui-0.5.2-dev.8.1.tgz": "sha512-vjcKuzJdV+DAzROrAF6YLIsyZL2J1Wh7o0W+bWdi9PlG1Yxoa4a1qiQw4w9k1hq+/mACiFLKDkd67ZjHIZbnkw==",
+    "blocks.json": "sha512-K6TFowOtWGyAlmBecB8PJmxnGOS1cPfsYQ5/75badKWo33JdnTatAY3ELdX2hwlL6secUWiauD4bPOUmnDh79w==",
+    "components.json": "sha512-bqjUkDE+UgCb2VnIh9dEzPCBzvm8NJDxgHc3FMjo3yrNR8/J9A4pGEizKMtG60l3Qdq5BqL6gpK9ISdH+xlNpQ=="
+  },
+  "0.5.2-dev.8.2": {
+    "bingox-ui-0.5.2-dev.8.2.tgz": "sha512-h+EIYT9X4Yues1qujKLZjG9BWi/Vns9+ZdgBX5JX0liHAkdxaabhp8wi9I+mjp1XlL9zXvyDm/I/q+pts65m1A==",
+    "blocks.json": "sha512-/dfFIgKLkgS8o0VPmwWaDfMlSP+uv8ANcesYPtAoTeEiOTwpljblCvYf5dc5UbBL7Frz4/QqjqPopCkj3JprpQ==",
+    "components.json": "sha512-Cx+rhA17o5HuDEFKQjLxp85XmE2IEy4QyVqK+9pyMcC5bTJBWBvU7k8+nGM0g/vKHAqOLYf8hLHlgUv9KZkBPw=="
+  },
+  "0.5.2-dev.8.3": {
+    "bingox-ui-0.5.2-dev.8.3.tgz": "sha512-+lqsBxpPVNcFsmJWz3zeUlej1m9hKaKZxVJV7oogB1n4Tg1q9M3NeJa9vUhoqoPXaw0U9T+yKuMPj9vcktBfzA==",
+    "blocks.json": "sha512-WsxSo4TUbLUW5+7i31A48oTEqZKZweTAutemLAfzCByoNXjrnEr0UBglBfeETy0PHBlrDBCODwWJo72En81lbg==",
+    "components.json": "sha512-GpqB1T8OOm+wjkDTnJDJRJWGWVRTCdkbKAA1cYomuUMDyIQSRRqERii3zM8mqWuHI2K83lHJRPNawfaRFb6KzQ=="
+  },
+  "0.5.2-dev.8.4": {
+    "bingox-ui-0.5.2-dev.8.4.tgz": "sha512-f061tlEw9PDVsFcSjzMnbeGe4nX383EoWsmfSJ2uRdaGYxWjKbv/CcJS6D1FgEZy5uTcltbC6UedyBsYz8LReA==",
+    "blocks.json": "sha512-hKGz4Czc3jrr3Wo1hu44R0PHUNC1Qx4nnxq/bzxN69WmdE0WaWbJMr3mJ+5pffFbLj84Hy4C3HTKXyE6z/3hTA==",
+    "components.json": "sha512-cy+xcKdofUWZV3NcpkCTcNP2hdT2NvWFFsacHMIZm4iWCfhrLg37k+whobbiFyicKNnTRb2H0wVoKucE/tEaZg=="
+  },
+  "0.5.2-dev.8.5": {
+    "bingox-ui-0.5.2-dev.8.5.tgz": "sha512-wYyAUTKICI7WaaU2M+sdLcIlcVz/Z5oXTZQXcUs9HvroG/yF/c63L9p0bcU4+WaPcQp8eubvAkK7RJ7JI+SgUg==",
+    "blocks.json": "sha512-AtV2y4PPr3hgSnE4ucza++Ndfpl/Y1EKJxly5FF59OLeFMMHDgy9x6bLlszsNNkBPZI8kVyCynEVHaqckiQTvg==",
+    "components.json": "sha512-WQTiuAiwNgUxPqGRzpGAuGQAP6d4R9ntkQCQFmelvI+6kGBLgEusrvPOyoiHB/OjwFC+LqEJsSz9thAs0sXNzg=="
+  },
+  "0.5.2-dev.8.6": {
+    "bingox-ui-0.5.2-dev.8.6.tgz": "sha512-Uab7uNfCjl18NAlXXyfkE/tO1/WI6MxVfauIa1mwdwd8dg+yObFyMZKuAXHGcjuv2NPZM2EfJwNh7w/O6qom6A==",
+    "blocks.json": "sha512-Kt5Vfvo1dpKSCObk/Je7lNBtO3Ar6tc1gmN4cXUOd2egRsy1lBv+Z6tuv8ekldJ3xSQ9/pXnAI8w2uZx+erYTA==",
+    "components.json": "sha512-cS6kPLiq0mf2tp3lBtOCvM6HyXO8MXKKHZeBC60PUkI5J7NYhLqUStS2vsjdj+osW3sbi/y65sN/x0AWohWydQ=="
+  },
+  "0.5.2-dev.8.7": {
+    "bingox-ui-0.5.2-dev.8.7.tgz": "sha512-KRgeu6sStOYkv+JUHVv1Wi8JJdfAHCC1QPEpe/TW8QrNegigfryJsI6bVU6/4WT7CiGB0LQEEypRAdf4/K4XFw==",
+    "blocks.json": "sha512-q6MgN/THAobQEaWLHKB3pXn5p7/o3j1yfluYlFib6RFUSQQDhmiF2iZmnYbVqny0X8WK5am4QyvGrtBqkeIG2A==",
+    "components.json": "sha512-nGb+ed+Iew6+ISWk8gm8yCV5Fp7XdTMBb15LWS+oZuWvuKmoKUkiKc0jsFXZt4nTJ74xK3uRm6CD2UMOfgQLiw=="
+  },
+  "0.5.2-dev.8.8": {
+    "bingox-ui-0.5.2-dev.8.8.tgz": "sha512-jAwr35A0FEDa5MLO+ZKikaeOeo8grQS3m81FtcQ0ROc7uA8FwDFQqpaYT4meJqsUr9ar28E605whxh/OOihdXw==",
+    "blocks.json": "sha512-LR2PxzRP7NtrKlBUkkKyBvU6riyT3wmaUMWalkMrr8Iid2Gi3ojUuwjXlo9VHoydSZ0vGoWrUp9tHvWt6eeB7Q==",
+    "components.json": "sha512-grp2GLRvAyBsJJB1Z5CZWPZ16bR1l+tPl7SkDZMqCgl3itHnSR/uBU5zBosYfpW5f8rXMsGSkKDiV7Pqz3qXJQ=="
   }
 }

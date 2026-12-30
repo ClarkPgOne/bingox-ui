@@ -22,6 +22,7 @@ import {
   Tabs,
   Typography,
 } from '../../ui'
+import { GridIcon, ListIcon, PlusIcon } from '@bingox/ui/icons'
 import { t } from '../state'
 
 export function MenuDemo1Example() {
@@ -101,7 +102,7 @@ export function TabsDemo4Example() {
           refs.add = el
         }}
       >
-        <Button size="sm" variant="soft" icon="plus" onClick={add}>
+        <Button size="sm" variant="soft" icon={PlusIcon} onClick={add}>
           {t('新增', 'New tab')}
         </Button>
       </span>
@@ -324,8 +325,8 @@ export function SegmentedExample() {
     <Segmented
       label={t('视图', 'View')}
       options={[
-        { label: t('列表', 'List'), value: 'list', icon: 'list' },
-        { label: t('网格', 'Grid'), value: 'grid', icon: 'grid' },
+        { label: t('列表', 'List'), value: 'list', icon: ListIcon },
+        { label: t('网格', 'Grid'), value: 'grid', icon: GridIcon },
       ]}
     />
   )
@@ -352,8 +353,8 @@ export function SegmentedDemo3Example() {
       <Segmented
         label={t('布局', 'Layout')}
         options={[
-          { label: t('列表', 'List'), value: 'list', icon: 'list' },
-          { label: t('网格', 'Grid'), value: 'grid', icon: 'grid' },
+          { label: t('列表', 'List'), value: 'list', icon: ListIcon },
+          { label: t('网格', 'Grid'), value: 'grid', icon: GridIcon },
         ]}
         bind:value={mode}
       />
@@ -499,7 +500,7 @@ export function PageHeaderDemo3Example() {
   let n = 0
   return (
     <PageHeader title={t('成员', 'Members')} subtitle={String(n)}>
-      <Button icon="plus" onClick={() => n++}>
+      <Button icon={PlusIcon} onClick={() => n++}>
         {t('添加', 'Add')}
       </Button>
     </PageHeader>

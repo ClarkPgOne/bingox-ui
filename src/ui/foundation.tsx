@@ -1,7 +1,12 @@
 import { useText } from './config'
 import { derived, effect, onCleanup, type Child } from 'bingox'
 import type { Content } from './basic'
-import { Icon, type IconName } from './icon'
+import type { IconSource } from './icon'
+import CheckIcon from '@bingox/ui/icons/check'
+import CopyIcon from '@bingox/ui/icons/copy'
+import WarningIcon from '@bingox/ui/icons/warning'
+import ExternalIcon from '@bingox/ui/icons/external'
+import { IconSlot } from './icon-slot'
 import type { Model } from './forms'
 
 export function ButtonGroup(p: Content & { label: string; vertical?: boolean }) {
@@ -21,7 +26,7 @@ export function Link(
     href: string
     external?: boolean
     underline?: boolean
-    icon?: IconName
+    icon?: IconSource
     disabled?: boolean
   },
 ) {
@@ -34,9 +39,9 @@ export function Link(
       target={p.external ? '_blank' : undefined}
       rel={p.external ? 'noopener noreferrer' : undefined}
     >
-      {p.icon && <Icon name={p.icon} size={16} />}
+      {p.icon && <IconSlot source={p.icon} size={16} />}
       {p.children}
-      {p.external && <Icon name="external" size={15} />}
+      {p.external && <ExternalIcon size={15} />}
     </a>
   )
 }
@@ -123,7 +128,7 @@ export function CopyButton(p: {
   })
   return (
     <button type="button" class="bx-copy" aria-label={label} aria-live="polite" onClick={copy}>
-      <Icon name={state === 'done' ? 'check' : state === 'failed' ? 'warning' : 'copy'} size={15} />
+      {state === 'done' ? <CheckIcon size={15} /> : state === 'failed' ? <WarningIcon size={15} /> : <CopyIcon size={15} />}
       {!p.iconOnly && label}
     </button>
   )

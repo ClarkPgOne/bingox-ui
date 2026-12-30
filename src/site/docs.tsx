@@ -1,17 +1,17 @@
 import { blockList } from './block-data'
-import { nextTick, onCleanup } from 'bingox'
+import { lazy, nextTick, onCleanup } from 'bingox'
+import { Button, Radio, Select, Form, Input, Space, Switch } from '../ui'
 import {
-  Button,
-  Radio,
-  Select,
-  Form,
-  Icon,
-  Input,
-  paths,
-  Space,
-  Switch,
-  type IconName,
-} from '../ui'
+  ArrowIcon,
+  BellIcon,
+  CheckIcon,
+  DownloadIcon,
+  LeftIcon,
+  MailIcon,
+  PinIcon,
+  ResetIcon,
+  RightIcon,
+} from '@bingox/ui/icons'
 import {
   color,
   themeTokens,
@@ -32,39 +32,17 @@ import {
   palette,
   radius,
   t,
+  pageUrl,
   url,
   version,
   type Entry,
 } from './state'
 import { Playground } from './lab'
 import { Code, copy } from './code'
-import { Contents, Gallery, samplesFor, loaded, loadExamples, focusSection } from './gallery'
+import { Contents, Gallery, samplesFor, loaded, loadExamples, focusSection, iconDocs } from './gallery'
 
 import { propDetails } from './api'
-const iconUnion = components
-  .find((entry) => entry.name === 'Icon')
-  ?.params.find((p) => p.name === 'name')?.type
-function Icons() {
-  let message = ''
-  return (
-    <div class="icons">
-      <p role="status">{message || t('点击图标复制用法。', 'Select an icon to copy its JSX.')}</p>
-      <div>
-        {(Object.keys(paths) as IconName[]).map((name) => (
-          <button
-            onClick={async () => {
-              const code = '<Icon name="' + name + '" />'
-              message = ((await copy(code)) ? t('已复制 ', 'Copied ') : '') + code
-            }}
-          >
-            <Icon name={name} size={22} />
-            {name}
-          </button>
-        ))}
-      </div>
-    </div>
-  )
-}
+
 export function Detail(p: { entry: Entry }) {
   const entry = p.entry
   let ready = !!loaded(entry.name)
@@ -103,6 +81,7 @@ export function Detail(p: { entry: Entry }) {
   )
 }
 function LoadedDetail(p: { entry: Entry }) {
+  const { IconLibrary, IconImports } = iconDocs ?? {}
   const entry = p.entry
   const index = components.indexOf(entry)
   const prev = components[index - 1],
@@ -111,8 +90,8 @@ function LoadedDetail(p: { entry: Entry }) {
   return (
     <article class="document detail-page">
       <div class="detail-heading">
-        <a class="trail" href="#/">
-          <Icon name="left" size={15} />
+        <a class="trail" href={pageUrl('')}>
+          <LeftIcon size={15} />
           {t('组件总览', 'Components')}
         </a>
         <h1>
@@ -122,12 +101,24 @@ function LoadedDetail(p: { entry: Entry }) {
       </div>
       <Contents entry={entry} samples={samples} />
       <div class="detail-content">
+        {entry.name === 'Icon' && <IconLibrary />}
         <Playground entry={entry} />
         <Gallery entry={entry} samples={samples} />
-        {entry.name === 'Icon' && <Icons />}
         <h2 id="api" tabindex="-1">
           API
         </h2>
+        {entry.params.some((p) => /IconSource|ActionItem|NavLink|ToggleOption/.test(p.type)) && (
+          <p>
+            <code>IconSource</code>
+            {t(
+              ' 支持切换已导入的图标组件，也支持传入动态名称。默认按需加载，无需配置图标插件。',
+              ' accepts imported components or dynamic names. Icons load on demand without an extra plugin. ',
+            )}
+            <a class="inline-link" href={pageUrl('components/icon') + '?section=import'}>
+              {t('图标引入与打包说明', 'Icon imports and bundle size')}
+            </a>
+          </p>
+        )}
         {entry.params.some((v) => v.name === 'defaultValue') && (
           <p>
             {t(
@@ -159,7 +150,7 @@ function LoadedDetail(p: { entry: Entry }) {
                     {prop.required && <small>{t('必填', 'required')}</small>}
                   </td>
                   <td>
-                    <code>{iconUnion ? prop.type.replace(iconUnion, 'IconName') : prop.type}</code>
+                    <code>{prop.type}</code>
                   </td>
                   <td>{t(...propDetails(entry.name, prop.name, prop.type).description)}</td>
                 </tr>
@@ -174,31 +165,51 @@ function LoadedDetail(p: { entry: Entry }) {
         <h2 id="import" tabindex="-1">
           {t('按需引入', 'Import on demand')}
         </h2>
-        <Code
-          text={'import { ' + entry.name + " } from '@bingox/ui'\nimport '@bingox/ui/style.css'"}
-        />
-        <p>
-          {t('单独引入约 ', 'Estimated import size ')}
-          <strong>{(entry.gzipBytes / 1024).toFixed(2)} KiB</strong>
-          {t(
-            '（压缩后 gzip，不含 BingoX 运行时和公共 CSS）。当前组件包面向浏览器 DOM 渲染，尚未提供 SSR 入口。',
-            ' (minified and gzipped, excluding BingoX and shared CSS). This build targets browser DOM rendering. SSR is not included.',
-          )}
-        </p>
-        <a class="inline-link" href="#/theme">
-          {t('定制主题变量', 'Customize theme tokens')} <Icon name="arrow" size={15} />
+        {entry.name === 'Icon' ? (
+          <IconImports bytes={entry.gzipBytes} />
+        ) : (
+          <>
+            <Code
+              text={
+                'import { ' + entry.name + " } from '@bingox/ui'\nimport '@bingox/ui/style.css'"
+              }
+            />
+            <p>
+              {t(
+                '生产构建可直接使用上面的写法。如果 Vite 开发服务器预打包了整个根入口，可用下面的单组件路径。两种写法都无需额外的图标插件。',
+                'Use the root import in production. If the Vite dev server prebundles the root entry, use this component subpath instead. Neither form needs an icon plugin.',
+              )}
+            </p>
+            <Code
+              text={
+                'import ' + entry.name + " from '@bingox/ui/components/" + entry.name +
+                "'\nimport '@bingox/ui/style.css'"
+              }
+            />
+            <p>
+              {t('单独引入约 ', 'Estimated import size ')}
+              <strong>{(entry.gzipBytes / 1024).toFixed(2)} KiB</strong>
+              {t(
+                '（ESM 入口经 gzip 压缩，不含按需分包、BingoX 运行时和公共 CSS）。当前组件包面向浏览器 DOM 渲染，尚未提供 SSR 入口。',
+                ' (gzipped ESM entry, excluding lazy chunks, BingoX and shared CSS). This build targets browser DOM rendering. SSR is not included.',
+              )}
+            </p>
+          </>
+        )}
+        <a class="inline-link" href={pageUrl('theme')}>
+          {t('定制主题变量', 'Customize theme tokens')} <ArrowIcon size={15} />
         </a>
         <div class="neighbors">
           {prev && (
             <a href={url(prev)}>
-              <Icon name="left" size={16} />
+              <LeftIcon size={16} />
               {label(prev)}
             </a>
           )}
           {next && (
             <a class="next" href={url(next)}>
               {label(next)}
-              <Icon name="right" size={16} />
+              <RightIcon size={16} />
             </a>
           )}
         </div>
@@ -234,7 +245,7 @@ export function Guide() {
         )}
       </p>
       <a class="bx-btn bx-btn-primary" href={'./' + file} download={file}>
-        <Icon name="download" size={16} /> {t('下载组件包', 'Download package')} v{version}
+        <DownloadIcon size={16} /> {t('下载组件包', 'Download package')} v{version}
       </a>
       <Code lang="Shell" text={'npm install ./' + file} />
       <h2>{t('3. 使用组件', '3. Use a component')}</h2>
@@ -250,6 +261,16 @@ export function Guide() {
         }
       />
       <Code lang="Shell" text="npm run dev" />
+      <h3>{t('组件与区块中的图标', 'Icons in components and blocks')}</h3>
+      <p>
+        {t(
+          '固定图标可直接传给 icon、loadingIcon 或菜单项。复制示例时保留顶部的图标导入。少量已知图标可以直接切换组件引用。接口返回的名称可作为字符串传入，首次使用时自动加载并缓存对应分包，无需图标插件。',
+          'Pass imported icons to icon, loadingIcon or menu items. Keep the icon imports when copying examples. Toggle component references for known choices. Names supplied by data load and cache their chunk on first use, with no icon plugin required.',
+        )}
+        <a class="inline-link" href={pageUrl('components/icon') + '?section=import'}>
+          {t(' 查看图标示例和 Vite 配置', ' See icon examples and Vite settings')}
+        </a>
+      </p>
       <h2>{t('从旧版升级', 'Upgrading')}</h2>
       <p>
         {t(
@@ -265,7 +286,7 @@ export function Guide() {
         )}
       </p>
       <p>
-        <a href="#/blocks" class="inline-link">
+        <a href={pageUrl('blocks')} class="inline-link">
           {t(
             '查看项目看板、订单结算、审批等 ' + blockList.length + ' 个业务区块',
             'Explore ' + blockList.length + ' blocks including kanban, checkout and approvals',
@@ -281,18 +302,25 @@ export function Guide() {
       </p>
       <Space gap={16}>
         <a href="./blocks.json" download="blocks.json" class="inline-link">
-          <Icon name="download" size={16} /> blocks.json
+          <DownloadIcon size={16} /> blocks.json
         </a>
         <a href="./components.json" download="components.json" class="inline-link">
-          <Icon name="download" size={16} /> components.json
+          <DownloadIcon size={16} /> components.json
         </a>
-        <a class="inline-link" href="#/components/button">
-          {t('查看按钮文档', 'Button documentation')} <Icon name="arrow" size={15} />
+        <a class="inline-link" href={pageUrl('components/button')}>
+          {t('查看按钮文档', 'Button documentation')} <ArrowIcon size={15} />
         </a>
       </Space>
     </article>
   )
 }
+
+const DesignIconLibrary = lazy(async () => ({ default: (await import('./icons')).IconLibrary }), {
+  fallback: () => <p role="status">{t('正在加载图标…', 'Loading icons…')}</p>,
+  error: (_, retry) => (
+    <Button variant="text" onClick={retry}>{t('重试加载图标', 'Retry loading icons')}</Button>
+  ),
+})
 
 export function Design() {
   const tones = ['primary', 'success', 'warning', 'danger', 'info', 'text', 'muted', 'line']
@@ -331,7 +359,7 @@ export function Design() {
             <span>
               {inverse ? t('深色背景', 'On dark') : t('浅色背景', 'On light')}
               <small>
-                SVG <Icon name="download" size={15} />
+                SVG <DownloadIcon size={15} />
               </small>
             </span>
           </a>
@@ -370,8 +398,8 @@ export function Design() {
           </div>
         ))}
       </div>
-      <a href="#/theme" class="inline-link">
-        {t('定制主题', 'Customize theme')} <Icon name="arrow" size={16} />
+      <a href={pageUrl('theme')} class="inline-link">
+        {t('定制主题', 'Customize theme')} <ArrowIcon size={16} />
       </a>
       <h2>{t('字体层级', 'Type scale')}</h2>
       <div class="spec">
@@ -399,8 +427,7 @@ export function Design() {
           </div>
         ))}
       </div>
-      <h2>{t('图标', 'Icons')}</h2>
-      <Icons />
+      <DesignIconLibrary />
     </article>
   )
 }
@@ -421,7 +448,7 @@ function ColorScale() {
     <div class="color-scale">
       {tones.map(([i, name]) => (
         <div>
-          <span style={{ background: shade(i) }}>{i === 0 && <Icon name="check" size={19} />}</span>
+          <span style={{ background: shade(i) }}>{i === 0 && <CheckIcon size={19} />}</span>
           {name}
           <code>{shade(i).toUpperCase()}</code>
         </div>
@@ -465,7 +492,7 @@ function ThemeForm() {
   return (
     <div class="settings-demo" onInput={cancel} onChange={cancel}>
       <div class="settings-title">
-        <Icon name="bell" size={18} />
+        <BellIcon size={18} />
         <strong>{t('通知设置', 'Notifications')}</strong>
         <span>{t('实时预览', 'Preview')}</span>
       </div>
@@ -476,13 +503,13 @@ function ThemeForm() {
       >
         <div class="settings-city">
           <span>{t('所在城市', 'City')}</span>
-          <Select icon="pin" label={t('所在城市', 'City')} options={cities} bind:value={city} />
+          <Select icon={PinIcon} label={t('所在城市', 'City')} options={cities} bind:value={city} />
         </div>
         <div class="settings-email">
           <span>{t('通知邮箱', 'Email')}</span>
           <Input
             type="email"
-            icon="mail"
+            icon={MailIcon}
             name="email"
             required
             label={t('通知邮箱', 'Email')}
@@ -514,7 +541,7 @@ function ThemeForm() {
           <Button
             type="submit"
             loading={status === 'loading'}
-            icon={status === 'saved' ? 'check' : undefined}
+            icon={status === 'saved' ? CheckIcon : undefined}
           >
             {status === 'loading'
               ? t('保存中', 'Saving')
@@ -589,7 +616,7 @@ export function Theme() {
               >
                 <span style={{ background: dark.value ? c.night : c.primary }} />
                 {t(c.zh, c.en)}
-                {color.value === c.primary && <Icon name="check" size={14} />}
+                {color.value === c.primary && <CheckIcon size={14} />}
               </button>
             ))}
           </div>
@@ -657,7 +684,7 @@ export function Theme() {
               onUpdateValue={(v) => (shadow.value = v)}
             />
           </div>
-          <Button icon="reset" variant="default" onClick={reset}>
+          <Button icon={ResetIcon} variant="default" onClick={reset}>
             {t('恢复默认', 'Reset theme')}
           </Button>
         </section>
@@ -691,7 +718,7 @@ export function Theme() {
         ))}
       </div>
       <Space>
-        <Button icon="download" variant="default" onClick={download}>
+        <Button icon={DownloadIcon} variant="default" onClick={download}>
           {t('导出 JSON', 'Export JSON')}
         </Button>
         <label class="import-theme">

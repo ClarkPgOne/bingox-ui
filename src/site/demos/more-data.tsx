@@ -16,7 +16,6 @@ import {
   FileCard,
   Flex,
   HoverCard,
-  Icon,
   Image,
   Input,
   InputNumber,
@@ -34,6 +33,22 @@ import {
   Typography,
   Upload,
 } from '../../ui'
+import {
+  BellIcon,
+  BookIcon,
+  CheckIcon,
+  ClockIcon,
+  CodeIcon,
+  FileIcon,
+  FolderIcon,
+  LayersIcon,
+  MailIcon,
+  MessageIcon,
+  PlusIcon,
+  ResetIcon,
+  SearchIcon,
+  WarningIcon,
+} from '@bingox/ui/icons'
 import { t } from '../state'
 
 export function CardDetailsExample() {
@@ -130,7 +145,7 @@ export function TagAddExample() {
         <Button
           variant="default"
           size="sm"
-          icon="plus"
+          icon={PlusIcon}
           label={t('添加', 'Add')}
           disabled={!value.trim() || tags.includes(value.trim())}
           onClick={() => {
@@ -227,7 +242,7 @@ export function BadgeCapExample() {
     <Space gap={36}>
       {[9, 99, 999].map((max) => (
         <Badge count={126} max={max}>
-          <Icon name="bell" size={26} />
+          <BellIcon size={26} />
         </Badge>
       ))}
     </Space>
@@ -239,7 +254,7 @@ export function BadgeZeroExample() {
   return (
     <Space gap={26}>
       <Badge count={0} showZero={visible}>
-        <Icon name="mail" size={26} />
+        <MailIcon size={26} />
       </Badge>
       <Switch bind:value={visible}>{t('保留零值', 'Show zero')}</Switch>
     </Space>
@@ -266,7 +281,7 @@ export function BadgeToneExample() {
     <Space gap={30}>
       {(['primary', 'warning', 'danger'] as const).map((tone, i) => (
         <Badge tone={tone} count={i + 1}>
-          <Icon name="message" size={26} />
+          <MessageIcon size={26} />
         </Badge>
       ))}
     </Space>
@@ -584,8 +599,8 @@ export function TimelineStepsExample() {
   return (
     <Timeline
       items={[
-        { title: t('已构建', 'Built'), tone: 'success', icon: 'check' },
-        { title: t('确认中', 'In review'), tone: 'primary', icon: 'clock' },
+        { title: t('已构建', 'Built'), tone: 'success', icon: CheckIcon },
+        { title: t('确认中', 'In review'), tone: 'primary', icon: ClockIcon },
         { title: t('待发布', 'Pending'), tone: 'neutral' },
       ]}
     />
@@ -610,7 +625,7 @@ export function TimelineAddExample() {
       <Button
         variant="default"
         size="sm"
-        icon="plus"
+        icon={PlusIcon}
         disabled={n >= 6}
         onClick={() => {
           n++
@@ -800,7 +815,7 @@ export function CollapseSearchExample() {
     >
       <Input
         placeholder="Core"
-        icon="search"
+        icon={SearchIcon}
         value={q}
         onUpdateValue={(v) => {
           q = v
@@ -886,9 +901,9 @@ export function CarouselCountExample() {
 export function CarouselCardsExample() {
   return (
     <Carousel
-      items={(['folder', 'file', 'layers'] as const).map((n) => (
+      items={([['folder', FolderIcon], ['file', FileIcon], ['layers', LayersIcon]] as const).map(([n, Glyph]) => (
         <Space vertical>
-          <Icon name={n} size={28} />
+          <Glyph size={28} />
           <strong>{n}</strong>
         </Space>
       ))}
@@ -1236,7 +1251,7 @@ export function ImageFallbackExample() {
         src={failed ? 'data:,missing' : src}
         fallback={
           <Space>
-            <Icon name="warning" />
+            <WarningIcon />
             {t('无法加载', 'Unavailable')}
           </Space>
         }
@@ -1561,9 +1576,9 @@ export function FileCardIconsExample() {
         gridTemplateColumns: 'minmax(0,1fr)',
       }}
     >
-      <FileCard name="index.ts" icon="code" />
-      <FileCard name="README.md" icon="book" />
-      <FileCard name="assets" icon="folder" />
+      <FileCard name="index.ts" icon={CodeIcon} />
+      <FileCard name="README.md" icon={BookIcon} />
+      <FileCard name="assets" icon={FolderIcon} />
     </div>
   )
 }
@@ -1618,7 +1633,7 @@ export function FileCardUndoExample() {
         <Button
           size="sm"
           variant="text"
-          icon="reset"
+          icon={ResetIcon}
           onClick={() => {
             names = [...names, removed]
             removed = ''

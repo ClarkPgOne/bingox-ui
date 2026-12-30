@@ -1,6 +1,9 @@
 import { derived, effect, onCleanup, signal, For, type Child } from 'bingox'
 import { useText } from './config'
-import { Icon } from './icon'
+import InfoIcon from '@bingox/ui/icons/info'
+import SuccessIcon from '@bingox/ui/icons/success'
+import WarningIcon from '@bingox/ui/icons/warning'
+import CloseIcon from '@bingox/ui/icons/close'
 import { Button } from './basic'
 import { useValueModel } from './model'
 import type { Model } from './forms'
@@ -104,16 +107,7 @@ function Bubble(p: { item: ToastItem; close: () => void; message: string }) {
         }
       }}
     >
-      <Icon
-        name={
-          p.item.tone === 'success'
-            ? 'success'
-            : p.item.tone === 'danger' || p.item.tone === 'warning'
-              ? 'warning'
-              : 'info'
-        }
-        size={17}
-      />
+      {p.item.tone === 'success' ? <SuccessIcon size={17} /> : p.item.tone === 'danger' || p.item.tone === 'warning' ? <WarningIcon size={17} /> : <InfoIcon size={17} />}
       <span>{p.message}</span>
       {p.item.action && (
         <button
@@ -127,7 +121,7 @@ function Bubble(p: { item: ToastItem; close: () => void; message: string }) {
         </button>
       )}
       <button type="button" aria-label={local('关闭', 'Close')} onClick={p.close}>
-        <Icon name="close" size={15} />
+        <CloseIcon size={15} />
       </button>
     </div>
   )

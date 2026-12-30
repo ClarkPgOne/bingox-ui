@@ -21,9 +21,11 @@ import {
   Empty,
   Select,
 } from '../../ui'
+import { PlusIcon, SearchIcon } from '@bingox/ui/icons'
 export function OrdersBlockExample() {
   let filter = ''
   let status = ''
+  let page = 1
   const orders = [
     { id: 'BX-218', name: 'Studio', amount: 268, status: t('已完成', 'Paid') },
     { id: 'BX-217', name: 'Enterprise', amount: 918, status: t('待付款', 'Pending') },
@@ -37,16 +39,24 @@ export function OrdersBlockExample() {
           <Input
             label={t('查找订单', 'Search orders')}
             placeholder={t('订单号或方案', 'Order or plan')}
-            icon="search"
+            icon={SearchIcon}
             clearable
-            bind:value={filter}
+            value={filter}
+            onUpdateValue={(v) => {
+              filter = v
+              page = 1
+            }}
           />
         </div>
         <div style={{ flex: '0 1 168px', maxWidth: '100%' }}>
           <Select
             placeholder={t('所有状态', 'All statuses')}
             label={t('订单状态', 'Order status')}
-            bind:value={status}
+            value={status}
+            onUpdateValue={(v) => {
+              status = v
+              page = 1
+            }}
             options={[
               { label: t('所有状态', 'All statuses'), value: '' },
               ...[...new Set(orders.map((o) => o.status))].map((value) => ({
@@ -63,7 +73,7 @@ export function OrdersBlockExample() {
         dataSource={orders.filter(
           (r) =>
             (!status || r.status === status) &&
-            (r.id + r.name).toLowerCase().includes(filter.toLowerCase()),
+            (r.id + r.name).toLowerCase().includes(filter.trim().toLowerCase()),
         )}
         columns={[
           { key: 'id', title: t('订单号', 'Order') },
@@ -85,6 +95,7 @@ export function OrdersBlockExample() {
           },
         ]}
         pageSize={3}
+        bind:page={page}
       />
     </div>
   )
@@ -92,15 +103,20 @@ export function OrdersBlockExample() {
 export function DashboardBlockExample() {
   let period = '7'
   const daily = [28, 49, 36, 64, 47, 58, 73, 52, 38, 62, 73, 69, 84, 91]
+  const payments = [4, 8, 5, 13, 10, 11, 14, 10, 6, 12, 14, 12, 14, 16]
+  const recent = (values: number[]) => values.slice(-Number(period))
+  const sum = (values: number[]) => recent(values).reduce((a, b) => a + b, 0)
   return (
     <div style={{ display: 'grid', gap: '22px' }}>
       <Grid minWidth={135}>
+        <Statistic title={t('访问量', 'Visits')} value={sum(daily)} />
+        <Statistic title={t('付费用户', 'Paid users')} value={sum(payments)} />
         <Statistic
-          title={t('本周访问', 'Visits this week')}
-          value={daily.slice(-7).reduce((a, b) => a + b, 0)}
+          title={t('转化率', 'Conversion')}
+          value={(sum(payments) * 100) / sum(daily)}
+          precision={1}
+          suffix="%"
         />
-        <Statistic title={t('付费用户', 'Paid users')} value={84} />
-        <Statistic title={t('转化率', 'Conversion')} value={17.9} precision={1} suffix="%" />
       </Grid>
       <Select
         label={t('时间范围', 'Period')}
@@ -110,7 +126,7 @@ export function DashboardBlockExample() {
       <Chart
         type="area"
         label={t('访问趋势', 'Visits')}
-        data={daily.slice(-Number(period)).map((value, i) => ({ label: String(i + 1), value }))}
+        data={recent(daily).map((value, i) => ({ label: String(i + 1), value }))}
       />
     </div>
   )
@@ -120,34 +136,36 @@ export function LoginBlockExample() {
   return (
     <div style={{ maxWidth: '340px', margin: 'auto' }}>
       <Card title={t('登录工作区', 'Sign in to your workspace')}>
-        <Form onSubmit={() => (sent = true)} onValuesChange={() => (sent = false)}>
-          <Input
-            label={t('邮箱', 'Email')}
-            type="email"
-            name="email"
-            autocomplete="username"
-            required
-            placeholder="name@example.com"
-          />
-          <Input
-            type="password"
-            revealable
-            name="password"
-            autocomplete="current-password"
-            label={t('密码', 'Password')}
-            placeholder={t('输入密码', 'Password')}
-            required
-          />
-          <Checkbox name="remember">{t('保持登录', 'Stay signed in')}</Checkbox>
-          <Button type="submit" block>
-            {t('登录', 'Sign in')}
-          </Button>
+        <div style={{ display: 'grid', gap: '12px' }}>
+          <Form onSubmit={() => (sent = true)} onValuesChange={() => (sent = false)}>
+            <Input
+              label={t('邮箱', 'Email')}
+              type="email"
+              name="email"
+              autocomplete="username"
+              required
+              placeholder="name@example.com"
+            />
+            <Input
+              type="password"
+              revealable
+              name="password"
+              autocomplete="current-password"
+              label={t('密码', 'Password')}
+              placeholder={t('输入密码', 'Password')}
+              required
+            />
+            <Checkbox name="remember">{t('保持登录', 'Stay signed in')}</Checkbox>
+            <Button type="submit" block>
+              {t('登录', 'Sign in')}
+            </Button>
+          </Form>
           {sent && (
             <Message>
               {t('表单校验通过，演示不会提交凭据。', 'Valid form. This demo sends no credentials.')}
             </Message>
           )}
-        </Form>
+        </div>
       </Card>
     </div>
   )
@@ -155,6 +173,7 @@ export function LoginBlockExample() {
 export function ProfileBlockExample() {
   let display = 'Alex Chen'
   let enabled = true
+  let charts = false
   return (
     <Grid minWidth={230} gap={18}>
       <Card title={t('个人资料', 'Profile')}>
@@ -166,7 +185,13 @@ export function ProfileBlockExample() {
       <Card title={t('通知偏好', 'Notifications')}>
         <Space vertical>
           <Switch bind:value={enabled}>{t('接收周报', 'Weekly digest')}</Switch>
-          <Checkbox disabled={!enabled}>{t('附带图表', 'Include charts')}</Checkbox>
+          <Checkbox
+            disabled={!enabled}
+            value={enabled && charts}
+            onUpdateValue={(value) => (charts = value)}
+          >
+            {t('附带图表', 'Include charts')}
+          </Checkbox>
         </Space>
       </Card>
     </Grid>
@@ -224,49 +249,77 @@ export function WizardBlockExample() {
   )
 }
 export function AssetsBlockExample() {
-  let count = 0
+  let images: File[] = []
+  let warning = ''
+  function update(list: File[]) {
+    // Removing an image returns the remaining files. A new selection is a separate batch.
+    if (list.every((file) => images.includes(file))) {
+      images = list
+      warning = ''
+      return
+    }
+    const next = [...images, ...list]
+    warning = next.length > 5 ? t('最多保留 5 张图片', 'Only the first 5 images are kept') : ''
+    images = next.slice(0, 5)
+  }
   return (
-    <Space vertical>
+    <div style={{ display: 'grid', gap: '8px', justifyItems: 'center' }}>
       <Upload
         label={t('选择或拖入图片', 'Choose or drop images')}
         dropzone
         preview
         multiple
         accept="image/*"
-        maxCount={5}
-        onFiles={(list) => (count = list.length)}
+        fileList={images}
+        onReject={() => (warning = t('请选择图片文件', 'Choose image files'))}
+        onFiles={update}
       />
       <output>
-        {count} / 5 · {t('仅本地预览', 'Local preview only')}
+        {images.length} / 5 · {warning || t('仅本地预览', 'Local preview only')}
       </output>
-    </Space>
+    </div>
   )
 }
 export function MembersBlockExample() {
   const valid = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)
   let members = ['alex@example.com']
+  const duplicate = (value: string, index: number) =>
+    valid(value) &&
+    members.some((other, i) => i !== index && other.toLowerCase() === value.toLowerCase())
+  const error = (value: string, index: number) =>
+    !valid(value)
+      ? t('请输入邮箱', 'Enter an email')
+      : duplicate(value, index)
+        ? t('邮箱重复', 'Duplicate email address')
+        : ''
+  const canInvite = () => members.length > 0 && members.every((value, i) => !error(value, i))
   let ready = false
   return (
-    <Form onSubmit={() => (ready = true)}>
-      <FormList
-        label={t('成员邮箱', 'Member email')}
-        value={members}
-        onUpdateValue={(list) => {
-          members = list
-          ready = false
-        }}
-        min={1}
-        max={5}
-        name="members[]"
-        required
-        placeholder="name@example.com"
-        validateItem={(v) => (valid(v) ? '' : t('请输入邮箱', 'Enter an email'))}
-      />
-      <Button type="submit" disabled={members.some((v) => !valid(v))}>
-        {t('预览邀请', 'Preview invitation')}
-      </Button>
+    <div style={{ display: 'grid', gap: '12px' }}>
+      <Form onSubmit={() => (ready = canInvite())}>
+        <FormList
+          label={t('成员邮箱', 'Member email')}
+          value={members}
+          onUpdateValue={(list) => {
+            members = list
+            ready = false
+          }}
+          min={1}
+          max={5}
+          name="members[]"
+          required
+          placeholder="name@example.com"
+          validateItem={error}
+        />
+        <Button type="submit" disabled={!canInvite()}>
+          {t('预览邀请', 'Preview invitation')}
+        </Button>
+      </Form>
+      {members.some(duplicate) && (
+        <Message tone="warning">{t('请移除重复邮箱', 'Remove duplicate email addresses')}</Message>
+      )}
       {ready && <Message>{members.join(', ')}</Message>}
-    </Form>
+    </div>
   )
 }
 export function ProjectsBlockExample() {
@@ -284,7 +337,7 @@ export function ProjectsBlockExample() {
           title={t('暂无项目', 'No projects')}
           detail={t('先用示例数据体验工作区。', 'Explore this workspace with sample data.')}
         >
-          <Button icon="plus" onClick={() => (items = ['BingoX UI', 'BingoX Motion'])}>
+          <Button icon={PlusIcon} onClick={() => (items = ['BingoX UI', 'BingoX Motion'])}>
             {t('载入示例', 'Load samples')}
           </Button>
         </Empty>

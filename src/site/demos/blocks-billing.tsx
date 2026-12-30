@@ -14,10 +14,10 @@ import {
   Descriptions,
   Result,
   CopyButton,
-  Icon,
   Form,
   Input,
 } from '../../ui'
+import PinIcon from '@bingox/ui/icons/pin'
 
 export function PricingBlockExample() {
   let cycle = 'month',
@@ -74,6 +74,7 @@ export function PricingBlockExample() {
   )
 }
 export function SubscriptionBlockExample() {
+  let valid = true
   let seats = 8,
     draft = 8,
     review = false
@@ -98,16 +99,34 @@ export function SubscriptionBlockExample() {
           label={t('席位数', 'Seats')}
           help={t('已占用 5 席，每席 ¥40 / 月', '5 occupied, ¥40 per seat monthly')}
         >
-          <InputNumber bind:value={draft} min={5} max={40} />
+          <InputNumber
+            precision={0}
+            bind:value={draft}
+            min={5}
+            max={40}
+            onDraftChange={({ state }) => (valid = state === 'valid')}
+          />
         </Field>
-        <Statistic title={t('调整后月费', 'New monthly cost')} prefix="¥" value={draft * 40} />
-        <Statistic
-          title={t('每月差额', 'Monthly change')}
-          value={(draft - seats) * 40}
-          suffix=" CNY"
-        />
+        <div>
+          {valid ? (
+            <Statistic title={t('调整后月费', 'New monthly cost')} prefix="¥" value={draft * 40} />
+          ) : (
+            <span role="status">
+              {t('请输入 5 到 40 之间的整数席位数', 'Enter 5 to 40 whole seats')}
+            </span>
+          )}
+        </div>
+        <div>
+          {valid && (
+            <Statistic
+              title={t('每月差额', 'Monthly change')}
+              value={(draft - seats) * 40}
+              suffix=" CNY"
+            />
+          )}
+        </div>
       </Grid>
-      <Button disabled={draft === seats} onClick={() => (review = true)}>
+      <Button disabled={!valid || draft === seats} onClick={() => (review = true)}>
         {t('变更席位', 'Change seats')}
       </Button>
       <Dialog title={t('确认下月席位', 'Confirm seats for next month')} bind:open={review}>
@@ -229,7 +248,7 @@ export function AddressesBlockExample() {
           }}
         >
           <Space>
-            <Icon name="pin" />
+            <PinIcon />
             {item}
           </Space>
           <Space>

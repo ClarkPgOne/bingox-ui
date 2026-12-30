@@ -11,7 +11,6 @@ import {
   Field,
   Flex,
   Form,
-  Icon,
   InputNumber,
   PinInput,
   Radio,
@@ -27,6 +26,7 @@ import {
   Typography,
   Upload,
 } from '../../ui'
+import { PinIcon, PlusIcon, ResetIcon } from '@bingox/ui/icons'
 import { t } from '../state'
 
 export function CheckboxDisabledExample() {
@@ -279,7 +279,7 @@ export function TextareaTemplateExample() {
         <Button
           variant="default"
           size="sm"
-          icon="plus"
+          icon={PlusIcon}
           onClick={() => {
             s += t('问题描述', 'Issue') + '\n' + t('复现步骤', 'Steps') + '\n'
           }}
@@ -365,7 +365,7 @@ export function InputNumberNegativeExample() {
     >
       <InputNumber min={-60} max={60} step={5} bind:value={x} suffix="px" />
       <div style={{ justifySelf: 'center', transform: 'translateX(' + x + 'px)' }}>
-        <Icon name="pin" />
+        <PinIcon />
       </div>
     </div>
   )
@@ -477,7 +477,7 @@ export function RateClearExample() {
       <Button
         variant="default"
         size="sm"
-        icon="reset"
+        icon={ResetIcon}
         disabled={!n}
         onClick={() => {
           n = 0

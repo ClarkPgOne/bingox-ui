@@ -4,6 +4,7 @@ import {
   afterFormReset,
   bindText,
   bindToggle,
+  choiceWriters,
   groupRequirements,
   onFormReset,
   formEdits,
@@ -13,7 +14,14 @@ import {
 } from './model'
 import { useConfig, useText } from './config'
 import { derived, effect, flushSync, nextTick, onCleanup, signal, type Child } from 'bingox'
-import { Icon, type IconName } from './icon'
+import type { IconSource } from './icon'
+import CheckIcon from '@bingox/ui/icons/check'
+import EyeIcon from '@bingox/ui/icons/eye'
+import EyeOffIcon from '@bingox/ui/icons/eyeOff'
+import MinusIcon from '@bingox/ui/icons/minus'
+import CloseIcon from '@bingox/ui/icons/close'
+import InfoIcon from '@bingox/ui/icons/info'
+import { IconSlot } from './icon-slot'
 
 export type Model<T> =
   | {
@@ -38,7 +46,7 @@ export type InputProps = FieldProps &
     readOnly?: boolean
     formatter?:(value:string)=>string
     placeholder?: string
-    icon?: IconName
+    icon?: IconSource
     type?: 'text' | 'email' | 'password' | 'search'
     autocomplete?: string
     clearable?: boolean
@@ -73,7 +81,7 @@ export function Input(p: InputProps) {
       }}
     >
       {p.prefix && <span class="bx-affix">{p.prefix}</span>}
-      {p.icon && <Icon name={p.icon} size={17} />}
+      {p.icon && <IconSlot source={p.icon} size={17} />}
       <input
         type={visible && p.type === 'password' ? 'text' : (p.type ?? 'text')}
         aria-invalid={p.invalid || undefined}
@@ -124,7 +132,7 @@ export function Input(p: InputProps) {
             refs.input.focus()
           }}
         >
-          <Icon name="close" size={15} />
+          <CloseIcon size={15} />
         </button>
       )}
       {p.type === 'password' && p.revealable && (
@@ -135,7 +143,7 @@ export function Input(p: InputProps) {
           aria-pressed={visible}
           onClick={() => (visible = !visible)}
         >
-          <Icon name={visible ? 'eyeOff' : 'eye'} size={17} />
+          {visible ? <EyeOffIcon size={17} /> : <EyeIcon size={17} />}
         </button>
       )}
       {p.suffix && <span class="bx-affix">{p.suffix}</span>}
@@ -180,7 +188,7 @@ export function Checkbox(
         ref={(el) => bindToggle(el, model, () => !!p.indeterminate)}
       />
       <span class="bx-check">
-        <Icon name={p.indeterminate ? 'minus' : 'check'} size={13} />
+        {p.indeterminate ? <MinusIcon size={13} /> : <CheckIcon size={13} />}
       </span>
       {p.children}
     </label>
@@ -193,7 +201,7 @@ export function Switch(
     loading?: boolean
     checkedText?: string
     uncheckedText?: string
-    icon?: IconName
+    icon?: IconSource
   },
 ) {
   const initial = p.defaultValue ?? false
@@ -211,7 +219,7 @@ export function Switch(
         ref={(el) => bindToggle(el, model)}
       />
       <span class="bx-track" />
-      {p.loading ? <span class="bx-spinner" /> : p.icon && <Icon name={p.icon} size={16} />}
+      {p.loading ? <span class="bx-spinner" /> : p.icon && <IconSlot source={p.icon} size={16} />}
       {model.value ? p.checkedText : p.uncheckedText}
       {p.children}
     </label>
@@ -274,6 +282,10 @@ type FormControl = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
 let formSequence = 0
 function visibleControl(field: FormControl) {
   return (
+    (field instanceof HTMLSelectElement
+      ? field.closest('.bx-formlist')?.querySelector<HTMLElement>(':scope > button:enabled')
+      : null) ??
+    field.closest('.bx-toggles,.bx-transfer')?.querySelector<HTMLElement>('button:enabled') ??
     field.closest('.bx-select')?.querySelector<HTMLElement>('[role="combobox"]') ??
     field.closest('.bx-date')?.querySelector<HTMLElement>('button') ??
     field.closest('.bx-number')?.querySelector<HTMLElement>('input:not([type=hidden])') ??
@@ -296,7 +308,7 @@ export function Field(p: {
   function connect() {
     const box = refs.box
     const target = box?.querySelector<HTMLElement>(
-      '.bx-checks, .bx-radio, input:not([type=hidden]), select, textarea',
+      '.bx-checks, .bx-radio, .bx-toggles, .bx-transfer, .bx-formlist, input:not([type=hidden]), select, textarea',
     )
     if (!target) return
     const group = groupRequirements.get(target)
@@ -393,6 +405,14 @@ export function formValues(data: FormData){
  return root
 }
 
+function sameEntry(value: FormDataEntryValue, current: FormDataEntryValue) {
+  // Empty file controls produce a fresh unnamed File on every read.
+  return value === current || (
+    value instanceof File && current instanceof File &&
+    !value.name && !current.name && !value.size && !current.size
+  )
+}
+
 // A rule receives all fields, including repeated names and unruled dependencies.
 // Ignore its result if any value or its position changed without an input event.
 function sameFormData(snapshot: FormData, latest: FormData) {
@@ -400,19 +420,7 @@ function sameFormData(snapshot: FormData, latest: FormData) {
   for (const [name, value] of snapshot) {
     const entry = entries.next()
     if (entry.done || entry.value[0] !== name) return false
-    const current = entry.value[1]
-    if (current === value) continue
-    // Empty file controls produce a fresh unnamed File on every read.
-    if (
-      value instanceof File &&
-      current instanceof File &&
-      !value.name &&
-      !current.name &&
-      !value.size &&
-      !current.size
-    )
-      continue
-    return false
+    if (!sameEntry(value, entry.value[1])) return false
   }
   return entries.next().done === true
 }
@@ -444,6 +452,7 @@ const states = new WeakMap<FormController, State>()
 // Use the same input path as a user edit so controlled fields can normalize
 // or reject proposals. Composite controls can supply a typed model writer.
 function writeValues(form: HTMLFormElement, values: FieldValues) {
+  const written = new Set<Element>()
   for (const field of Array.from(form.elements)) {
     if (
       !(
@@ -464,6 +473,15 @@ function writeValues(form: HTMLFormElement, values: FieldValues) {
     )
       continue
     const selected = Array.isArray(value) ? value.map(String) : [String(value ?? '')]
+    const group = field.closest('.bx-role-picker') ?? field
+    const write = choiceWriters.get(group)
+    if (write) {
+      if (!written.has(group)) {
+        written.add(group)
+        write(value == null ? [] : [...new Set(selected)], field)
+      }
+      continue
+    }
     if (field instanceof HTMLInputElement && ['checkbox', 'radio'].includes(field.type)) {
       const checked =
         typeof value === 'boolean' && field.type === 'checkbox'
@@ -580,7 +598,9 @@ export function Form(p: {
     errors.clear()
   }
   onCleanup(cancel)
-  const supplied = new Map<string, string>()
+  // An edit can originate from an unnamed button or replace every named
+  // control. Retire each server error only when its submitted values change.
+  const supplied = new Map<string, { message: string; values: FormDataEntryValue[] }>()
   function showError(field: FormControl, msg: string) {
     const control = visibleControl(field)
     const notice = document.createElement('small')
@@ -592,10 +612,17 @@ export function Form(p: {
     control.setAttribute('aria-errormessage', notice.id)
     const group = field.closest('.bx-field')
     if (group) group.append(notice)
-    else (field.closest('.bx-select,.bx-input,.bx-date,.bx-textarea') ?? field).after(notice)
+    else (field.closest('.bx-select,.bx-input,.bx-date,.bx-textarea,.bx-toggles,.bx-transfer') ?? field).after(notice)
     errors.set(control, notice)
   }
   function showSupplied(form: HTMLFormElement) {
+    if (!supplied.size) return
+    const data = new FormData(form)
+    for (const [name, { values }] of supplied) {
+      const now = data.getAll(name)
+      if (now.length !== values.length || now.some((v, i) => !sameEntry(v, values[i])))
+        supplied.delete(name)
+    }
     const seen = new Set<string>()
     for (const node of form.elements) {
       if (
@@ -608,7 +635,7 @@ export function Form(p: {
         seen.has(node.name)
       )
         continue
-      const msg = supplied.get(node.name)
+      const msg = supplied.get(node.name)?.message
       if (msg) {
         showError(node, msg)
         seen.add(node.name)
@@ -735,8 +762,6 @@ export function Form(p: {
   function edited(event: Event) {
     const edit = formEdits.get(event)
     if (edit === 'internal') return
-    const input = event.target as FormControl
-    if (input.name && edit !== 'echo' && edit !== 'draft') supplied.delete(input.name)
     const form = event.currentTarget as HTMLFormElement
     // Firefox can update validity only on the input after compositionend.
     // Refresh the native error without repeating a rule or canceling its result.
@@ -789,8 +814,9 @@ export function Form(p: {
         errors(messages) {
           clear()
           supplied.clear()
+          const data = new FormData(form)
           for (const [name, message] of Object.entries(messages))
-            if (message) supplied.set(name, message)
+            if (message) supplied.set(name, { message, values: data.getAll(name) })
           showSupplied(form)
         },
         dirty: () => state?.dirty ?? dirty,
@@ -907,7 +933,7 @@ export function Form(p: {
       {p.serverError&&<span class="bx-form-error" role="alert">{p.serverError}</span>}
       {message && (
         <span id={id} class="bx-form-error" style={{ gridRow: String(row) }} role="alert">
-          <Icon name="info" size={16} />
+          <InfoIcon size={16} />
           {message}
         </span>
       )}

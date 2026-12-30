@@ -8,6 +8,14 @@ import {
   Tour,
   VirtualList,
 } from '../../ui'
+import {
+  CloseIcon,
+  CompassIcon,
+  CopyIcon,
+  FolderIcon,
+  HomeIcon,
+  SettingsIcon,
+} from '@bingox/ui/icons'
 import { t } from '../state'
 
 export function DateRangePickerPreview() {
@@ -27,12 +35,12 @@ export function ContextMenuPreview() {
   return (
     <ContextMenu
       items={[
-        { label: t('打开', 'Open'), value: 'open', icon: 'folder' },
-        { label: t('复制', 'Copy'), value: 'copy', icon: 'copy' },
+        { label: t('打开', 'Open'), value: 'open', icon: FolderIcon },
+        { label: t('复制', 'Copy'), value: 'copy', icon: CopyIcon },
         {
           label: t('移除', 'Remove'),
           value: 'remove',
-          icon: 'close',
+          icon: CloseIcon,
           separator: true,
           danger: true,
         },
@@ -55,9 +63,9 @@ export function SidebarPreview() {
   return (
     <Sidebar
       items={[
-        { label: t('概览', 'Overview'), value: 'home', icon: 'home' },
-        { label: t('项目', 'Projects'), value: 'projects', icon: 'folder' },
-        { label: t('设置', 'Settings'), value: 'settings', icon: 'settings' },
+        { label: t('概览', 'Overview'), value: 'home', icon: HomeIcon },
+        { label: t('项目', 'Projects'), value: 'projects', icon: FolderIcon },
+        { label: t('设置', 'Settings'), value: 'settings', icon: SettingsIcon },
       ]}
       label={t('工作区', 'Workspace')}
       breakpoint={0}
@@ -70,7 +78,7 @@ export function TourPreview() {
     <div>
       <span data-guide="">
         <Button
-          icon="compass"
+          icon={CompassIcon}
           onClick={() => {
             open = true
           }}

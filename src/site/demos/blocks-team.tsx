@@ -1,3 +1,4 @@
+import { For } from 'bingox'
 import { t } from '../state'
 import {
   Grid,
@@ -12,10 +13,10 @@ import {
   Switch,
   Checkbox,
   Message,
-  Icon,
   Empty,
   Progress,
 } from '../../ui'
+import { BellIcon, LeftIcon, PlusIcon, RightIcon } from '@bingox/ui/icons'
 
 export function KanbanBlockExample() {
   const columns = [t('待开始', 'Backlog'), t('进行中', 'In progress'), t('已完成', 'Done')]
@@ -24,8 +25,17 @@ export function KanbanBlockExample() {
     { id: 2, title: t('验收表格', 'Check tables'), who: 'Kai', col: 1 },
     { id: 3, title: t('整理图标', 'Sort icons'), who: 'Alex', col: 2 },
   ]
+  const controls = new Map<number, HTMLElement>()
   function move(id: number, col: number) {
+    const card = cards.find((c) => c.id === id)
+    if (!card || col < 0 || col >= columns.length) return
     cards = cards.map((c) => (c.id === id ? { ...c, col } : c))
+    queueMicrotask(() => {
+      const buttons = controls.get(id)?.querySelectorAll('button')
+      const next = buttons?.[col > card.col ? 1 : 0]
+      const available = next?.disabled ? controls.get(id)?.querySelector('button:enabled') : next
+      if (available instanceof HTMLElement) available.focus()
+    })
   }
   return (
     <Grid minWidth={190}>
@@ -48,7 +58,12 @@ export function KanbanBlockExample() {
               .filter((c) => c.col === i)
               .map((c) => (
                 <Card>
-                  <div style={{ display: 'grid', gap: '16px', minWidth: '0' }}>
+                  <div
+                    ref={(el) => {
+                      controls.set(c.id, el)
+                    }}
+                    style={{ display: 'grid', gap: '16px', minWidth: '0' }}
+                  >
                     <strong>{c.title}</strong>
                     <div
                       style={{
@@ -62,7 +77,7 @@ export function KanbanBlockExample() {
                       <Avatar name={c.who} />
                       <Space gap={4}>
                         <Button
-                          icon="left"
+                          icon={LeftIcon}
                           size="xs"
                           variant="default"
                           label={t('后退 ', 'Move back ') + c.title}
@@ -70,7 +85,7 @@ export function KanbanBlockExample() {
                           onClick={() => move(c.id, i - 1)}
                         />
                         <Button
-                          icon="right"
+                          icon={RightIcon}
                           size="xs"
                           variant="soft"
                           label={t('推进 ', 'Advance ') + c.title}
@@ -89,8 +104,10 @@ export function KanbanBlockExample() {
   )
 }
 export function ScheduleBlockExample() {
-  let date = '2026-12-08',
-    title = ''
+  let date = '2026-12-08'
+  let drafts: Record<string, string> = {}
+  const title = () => drafts[date] ?? ''
+  const edit = (text: string) => (drafts = { ...drafts, [date]: text })
   let events = [
     { date, title: t('设计评审', 'Design review') },
     { date: '2026-12-11', title: t('发布准备', 'Release prep') },
@@ -107,19 +124,19 @@ export function ScheduleBlockExample() {
           )}
           <Form
             onSubmit={() => {
-              if (title.trim()) {
-                events = [...events, { date, title: title.trim() }]
-                title = ''
-              }
+              if (!date || !title().trim()) return
+              events = [...events, { date, title: title().trim() }]
+              edit('')
             }}
           >
             <Input
-              bind:value={title}
+              value={title()}
+              onUpdateValue={edit}
               label={t('新增日程', 'New event')}
               placeholder={t('日程名称', 'Event title')}
               maxLength={48}
             />
-            <Button icon="plus" type="submit" disabled={!title.trim() || !date}>
+            <Button icon={PlusIcon} type="submit" disabled={!title().trim() || !date}>
               {t('加入日程', 'Add event')}
             </Button>
           </Form>
@@ -129,9 +146,10 @@ export function ScheduleBlockExample() {
   )
 }
 export function TasksBlockExample() {
+  let nextId = 2
   let rows = [
-    { title: t('确认需求', 'Review scope'), done: true },
-    { title: t('制作原型', 'Prepare prototype'), done: false },
+    { id: 1, title: t('确认需求', 'Review scope'), done: true },
+    { id: 2, title: t('制作原型', 'Prepare prototype'), done: false },
   ]
   let draft = '',
     only = false
@@ -149,17 +167,19 @@ export function TasksBlockExample() {
         <strong>{t('未完成 ', 'Open ') + rows.filter((r) => !r.done).length}</strong>
         <Switch bind:value={only}>{t('隐藏已完成', 'Hide completed')}</Switch>
       </div>
-      {rows
-        .filter((r) => !only || !r.done)
-        .map((r) => (
+      <For each={rows.filter((r) => !only || !r.done)} by={(r) => r.id}>
+        {(read) => (
           <Checkbox
             card
-            value={r.done}
-            onUpdateValue={(done) => (rows = rows.map((x) => (x === r ? { ...x, done } : x)))}
+            value={read().done}
+            onUpdateValue={(done) =>
+              (rows = rows.map((x) => (x.id === read().id ? { ...x, done } : x)))
+            }
           >
-            {r.title}
+            {read().title}
           </Checkbox>
-        ))}
+        )}
+      </For>
       {only && rows.every((r) => r.done) && (
         <Message tone="success">{t('任务已全部完成', 'All caught up')}</Message>
       )}
@@ -167,7 +187,7 @@ export function TasksBlockExample() {
         layout="inline"
         onSubmit={() => {
           if (draft.trim()) {
-            rows = [...rows, { title: draft.trim(), done: false }]
+            rows = [...rows, { id: ++nextId, title: draft.trim(), done: false }]
             draft = ''
           }
         }}
@@ -177,7 +197,7 @@ export function TasksBlockExample() {
           placeholder={t('输入新任务', 'New task')}
           bind:value={draft}
         />
-        <Button type="submit" disabled={!draft.trim()} icon="plus">
+        <Button type="submit" disabled={!draft.trim()} icon={PlusIcon}>
           {t('添加任务', 'Add task')}
         </Button>
       </Form>
@@ -228,7 +248,7 @@ export function InboxBlockExample() {
             }}
           >
             <Space>
-              <Icon name="bell" />
+              <BellIcon />
               <span style={{ color: read.includes(m) ? 'var(--bx-muted)' : 'var(--bx-text)' }}>
                 {m}
               </span>

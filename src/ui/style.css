@@ -346,7 +346,6 @@
 .bx-select-field {
   position: relative;
   display: flex;
-  flex-wrap: wrap;
   gap: 4px 6px;
   align-items: center;
   width: 100%;
@@ -365,8 +364,20 @@
   pointer-events: none;
   color: var(--bx-muted);
 }
+/* Keep the actions centred even when the tags span several lines. */
 .bx-select-field:has(.bx-select-chip) {
-  padding-left: 6px;
+  flex-wrap: wrap;
+  padding-inline: 6px 32px;
+}
+.bx-select-field:has(.bx-select-chip):has(.bx-select-clear) {
+  padding-inline-end: 58px;
+}
+.bx-select-field:has(.bx-select-chip) > :is(.bx-select-clear, .bx-icon:last-child) {
+  position: absolute;
+  inset-inline-end: 10px;
+}
+.bx-select-field:has(.bx-select-chip) > .bx-select-clear {
+  inset-inline-end: 32px;
 }
 .bx-select .bx-select-trigger {
   flex: 1 1 18px;
@@ -390,10 +401,10 @@
   max-width: none;
   min-height: 0;
 }
-.bx-select-field:has(> .bx-icon:first-child) button.bx-select-trigger {
+.bx-select-field:not(:has(.bx-select-chip)):has(> .bx-icon:first-child) button.bx-select-trigger {
   padding-inline-start: 35px;
 }
-.bx-select-field:has(.bx-select-clear) button.bx-select-trigger {
+.bx-select-field:not(:has(.bx-select-chip)):has(.bx-select-clear) button.bx-select-trigger {
   padding-inline-end: 60px;
 }
 .bx-select-field > .bx-icon:last-child {
@@ -408,8 +419,20 @@
   margin-inline-start: 0;
 }
 .bx-select .bx-select-search {
+  text-overflow: ellipsis;
   width: 0;
   flex-basis: 42px;
+}
+.bx-select-field:has(.bx-select-chip) > .bx-select-trigger {
+  min-height: 22px;
+  flex-basis: 12px;
+}
+.bx-select-field:has(.bx-select-chip) > .bx-select-search:focus:not(:placeholder-shown) {
+  flex-basis: 42px;
+}
+.bx-select-field > .bx-select-chip {
+  /* Leave space for the empty trigger and the gap after the last tag. */
+  max-width: max(32px, 100% - 18px);
 }
 .bx-select-search[data-filled]::placeholder {
   color: var(--bx-text);
@@ -453,8 +476,7 @@
 }
 .bx-dropdown > .bx-btn > span,
 .bx-select-chip > span,
-.bx-select-trigger > span,
-.bx-select-panel [role='option'] > span {
+.bx-select-trigger > span {
   white-space: nowrap;
   text-overflow: ellipsis;
   overflow: hidden;
@@ -502,6 +524,12 @@
   font: inherit;
   font-size: 14px;
 }
+.bx-select-panel {
+  min-width: min(128px, 100% - 16px);
+}
+:is(.bx-time, .bx-page-size) .bx-select-panel {
+  min-width: 0;
+}
 .bx-dropdown-panel button,
 .bx-select-panel [role='option'] {
   display: flex;
@@ -515,6 +543,14 @@
     background-color 0.12s,
     color 0.12s;
   cursor: pointer;
+}
+.bx-select-panel :is(.bx-option-group, [role='option'], .bx-select-empty) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.bx-select-panel [role='option'] > span {
+  min-width: 0;
+  overflow: hidden;
 }
 .bx-select-panel [aria-disabled='true'] {
   opacity: 0.46;
@@ -2247,6 +2283,7 @@ button.bx-backtop {
   cursor: text;
 }
 .bx-pin-input span {
+  position: relative;
   display: grid;
   place-items: center;
   flex: 1 1 auto;
@@ -2255,6 +2292,34 @@ button.bx-backtop {
   font-size: 17px;
   font-weight: 550;
   font-variant-numeric: tabular-nums;
+}
+.bx-pin-input:focus-within > span[data-selected] {
+  background: var(--bx-primary);
+  color: var(--bx-on-primary);
+}
+.bx-pin-input:focus-within > span[data-active]:not([data-selected])::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  inset-block: 0;
+  inset-inline-start: calc(50% - 1px);
+  margin-block: auto;
+  height: 1.1em;
+  border-inline-start: 2px solid var(--bx-field-error, var(--bx-primary));
+}
+.bx-pin-input span[data-active='before']::after {
+  margin-inline-start: calc(-0.5ch - 2px);
+}
+.bx-pin-input span[data-active='after']::after {
+  margin-inline-start: calc(0.5ch + 2px);
+}
+@keyframes bx-pin-blink {
+  50% { opacity: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bx-pin-input:focus-within > span[data-active]::after {
+    animation: bx-pin-blink 1s step-end infinite;
+  }
 }
 .bx-chip-input {
   display: flex;
@@ -2887,6 +2952,11 @@ button.bx-backtop {
   min-height: calc(var(--bx-control) - 6px);
   padding: 4px 12px;
   font-size: 13px;
+  cursor: pointer;
+}
+.bx-segmented label:has(:disabled),
+.bx-segmented input:disabled {
+  cursor: not-allowed;
 }
 .bx-segmented label:has(:checked) {
   background: var(--bx-surface);
@@ -3263,6 +3333,7 @@ button.bx-backtop {
   color: var(--bx-on-primary);
 }
 .bx-tree-panel {
+  min-width: min(248px, 100% - 16px);
   padding: 7px;
 }
 .bx-tree-select,
@@ -3625,8 +3696,7 @@ button.bx-backtop {
 .bx-select-field:where(:not([data-disabled])):hover,
 .bx-date > .bx-btn:where(:enabled):hover,
 .bx-mentions > textarea:where(:enabled):hover,
-.bx-pin-input:where(:has(input:enabled)):hover > span[data-active],
-.bx-pin-input:where(:has(input:enabled)):hover:not(:has(span[data-active])) > span:last-child {
+.bx-pin-input:where(:has(input:enabled)):hover > span[data-active] {
   border-color: var(--bx-field-error, var(--bx-primary));
 }
 :is(.bx-input, .bx-textarea, .bx-number, .bx-chip-input):focus-within,
@@ -3635,8 +3705,7 @@ button.bx-backtop {
 .bx-select-field[data-open],
 .bx-date > .bx-btn:is(:focus, [aria-expanded='true']),
 .bx-mentions > textarea:focus,
-.bx-pin-input:focus-within > span[data-active],
-.bx-pin-input:focus-within:not(:has(span[data-active])) > span:last-child {
+.bx-pin-input:focus-within > span[data-active] {
   border-color: var(--bx-field-error, var(--bx-primary));
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--bx-field-error, var(--bx-focus)) 20%, transparent);
   outline: var(--bx-field-outline, 0);
@@ -4520,6 +4589,16 @@ button.bx-backtop {
   align-items: center;
   flex-wrap: wrap;
 }
+.bx-form[data-layout='inline']:has(> .bx-role-picker > .bx-role-limit) {
+  align-items: flex-start;
+}
+:where(.bx-form[data-layout='inline']) > :is(.bx-select, .bx-suggest),
+:where(.bx-form[data-layout='inline'])
+  > .bx-field:has(> :where(.bx-user-picker, .bx-role-picker, .bx-select, .bx-suggest)) {
+  width: 200px;
+  min-width: 0;
+  max-width: 100%;
+}
 .bx-form[inert] {
   opacity: 0.67;
 }
@@ -4737,6 +4816,11 @@ button.bx-cell-edit {
 .bx-verification, .bx-user-picker, .bx-role-picker {
   min-width: 0;
   max-width: 100%;
+}
+/* Give auto-sized filter rows a usable width, independent of the trigger or selected tags. */
+.bx-user-picker, .bx-role-picker, .bx-select {
+  contain: inline-size;
+  contain-intrinsic-inline-size: 200px;
 }
 .bx-verification {
   container-type: inline-size;

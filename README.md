@@ -6,7 +6,7 @@ The project domains are assigned. Public launch is pending.
 
 BingoX UI is a standalone component library and documentation site built with BingoX 1.7.0, TypeScript, and Vite. The browser runtime uses no other UI framework.
 
-The **0.5.2-dev.0.7 local preview** includes 119 components, 1,032 runnable examples, and 60 application blocks. Each component has 8 to 20 examples. The English and Simplified Chinese versions of the examples and blocks provide 2,184 independently compilable TSX samples.
+The **0.5.2-dev.8.9 local preview** includes 119 components, 1,032 runnable examples, and 60 application blocks. Each component has 8 to 20 examples. The English and Simplified Chinese versions of the examples and blocks provide 2,184 independently compilable TSX samples.
 
 Browse the [component and example index](COMPONENT-GAPS.md) and the [application block guide](BLOCKS.md).
 
@@ -25,7 +25,7 @@ Component pages show every example. Each one has independent controls to view an
 
 ## Use the library in a BingoX app
 
-Download the package from the site's guide or copy `public/bingox-ui-0.5.2-dev.0.7.tgz` next to your application's `package.json`. Run `npm install ./bingox-ui-0.5.2-dev.0.7.tgz` from the application root. The component modules are precompiled. The host application supplies the BingoX runtime.
+Download the package from the site's guide or copy `public/bingox-ui-0.5.2-dev.8.9.tgz` next to your application's `package.json`. Run `npm install ./bingox-ui-0.5.2-dev.8.9.tgz` from the application root. The component modules are precompiled. The host application supplies the BingoX runtime.
 
 ```tsx
 import { mount } from 'bingox'
@@ -47,12 +47,175 @@ mount(App, '#app')
 
 The package provides a browser DOM entry point. It is distributed locally and has no public npm release, server rendering entry point, or hydration entry point.
 
-## Upgrading to 0.5.2-dev.0.7
+## Icon library
 
-An edit made before hydration is delivered only if its original binding is still current. Switching between records with identical text cancels the pending edit. Subsequent input goes to the current record.
+[Browse 1,054 icons](http://127.0.0.1:4186/#/components/icon) across 30 categories. Search in English or Chinese, or select **New only** to narrow any category to the latest 500 additions. Try `refund`, `parcelLocker`, `chartFunnel`, or `microscope`. Click an icon to copy its individual import and JSX, or switch to JSX by name or just the name.
 
-This preview accepts stable BingoX releases in the `^1.7.0` range, `1.9.0-dev.0` through `1.9.0-dev.2`, and `1.9.0-rc.1` through `1.9.0-rc.3` for local trials. Other prereleases require separate verification. Install the new UI archive before upgrading the runtime. Keep the matching Vite plugin, router and store from the same starter. Run `npm ls bingox --all` to verify the dependency tree after installation.
+### Import individual icons
 
+Every icon has a dedicated ES module and TypeScript declarations. Direct imports load one SVG path and a shared BingoX renderer. They do not need the registry, the search catalog, a plugin or a second request for the SVG. With a tree-shaking bundler, named imports from `@bingox/ui/icons` work as well.
+
+```tsx
+import ShoppingCartIcon from '@bingox/ui/icons/shoppingCart'
+import { SearchIcon, PackageCheckIcon } from '@bingox/ui/icons'
+
+export function OrderTools() {
+  return (
+    <div>
+      <SearchIcon size={16} label="Search" />
+      <ShoppingCartIcon size={20} label="Cart" />
+      <PackageCheckIcon label="Delivered" />
+    </div>
+  )
+}
+```
+
+The subpath uses the exact camelCase key. The component uses the same key with its first letter capitalized and an `Icon` suffix. All icons inherit the current text color and support the same reactive `size` and `label` props. A namespace indexed by an arbitrary string can retain every export, so prefer static imports for known names.
+
+The [basic example](http://127.0.0.1:4186/#/components/icon?example=basic) and [status example](http://127.0.0.1:4186/#/components/icon?example=status) use named imports. Sizes and labels, Inherited color and [Live icon scaling](http://127.0.0.1:4186/#/components/icon?example=live-icon-scaling) each import one icon directly. Changing a size, color or label does not require a dynamic icon name.
+
+### Icons in components and application blocks
+
+Pass the imported component reference to `icon`, `Button.loadingIcon`, menu entries and other fields typed as `IconSource`. The control sets the size. Use JSX directly when you control the layout. Keep the imports when copying a block. The [orders block](http://127.0.0.1:4186/#/blocks/orders) has a fixed search icon. The [articles block](http://127.0.0.1:4186/#/blocks/articles) combines fixed search and star icons with a state-dependent chevron.
+
+```tsx
+import { Button, Input, Menu, Space } from '@bingox/ui'
+import { FileIcon, HomeIcon, PlusIcon, SearchIcon, UploadIcon } from '@bingox/ui/icons'
+import '@bingox/ui/style.css'
+
+export function ProjectTools(p: { saving: boolean }) {
+  return (
+    <Space vertical>
+      <Menu items={['Home', 'Files']} icons={[HomeIcon, FileIcon]} />
+      <Input icon={SearchIcon} label="Search projects" />
+      <Button icon={PlusIcon} loading={p.saving} loadingIcon={UploadIcon}>Create</Button>
+    </Space>
+  )
+}
+```
+
+`IconSource` accepts either an `IconComponent` or an `IconName`. A menu, timeline or action list can mix both. A button with only an icon still needs a label. `QRCode.icon` keeps its own four supported names for the embedded SVG.
+
+### Switch icons without extra configuration
+
+`Button`, `Input`, menus and other controls accept a reactive icon component or a name by default. No icon plugin is required. Switch between imported components to render a known set synchronously. Pass a string when the name comes from data. The input keeps its state across both kinds of switch.
+
+```tsx
+import { Button, Input, Space } from '@bingox/ui'
+import { CheckIcon, ResetIcon } from '@bingox/ui/icons'
+import '@bingox/ui/style.css'
+
+export function OrderStatus() {
+  let done = false
+  return (
+    <Space>
+      <Input
+        icon={done ? 'packageCheck' : 'shoppingCart'}
+        label={'Order number'}
+        defaultValue="BX-2026"
+      />
+      <Button icon={done ? ResetIcon : CheckIcon} onClick={() => (done = !done)}>
+        {done ? 'Reset' : 'Confirm order'}
+      </Button>
+    </Space>
+  )
+}
+```
+
+### Component subpaths in development
+
+Vite can prebundle every root export in development, including the synchronous `paths` table. To keep the development entry small as well, use the component's exact exported name in its path and the icon's camelCase key in its own path. Every documented component has a subpath. The default and named exports point to the same component, so context and the icon cache are shared across import styles.
+
+```tsx
+import Button from '@bingox/ui/components/Button'
+import Input from '@bingox/ui/components/Input'
+import SearchIcon from '@bingox/ui/icons/search'
+import '@bingox/ui/style.css'
+
+export function SearchTools() {
+  return (
+    <div>
+      <Input label="Search projects" icon={SearchIcon} />
+      <Button icon={SearchIcon}>Search</Button>
+    </div>
+  )
+}
+```
+
+### Dynamic names
+
+[Icon actions](http://127.0.0.1:4186/#/components/icon?example=icon-actions), Favorite state and [Find an icon](http://127.0.0.1:4186/#/components/icon?example=find-an-icon) use the `name` prop because the displayed icon depends on user interaction or search results.
+
+In a standard Vite production build, a fixed icon reference adds its own drawing and the control's built-in actions. A control with no string icon never requests a name chunk. All 1,054 names remain available. The first use of a string name loads a small group of paths asynchronously. Concurrent lookups share the request, later switches reuse the result, and a late response cannot overwrite the current selection. The SVG keeps its dimensions while loading. Built-in names and extended names are grouped separately.
+
+```tsx
+import { Icon, Button, iconCategories, searchIcons } from '@bingox/ui'
+import '@bingox/ui/style.css'
+
+const matches = searchIcons('shopping-cart', 'commerce')
+const categories = iconCategories.map(({ id, en }) => ({ value: id, label: en }))
+
+export function CartAction(p: { saved: boolean }) {
+  return <Button icon={p.saved ? 'check' : 'shoppingCart'}>Cart</Button>
+}
+
+export function OrderIcon(p: { delivered: boolean }) {
+  return (
+    <Icon
+      name={p.delivered ? 'packageCheck' : 'clock'}
+      label={p.delivered ? 'Delivered' : 'In transit'}
+      size={24}
+    />
+  )
+}
+```
+
+`searchIcons(query, categoryId?)` returns objects with `name`, `zh` and `category`. Leave out the category to search all groups. Use `IconName` to type dynamic selections. Decorative icons are hidden from assistive technology by default.
+
+The public `paths` export is the complete synchronous lookup. Import it only when you need every drawing, for example in an icon browser. `searchIcons` and `iconCategories` use the separate search catalog. To preserve lazy loading, use an ESM build with dynamic imports and code splitting and deploy its generated chunks with the entry. Development prebundling and single-file builds may include additional data.
+
+### Optional synchronous allowlist in Vite
+
+Use `bingoxIcons()` only when you want a restricted, synchronous registry. It replaces the default lazy name loader with the 54 built-in icons plus any extra names you list. Declare every possible string value. An omitted extension will not render by name or appear in search. Unknown configuration keys fail the build. Individual icon components work independently of the list.
+
+```ts
+import { defineConfig } from 'vite'
+import bingox from '@bingox/vite-plugin'
+import { bingoxIcons } from '@bingox/ui/vite'
+
+export default defineConfig({
+  plugins: [bingox(), bingoxIcons(['shoppingCart', 'packageCheck'])],
+})
+```
+
+The plugin applies in development and production. `paths`, `searchIcons` and `iconCategories` reflect the selected set. Restart the dev server after changing the list. The documentation site deliberately uses the full registry for browsing.
+
+The library includes 104 original BingoX drawings and 950 icons adapted from Lucide 1.72.0 on a shared 24-unit grid. The package includes the Lucide and Feather notices in `lib/lucide-LICENSE.txt`. The site serves the same [license](public/lucide-LICENSE.txt). Rendering uses BingoX and inline SVG with no additional runtime dependency.
+
+## Upgrading to 0.5.2-dev.8.9
+
+- `Transfer` and `ToggleGroup` support required fields and whole selections via `form.setValues()`. Their submitted keys follow the available options. A disabled permission cannot satisfy a required `PermissionTree`.
+- `Slider` displays the stepped value sent by the browser. A read-only `Rate` submits its current score, while a disabled rating submits nothing.
+- `TagInput` emits form changes for committed tags. Errors supplied through `setErrors()` stay associated with the submitted values that produced them, including repeated fields.
+- `Cascader` resolves a saved path from the root and blocks submission during a lookup or after a failed lookup. Retry the lookup or select another branch.
+- `Calendar` moves by one week with Page Up and Page Down in weekly view. The board keeps focus on a moved card and the comment editor switches between independent drafts.
+
+### Earlier picker changes
+
+- Role counts and local virtual selections now follow the current options. `form.setValues()` can replace a full role selection or select a virtual option that has no mounted row. Disabled and unavailable targets leave the previous selection intact.
+- A remote single-user picker with `all` offers the empty selection when its search is blank. Open menus follow their triggers when validation messages move the form.
+- Disabling a picker closes its panel without committing draft dates. Disabling a parent menu closes its submenu.
+
+All 554 previous icon names and paths are unchanged. The 500 new icons work with individual imports, named exports, and dynamic string props. No extra plugin configuration is required.
+
+An edit made before hydration is delivered only if its original binding is still current. Switching between records with identical text cancels the pending edit. A sibling edit can replace a single record signal without dropping the proposal when the record keeps its own scalar `id`, field value and receiver. Ambiguous changes still cancel the proposal. Subsequent input goes to the current record.
+
+Remove `bingoxIcons()` and its import to use lazy loading for string props. Keep an existing plugin configuration to preserve synchronous lookup for its selected names. Code that reads an SVG path immediately after rendering should use an imported icon component or wait for the name to resolve.
+
+This preview accepts stable BingoX releases in the `^1.7.0` range, `1.9.0-dev.0` through `1.9.0-dev.2`, `1.9.0-rc.1` through `1.9.0-rc.3`, and the exact `2.0.0-dev.0` build for local trials. Other prereleases require separate verification. Install the new UI archive before upgrading the runtime. Keep the matching Vite plugin, router and store from the same starter. Run `npm ls bingox --all` to verify the dependency tree after installation.
+
+- `Table` supports controlled pagination for record data through `page` and `onUpdatePage`. The orders example resets the page when the query changes and preserves the selected sort.
+- `Chart` accepts a zero-based `activeIndex` so its highlighted point can follow an external selection. Use `onSelect` to handle chart clicks.
 - `InputNumber` reports the editable text, parsed value and state through `onDraftChange`. The state is `valid`, `empty`, or `invalid`. Only valid changes reach `onUpdateValue`. Blur keeps incomplete input available for correction.
 - A single `Select` displays an explicit empty-string option such as All. Without that option, an empty string still shows the placeholder.
 - `ResponsiveTable` preserves focus and selection when the same control moves between layouts. `Toast` accepts a reactive `formatMessage` callback for localized notifications.
@@ -69,14 +232,15 @@ Import these components from `@bingox/ui` alongside the catalog controls and loa
 - `VerificationCode` accepts `onSend(signal)`, a recipient and purpose `scope`, a countdown in seconds (`cooldown`, default 60), and `onClear`. Return false or reject on failure. Changing scope clears the entry, aborts pending work and resets the timer. Dispose application-owned previews on unmount.
 - `LoginForm` includes username or email and current password. Enable `allowCode` to display the email method and supply the challenge as children. `RegisterForm` accepts a custom `profile`, an `extra` slot for invitations, and a `resetPassword` mode. Both call `onSubmit(FormData)`. RegisterForm checks both password entries and accepts a localized `confirmMessage`. The application verifies credentials.
 - `PermissionTree` takes groups with stable keys, labels and action options. Each parent toggles only editable children. `RolePicker` accepts a string array and either a select or checkbox display. Both modes enforce `minCount` and `maxCount` and announce the limit. `UserPicker` supports an all-users option, search, multiple selection and async options. These controls only edit selections. Apply authorization in the service.
+- `UserPicker` and `RolePicker` fill a normal form column and use a 200px preferred width in auto-sized filter rows. A parent can set a narrower width. Option labels wrap in the popup, while selected tags stay compact. Virtual lists keep their fixed row height.
 - Use `Segmented` with `block equalWidth wrap={false} overflow="truncate"` or `overflow="scroll"` for narrow layouts. `ResponsiveTable` accepts strings or objects with `title`, `minWidth`, `width` and trailing `fixed: 'right'`. Object columns enable automatic layout unless you set a numeric breakpoint. Use `responsive="auto"` to measure text and use the breakpoint as a minimum. Set a minimum width for composite cells. Plain strings keep the original breakpoint behavior.
 - Automatic tables measure the first 30 visible-page rows. Specify `actions: true` for button groups. After reducing cell padding, the table collapses optional columns by ascending `priority`. Unmarked and fixed columns stay visible. Cards restore optional fields unless hidden by the user or marked with `hideInCards`. Set `minWidth` for wrapping action groups. On a sized `Table`, `fitColumns` keeps sticky columns in place and scales the other columns when the container shrinks. `onLayoutChange(mode, hidden)` reports table, compact or cards mode and the effective hidden indexes.
 
 ## Features in the 0.5 series
 
-- Browse [application blocks](http://127.0.0.1:4186/#/blocks) for administration, accounts and teams, forms and approvals, collaboration, analytics, commerce, subscriptions and finance, content and files, permissions and system settings, and marketing and support. Filter by feature or component, open a direct link, reset a preview, or switch the code language. Sample submissions and transactions stay on the page.
+- Browse [application blocks](https://ui.bingox.tech/#/blocks) for administration, accounts and teams, forms and approvals, collaboration, analytics, commerce, subscriptions and finance, content and files, permissions and system settings, and marketing and support. Filter by feature or component, open a direct link, reset a preview, or switch the code language. Sample submissions and transactions stay on the page.
 - Each component loads its own examples and source. Open the interactive controls to change direction, dark mode, density, and available properties, then generate TSX. The panel lists optional boolean and enum properties that the basic example has not already bound. The right-hand contents list links to individual examples.
-- The [theme editor](http://127.0.0.1:4186/#/theme) supports brand colors, a 12-step palette, primary button text contrast, enhanced contrast, reduced motion, and overlay shadows. Export JSON to transfer editor settings or CSS to style an app. Set `data-bx-motion="reduced"` on a container to reduce motion locally.
+- The [theme editor](https://ui.bingox.tech/#/theme) supports brand colors, a 12-step palette, primary button text contrast, enhanced contrast, reduced motion, and overlay shadows. Export JSON to transfer editor settings or CSS to style an app. Set `data-bx-motion="reduced"` on a container to reduce motion locally.
 - New components include InputGroup, Toggle, ToggleGroup, Toolbar, Toast, NavigationMenu, FormList, TimeRangePicker, EditableText, OverflowList, Marquee, InfiniteScroll, VisuallyHidden, ImagePreviewGroup, AspectRatioGallery, and Chart.
 - **Table** still accepts two-dimensional arrays. For records, pass `dataSource`, `rowKey`, and field columns to enable filters, cross-page selection, tree rows, details, summaries, and column preferences. Use `onEdit` to write changes back. `summary` receives the full filtered record set. Use `requestPage` with array rows.
 - **Form** still submits `FormData`. Use `onValues` for nested fields and repeated values. `members[]` always produces an array. Use FormList to add and remove rows. DatePicker's `picker` can return a year, month, ISO week, or quarter. For multiple dates, use `dates` and `onDatesChange`.
@@ -98,6 +262,8 @@ Run `npm run build && npm run docs:index` to generate category modules, the `pub
 | `npm run test:package` | Install the generated archive in an empty directory and compile every example in both languages |
 | `npm test` | Run Playwright regression tests against the build in Chromium |
 | `ALL_BROWSERS=1 npm test` | Run the suite in Chromium, Firefox, and WebKit |
+
+The standard suite checks live prop changes, cancelled asynchronous updates, focus, native form values, and callbacks. It exercises all 60 application blocks and checks that edits and resets leave neighboring previews unchanged.
 
 Run `npm run build` before testing. If needed, install the browser engines with `npx playwright install chromium firefox webkit`. Serve the entire `dist/` directory over HTTP. Hash routing requires no server rewrites.
 
@@ -135,7 +301,7 @@ Earlier documentation sites saved vermilion automatically. The first upgrade map
 - **InputNumber** submits the accepted numeric value as a string even when a formatter displays a currency or unit. **TimePicker** and **TimeRangePicker** submit the same precision they display. Enable `seconds` for `HH:mm:ss`.
 - **Form** reads composite controls after dependent fields update. Typing in a search box or editing an **EditableText** draft does not change the committed form data.
 - **Field** associates a label, description, and error. With `orientation="responsive"`, fields stack when the container is narrower than 390 px.
-- **Upload** reports picks, drops, and removals through `onFiles`. While `beforeUpload` is pending, the last accepted files stay in the form and submission is blocked. If every proposed file is rejected, the previous selection remains. Reset discards pending results and restores a controlled `fileList`. Enable `preview` for local images. Use `request(file, progress, signal)` to report percentages and abort transfers on cancellation. Examples simulate progress, failures, and retries locally.
+- **Upload** applies `accept` to file selection, drop and paste. In a mixed batch it reports the accepted list through `onFiles` before invoking `onReject` for each skipped file. Disabling the field cancels pending checks. While `beforeUpload` is pending, the last accepted files stay in the form and submission is blocked. If every proposed file is rejected, the previous selection remains. Reset discards pending results and restores a controlled `fileList`. Enable `preview` for local images. Use `request(file, progress, signal)` to report percentages and abort transfers on cancellation. Examples simulate progress, failures, and retries locally.
 
 ### Dates and time
 

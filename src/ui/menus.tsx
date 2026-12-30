@@ -1,5 +1,15 @@
 import { type Child, derived, effect, nextTick, onCleanup } from 'bingox'
-import { Icon, type IconName } from './icon'
+import type { IconSource } from './icon'
+import ChevronsLeftIcon from '@bingox/ui/icons/chevronsLeft'
+import CloseIcon from '@bingox/ui/icons/close'
+import DownIcon from '@bingox/ui/icons/down'
+import MenuIcon from '@bingox/ui/icons/menu'
+import PlusIcon from '@bingox/ui/icons/plus'
+import BoxIcon from '@bingox/ui/icons/box'
+import CheckIcon from '@bingox/ui/icons/check'
+import LeftIcon from '@bingox/ui/icons/left'
+import RightIcon from '@bingox/ui/icons/right'
+import { IconSlot } from './icon-slot'
 import { attachMenu } from './popup'
 import { Drawer } from './feedback'
 import { useConfig } from './config'
@@ -8,7 +18,7 @@ import type { Model } from './forms'
 export type ActionItem = {
   label: string
   value: string
-  icon?: IconName
+  icon?: IconSource
   shortcut?: string
   disabled?: boolean
   danger?: boolean
@@ -35,6 +45,18 @@ function ActionPanel(
     timer: ReturnType<typeof setTimeout>
     returned?: HTMLButtonElement
   }
+  // A hover timer or an open submenu can outlive its original item.
+  effect(() => {
+    if (sub < 0) return
+    const item = p.items[sub]
+    if (!item?.children?.length || item.disabled) sub = -1
+    else {
+      const trigger = refs.trigger
+      nextTick().then(() => {
+        if (trigger === refs.trigger && !trigger.isConnected) sub = -1
+      })
+    }
+  })
   function back() {
     clearTimeout(refs.timer)
     // A stacked Back button can uncover its own trigger under a stationary pointer.
@@ -45,6 +67,13 @@ function ActionPanel(
   }
   function openChild(button: HTMLButtonElement, index: number) {
     clearTimeout(refs.timer)
+    if (
+      !button.isConnected ||
+      button.disabled ||
+      p.items[index]?.disabled ||
+      !p.items[index]?.children?.length
+    )
+      return
     refs.returned = undefined
     refs.trigger = button
     sub = index
@@ -164,7 +193,7 @@ function ActionPanel(
     >
       {p.nested && (
         <button type="button" class="bx-sub-back" tabindex="-1" onClick={() => p.dismiss?.()}>
-          <Icon name="left" size={14} />
+          <LeftIcon size={14} />
           {p.label}
         </button>
       )}
@@ -198,6 +227,7 @@ function ActionPanel(
             disabled={item.disabled}
             data-danger={item.danger ? '' : undefined}
             onClick={(e) => {
+              if (!e.currentTarget.isConnected || item.disabled) return
               if (item.children?.length) {
                 openChild(e.currentTarget, i)
                 return
@@ -208,21 +238,21 @@ function ActionPanel(
           >
             {item.checked != null ? (
               <span class="bx-checkmark">
-                {item.checked && (item.radio ? <i /> : <Icon name="check" size={15} />)}
+                {item.checked && (item.radio ? <i /> : <CheckIcon size={15} />)}
               </span>
             ) : (
-              item.icon && <Icon name={item.icon} size={15} />
+              item.icon && <IconSlot source={item.icon} size={15} />
             )}
             {item.label}
             {item.shortcut && <small>{item.shortcut}</small>}
-            {item.children?.length ? <Icon name="right" size={14} /> : null}
+            {item.children?.length ? <RightIcon size={14} /> : null}
           </button>
-          {i === sub && item.children && (
+          {i === sub && !item.disabled && !!item.children?.length && (
             <ActionPanel
               anchor={refs.trigger}
               nested
               label={item.label}
-              items={item.children}
+              items={item.children!}
               onSelect={p.onSelect}
               dismiss={back}
               close={p.close}
@@ -306,7 +336,7 @@ export function ContextMenu(p: Actions & { children?: Child; disabled?: boolean 
   )
 }
 export function Menubar(p: {
-  menus: { label: string; items: ActionItem[]; disabled?: boolean; icon?: IconName }[]
+  menus: { label: string; items: ActionItem[]; disabled?: boolean; icon?: IconSource }[]
   variant?: 'outline' | 'plain' | 'soft'
   label?: string
   onSelect?: (value: string) => void
@@ -370,7 +400,7 @@ export function Menubar(p: {
           }}
           onClick={() => go(i, active !== i)}
         >
-          {menu.icon && <Icon name={menu.icon} size={15} />}
+          {menu.icon && <IconSlot source={menu.icon} size={15} />}
           {menu.label}
         </button>
       ))}
@@ -496,7 +526,7 @@ export function Sidebar(
                   }}
                 >
                   {item.group}
-                  <Icon name={hidden.includes(item.group) ? 'right' : 'down'} size={13} />
+                  {hidden.includes(item.group) ? <RightIcon size={13} /> : <DownIcon size={13} />}
                 </button>
               ) : (
                 <strong class="bx-side-group">{item.group}</strong>
@@ -510,7 +540,7 @@ export function Sidebar(
                 aria-current={selected === item.value ? 'page' : undefined}
                 onClick={() => choose(item)}
               >
-                <Icon name={item.icon ?? 'box'} size={17} />
+                <IconSlot source={item.icon ?? BoxIcon} size={17} />
                 {!collapsed && item.label}
                 {!collapsed && item.badge != null && <small>{item.badge}</small>}
               </button>
@@ -540,7 +570,7 @@ export function Sidebar(
           }
         }}
       >
-        <Icon name={collapsed || small ? 'menu' : 'chevronsLeft'} size={17} />
+        {collapsed || small ? <MenuIcon size={17} /> : <ChevronsLeftIcon size={17} />}
         {!collapsed && !small && label}
       </button>
       {small ? (
@@ -562,7 +592,7 @@ export function Sidebar(
 }
 export function FloatButton(p: {
   label: string
-  icon?: IconName
+  icon?: IconSource
   inline?: boolean
   variant?: 'primary' | 'default' | 'soft'
   shape?: 'circle' | 'square'
@@ -621,7 +651,7 @@ export function FloatButton(p: {
           else p.onClick?.()
         }}
       >
-        <Icon name={open ? 'close' : (p.icon ?? 'plus')} size={20} />
+        <IconSlot source={open ? CloseIcon : (p.icon ?? PlusIcon)} size={20} />
         {p.description && <span>{p.description}</span>}
         {!!p.badge && <sup>{p.badge > 99 ? '99+' : p.badge}</sup>}
       </button>
@@ -651,7 +681,7 @@ export function FloatButton(p: {
                 p.onSelect?.(a.value)
               }}
             >
-              {a.icon && <Icon name={a.icon} size={16} />}
+              {a.icon && <IconSlot source={a.icon} size={16} />}
               {a.label}
             </button>
           ))}

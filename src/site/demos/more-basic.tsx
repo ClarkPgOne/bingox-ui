@@ -12,6 +12,7 @@ import {
   Input,
   Kbd,
   Link,
+  searchIcons,
   Segmented,
   Slider,
   Space,
@@ -19,6 +20,20 @@ import {
   Tag,
   Typography,
 } from '../../ui'
+import {
+  BookIcon,
+  CompassIcon,
+  EditIcon,
+  GridIcon,
+  LeftIcon,
+  ListIcon,
+  MailIcon,
+  PaletteIcon,
+  RightIcon,
+  SearchIcon,
+  StarIcon,
+  TableIcon,
+} from '@bingox/ui/icons'
 import { t } from '../state'
 
 export function IconColorExample() {
@@ -26,7 +41,7 @@ export function IconColorExample() {
     <Space>
       {(['primary', 'success', 'danger'] as const).map((tone) => (
         <Typography tone={tone}>
-          <Icon name="star" size={22} />
+          <StarIcon size={22} />
         </Typography>
       ))}
     </Space>
@@ -43,14 +58,14 @@ export function IconFavoriteExample() {
       }}
     >
       <Icon name={on ? 'check' : 'plus'} />
-      {on ? t('已关注', 'Following') : t('关注', 'Follow')}
+      {on ? t('已收藏', 'Saved') : t('收藏', 'Save')}
     </Button>
   )
 }
 
 export function IconPickerExample() {
-  const icons = ['search', 'star', 'settings', 'user', 'mail', 'home', 'file', 'clock'] as const
-  let k = ''
+  let query = ''
+  const matches = () => searchIcons(query).slice(0, 8)
   return (
     <div
       style={{
@@ -61,18 +76,22 @@ export function IconPickerExample() {
         gridTemplateColumns: 'minmax(0,1fr)',
       }}
     >
-      <Input placeholder="star" icon="search" bind:value={k} clearable />
+      <Input
+        label={t('示例图标搜索', 'Example icon search')}
+        placeholder="shoppingCart"
+        icon={SearchIcon}
+        bind:value={query}
+        clearable
+      />
       <Flex wrap>
-        {icons
-          .filter((n) => n.includes(k.trim().toLowerCase()))
-          .map((n) => (
-            <Space>
-              <Icon name={n} />
-              <CopyButton label={n} text={n} />
-            </Space>
-          ))}
+        {matches().map(({ name }) => (
+          <Space>
+            <Icon name={name} />
+            <CopyButton label={name} text={name} />
+          </Space>
+        ))}
       </Flex>
-      {!icons.some((n) => n.includes(k.trim().toLowerCase())) && (
+      {!matches().length && (
         <Typography variant="muted">{t('没有匹配项', 'No matches')}</Typography>
       )}
     </div>
@@ -83,7 +102,7 @@ export function IconScaleExample() {
   let size = 32
   return (
     <Space vertical>
-      <Icon name="compass" size={size} />
+      <CompassIcon size={size} />
       <Slider min={12} max={64} step={4} showValue unit="px" bind:value={size} />
     </Space>
   )
@@ -158,7 +177,7 @@ export function TypographyEditExample() {
           <Button
             size="sm"
             variant="text"
-            icon="edit"
+            icon={EditIcon}
             label={t('编辑', 'Edit')}
             onClick={() => {
               draft = name
@@ -235,7 +254,7 @@ export function DividerStatusExample() {
       <Typography variant="muted">{t('昨天', 'Yesterday')}</Typography>
       <Divider dashed>
         <Space>
-          <Icon name="mail" size={14} />
+          <MailIcon size={14} />
           {t('2 条未读', '2 unread')}
         </Space>
       </Divider>
@@ -250,10 +269,10 @@ export function DividerBetweenExample() {
     <Space vertical>
       <Switch bind:value={small}>{t('仅图标', 'Icons only')}</Switch>
       <Space>
-        {(['grid', 'list', 'table'] as const).map((n, i) => (
+        {([['grid', GridIcon], ['list', ListIcon], ['table', TableIcon]] as const).map(([n, glyph], i) => (
           <>
             {i > 0 && <Divider vertical />}
-            <Link href={'#/components/' + n} icon={n}>
+            <Link href={'#/components/' + n} icon={glyph}>
               <span style={{ fontSize: small ? '0' : '13px' }}>{n}</span>
             </Link>
           </>
@@ -272,7 +291,7 @@ export function ButtonGroupSizesExample() {
           <Button
             size={size}
             variant="default"
-            icon="left"
+            icon={LeftIcon}
             label={t('上一页', 'Previous')}
             disabled={i === 1}
             onClick={() => {
@@ -291,7 +310,7 @@ export function ButtonGroupSizesExample() {
           <Button
             size={size}
             variant="default"
-            icon="right"
+            icon={RightIcon}
             label={t('下一页', 'Next')}
             disabled={i === 5}
             onClick={() => {
@@ -318,7 +337,7 @@ export function ButtonGroupViewsExample() {
     >
       <ButtonGroup label={t('视图', 'View')}>
         <Button
-          icon="grid"
+          icon={GridIcon}
           variant={grid ? 'primary' : 'default'}
           onClick={() => {
             grid = true
@@ -327,7 +346,7 @@ export function ButtonGroupViewsExample() {
           {t('网格', 'Grid')}
         </Button>
         <Button
-          icon="list"
+          icon={ListIcon}
           variant={grid ? 'default' : 'primary'}
           onClick={() => {
             grid = false
@@ -475,7 +494,7 @@ export function LinkContextExample() {
         options={['button', 'input', 'table'].map((value) => ({ value, label: value }))}
         bind:value={target}
       />
-      <Link icon="book" href={'#/components/' + target}>
+      <Link icon={BookIcon} href={'#/components/' + target}>
         {target} API
       </Link>
     </Space>
@@ -484,7 +503,7 @@ export function LinkContextExample() {
 
 export function LinkEmailExample() {
   return (
-    <Link icon="mail" href="mailto:team@example.com">
+    <Link icon={MailIcon} href="mailto:team@example.com">
       team@example.com
     </Link>
   )
@@ -495,7 +514,7 @@ export function LinkAccessExample() {
   return (
     <Space vertical>
       <Checkbox bind:value={ok}>{t('已阅读使用说明', 'I have read the guide')}</Checkbox>
-      <Link disabled={!ok} href="#/theme" icon="palette">
+      <Link disabled={!ok} href="#/theme" icon={PaletteIcon}>
         {t('前往主题定制', 'Customize theme')}
       </Link>
     </Space>
@@ -521,7 +540,7 @@ export function HighlightFilterExample() {
     >
       <Input
         label={t('按文件名筛选', 'Filter by file name')}
-        icon="search"
+        icon={SearchIcon}
         clearable
         bind:value={q}
       />

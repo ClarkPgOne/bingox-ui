@@ -1,3 +1,8 @@
+import LeftIcon from '@bingox/ui/icons/left'
+import MinusIcon from '@bingox/ui/icons/minus'
+import PlusIcon from '@bingox/ui/icons/plus'
+import ResetIcon from '@bingox/ui/icons/reset'
+import RightIcon from '@bingox/ui/icons/right'
 import { derived, effect } from 'bingox'
 import { useText } from './config'
 import { Dialog } from './feedback'
@@ -126,7 +131,7 @@ export function ImagePreviewGroup(
                 size="sm"
                 variant="default"
                 label={t('上一张', 'Previous')}
-                icon="left"
+                icon={LeftIcon}
                 disabled={p.loop === false && !current}
                 onClick={() => show(current - 1)}
               />
@@ -134,7 +139,7 @@ export function ImagePreviewGroup(
                 size="sm"
                 variant="default"
                 label={t('缩小', 'Zoom out')}
-                icon="minus"
+                icon={MinusIcon}
                 disabled={zoom <= 0.25}
                 onClick={() => (zoom = Math.max(0.25, zoom - 0.25))}
               />
@@ -145,7 +150,7 @@ export function ImagePreviewGroup(
                 size="sm"
                 variant="default"
                 label={t('放大', 'Zoom in')}
-                icon="plus"
+                icon={PlusIcon}
                 disabled={zoom >= 4}
                 onClick={() => (zoom = Math.min(4, zoom + 0.25))}
               />
@@ -153,7 +158,7 @@ export function ImagePreviewGroup(
                 size="sm"
                 variant="default"
                 label={t('旋转', 'Rotate')}
-                icon="reset"
+                icon={ResetIcon}
                 onClick={() => (rotate += 90)}
               />
               {p.download && (
@@ -165,7 +170,7 @@ export function ImagePreviewGroup(
                 size="sm"
                 variant="default"
                 label={t('下一张', 'Next')}
-                icon="right"
+                icon={RightIcon}
                 disabled={p.loop === false && current === p.images.length - 1}
                 onClick={() => show(current + 1)}
               />
@@ -186,11 +191,15 @@ export function Chart(p: {
   color?: string
   unit?: string
   height?: number
+  activeIndex?: number
   onSelect?: (point: Point, index: number) => void
 }) {
   const t = useText()
   let index = 0
-  const active = derived(() => Math.min(index, p.data.length - 1))
+  const active = derived(() => {
+    const selected = p.activeIndex ?? index
+    return Math.min(Number.isInteger(selected) ? Math.max(0, selected) : 0, p.data.length - 1)
+  })
   const rows = derived(() => p.data.map((d) => (Number.isFinite(d.value) ? d.value : 0)))
   const max = derived(() => Math.max(0, ...rows))
   const min = derived(() => Math.min(0, ...rows))
@@ -222,7 +231,7 @@ export function Chart(p: {
   }
   const path = derived(() => rows.map((v, i) => (i ? 'L' : 'M') + x(i) + ' ' + y(v)).join(' '))
   function select(i: number) {
-    index = i
+    if (p.activeIndex === undefined) index = i
     p.onSelect?.(p.data[i], i)
   }
   return (
@@ -274,7 +283,12 @@ export function Chart(p: {
             <path d={path} stroke={accent} fill="none" stroke-width="2.5" stroke-linejoin="round" />
           ) : null}
           {rows.map((v, i) => (
-            <g onClick={() => select(i)} onPointerEnter={() => (index = i)}>
+            <g
+              onClick={() => select(i)}
+              onPointerEnter={() => {
+                if (p.activeIndex === undefined) index = i
+              }}
+            >
               {p.type === 'line' || p.type === 'area' ? (
                 <circle
                   cx={x(i)}

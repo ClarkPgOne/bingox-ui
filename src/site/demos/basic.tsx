@@ -21,6 +21,19 @@ import {
   Tag,
   Typography,
 } from '../../ui'
+import {
+  ArrowIcon,
+  BookIcon,
+  CheckIcon,
+  ClockIcon,
+  CompassIcon,
+  DownloadIcon,
+  MailIcon,
+  MinusIcon,
+  PlusIcon,
+  SearchIcon,
+  WarningIcon,
+} from '@bingox/ui/icons'
 import { t } from '../state'
 
 export function ButtonDemo1Example() {
@@ -89,7 +102,7 @@ export function ButtonDemo2Example() {
         variant={styles.find((item) => item === appearance)}
         size={sizes.find((item) => item === size)}
         shape={round ? 'round' : 'default'}
-        icon={icon ? 'plus' : undefined}
+        icon={icon ? PlusIcon : undefined}
       >
         {t('新建项目', 'New project')}
         {projects ? ' · ' + projects : ''}
@@ -153,7 +166,7 @@ export function ButtonDemo4Example() {
     <Space vertical gap={12}>
       <Space gap={8}>
         <Button
-          icon="plus"
+          icon={PlusIcon}
           onClick={() => {
             total++
             page = total
@@ -161,13 +174,13 @@ export function ButtonDemo4Example() {
         >
           {t('添加', 'Add')}
         </Button>
-        <Button variant="soft" icon="download" shape="round" onClick={download}>
+        <Button variant="soft" icon={DownloadIcon} shape="round" onClick={download}>
           {t('下载', 'Download')}
         </Button>
         <Button
           variant="outline"
           shape="circle"
-          icon="search"
+          icon={SearchIcon}
           label={t('查找页码', 'Find page')}
           onClick={() => {
             search = !search
@@ -175,7 +188,7 @@ export function ButtonDemo4Example() {
         />
         <Button
           variant="ghost"
-          icon="arrow"
+          icon={ArrowIcon}
           iconPosition="end"
           onClick={() => {
             page = (page % total) + 1
@@ -201,7 +214,7 @@ export function ButtonDemo5Example() {
     <div style={{ width: 'min(100%,280px)', display: 'grid', gap: '10px' }}>
       <Button
         block
-        icon="mail"
+        icon={MailIcon}
         onClick={() => {
           method = 'email'
         }}
@@ -211,7 +224,7 @@ export function ButtonDemo5Example() {
       <Button
         block
         variant="dashed"
-        icon="plus"
+        icon={PlusIcon}
         onClick={() => {
           method = 'phone'
         }}
@@ -219,7 +232,7 @@ export function ButtonDemo5Example() {
         {t('其他方式', 'More options')}
       </Button>
       {method === 'email' && (
-        <Input type="email" icon="mail" placeholder={t('邮箱地址', 'Email address')} />
+        <Input type="email" icon={MailIcon} placeholder={t('邮箱地址', 'Email address')} />
       )}
       {method === 'phone' && <Input placeholder={t('手机号码', 'Phone number')} />}
     </div>
@@ -275,7 +288,7 @@ export function IconDemo1Example() {
   return (
     <Space gap={16}>
       {[16, 20, 24, 32, 40].map((size) => (
-        <Icon name="compass" size={size} label={t('探索', 'Explore')} />
+        <CompassIcon size={size} label={t('探索', 'Explore')} />
       ))}
     </Space>
   )
@@ -301,15 +314,15 @@ export function IconDemo2Example() {
 export function IconDemo3Example() {
   return (
     <Space gap={16}>
-      <Tag>
-        <Icon name="clock" size={14} /> 2 min
-      </Tag>
-      <Tag tone="success">
-        <Icon name="check" size={14} /> {t('通过', 'Passed')}
-      </Tag>
-      <Tag tone="warning">
-        <Icon name="warning" size={14} /> {t('异常', 'Warning')}
-      </Tag>
+      <Typography tone="primary">
+        <ClockIcon size={16} /> {t('等待中', 'Pending')}
+      </Typography>
+      <Typography tone="success">
+        <CheckIcon size={16} /> {t('通过', 'Passed')}
+      </Typography>
+      <Typography tone="warning">
+        <WarningIcon size={16} /> {t('异常', 'Warning')}
+      </Typography>
     </Space>
   )
 }
@@ -502,7 +515,7 @@ export function ButtonGroupDemo2Example() {
     <Space>
       <ButtonGroup label={t('缩放', 'Zoom')}>
         <Button
-          icon="minus"
+          icon={MinusIcon}
           label={t('缩小', 'Zoom out')}
           variant="default"
           disabled={zoom <= 50}
@@ -513,7 +526,7 @@ export function ButtonGroupDemo2Example() {
         </Button>
         <Button
           variant="default"
-          icon="plus"
+          icon={PlusIcon}
           label={t('放大', 'Zoom in')}
           disabled={zoom >= 200}
           onClick={() => (zoom += 10)}
@@ -529,7 +542,7 @@ export function ButtonGroupDemo3Example() {
     <Space gap={16}>
       <ButtonGroup vertical label={t('调整数量', 'Adjust count')}>
         <Button
-          icon="plus"
+          icon={PlusIcon}
           variant="default"
           disabled={count >= 5}
           onClick={() => {
@@ -539,7 +552,7 @@ export function ButtonGroupDemo3Example() {
           {t('增加', 'Add')}
         </Button>
         <Button
-          icon="minus"
+          icon={MinusIcon}
           variant="default"
           disabled={count <= 0}
           onClick={() => {
@@ -560,7 +573,7 @@ export function LinkExample() {
 
 export function LinkDemo2Example() {
   return (
-    <Link icon="book" underline href="#/design">
+    <Link icon={BookIcon} underline href="#/design">
       {t('设计规范', 'Design')}
     </Link>
   )

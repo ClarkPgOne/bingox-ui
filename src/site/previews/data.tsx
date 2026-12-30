@@ -12,6 +12,7 @@ import {
   Space,
   Typography,
 } from '../../ui'
+import { FileIcon, ResetIcon } from '@bingox/ui/icons'
 import { ImageDemo2Example } from '../demos/data'
 import { t } from '../state'
 
@@ -63,8 +64,8 @@ export function ListPreview() {
       compact
       bordered
       items={[
-        { icon: 'file', title: 'index.ts', extra: <small>1.6 KB</small> },
-        { icon: 'file', title: 'style.css', extra: <small>8.4 KB</small> },
+        { icon: FileIcon, title: 'index.ts', extra: <small>1.6 KB</small> },
+        { icon: FileIcon, title: 'style.css', extra: <small>8.4 KB</small> },
       ]}
     />
   )
@@ -137,7 +138,7 @@ export function CountdownPreview() {
           size="sm"
           variant="default"
           label={t('重置倒计时', 'Reset timer')}
-          icon="reset"
+          icon={ResetIcon}
           onClick={reset}
         />
       </Space>

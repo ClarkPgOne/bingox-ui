@@ -8,7 +8,6 @@ import {
   CheckboxGroup,
   ColorPicker,
   DatePicker,
-  Icon,
   Input,
   InputNumber,
   PinInput,
@@ -22,15 +21,16 @@ import {
   Textarea,
   Upload,
 } from '../../ui'
+import { BellIcon, BoxIcon, FolderIcon, MailIcon, PinIcon } from '@bingox/ui/icons'
 import { t } from '../state'
 
 export function SwitchPreview() {
   return (
     <div class="preview-settings">
-      <Switch defaultValue icon="bell">
+      <Switch defaultValue icon={BellIcon}>
         {t('消息提醒', 'Notifications')}
       </Switch>
-      <Switch icon="mail">{t('邮件订阅', 'Email updates')}</Switch>
+      <Switch icon={MailIcon}>{t('邮件订阅', 'Email updates')}</Switch>
     </div>
   )
 }
@@ -39,7 +39,7 @@ export function InputPreview() {
     <div class="preview-field">
       <span>{t('项目名称', 'Project name')}</span>
       <Input
-        icon="folder"
+        icon={FolderIcon}
         defaultValue="BingoX UI"
         label={t('项目名称', 'Project name')}
         clearable
@@ -54,7 +54,7 @@ export function SelectPreview() {
       <span>{t('所在城市', 'City')}</span>
       <Select
         label={t('所在城市', 'City')}
-        icon="pin"
+        icon={PinIcon}
         searchable
         clearable
         placeholder={t('选择城市', 'Choose a city')}
@@ -135,7 +135,7 @@ export function SliderPreview() {
   return (
     <div class="preview-stack">
       <span class="preview-resize">
-        <Icon name="box" size={size} />
+        <BoxIcon size={size} />
       </span>
       <Slider
         label={t('图标尺寸', 'Icon size')}

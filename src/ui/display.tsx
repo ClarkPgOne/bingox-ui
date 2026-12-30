@@ -1,7 +1,16 @@
 import { useText, useConfig } from './config'
 import { derived, effect, onCleanup, type Child } from 'bingox'
 import { Avatar, type Tone } from './data'
-import { Icon, type IconName } from './icon'
+import type { IconSource } from './icon'
+import DownIcon from '@bingox/ui/icons/down'
+import UpIcon from '@bingox/ui/icons/up'
+import CloseIcon from '@bingox/ui/icons/close'
+import DownloadIcon from '@bingox/ui/icons/download'
+import ExpandIcon from '@bingox/ui/icons/expand'
+import FileIcon from '@bingox/ui/icons/file'
+import LeftIcon from '@bingox/ui/icons/left'
+import RightIcon from '@bingox/ui/icons/right'
+import { IconSlot } from './icon-slot'
 import type { Model } from './forms'
 import { CopyButton } from './foundation'
 import { Dialog } from './feedback'
@@ -61,14 +70,14 @@ export function Descriptions(p: {
   )
 }
 export function Timeline(p: {
-  items: { title: string; detail?: string; time?: string; tone?: Tone; icon?: IconName }[]
+  items: { title: string; detail?: string; time?: string; tone?: Tone; icon?: IconSource }[]
   reverse?: boolean
 }) {
   return (
     <ol class="bx-timeline">
       {(p.reverse ? [...p.items].reverse() : p.items).map((o) => (
         <li class={'bx-tone-' + (o.tone ?? 'primary')}>
-          <i>{o.icon && <Icon name={o.icon} size={15} />}</i>
+          <i>{o.icon && <IconSlot source={o.icon} size={15} />}</i>
           <div>
             <strong>{o.title}</strong>
             {o.time && <small>{o.time}</small>}
@@ -87,14 +96,16 @@ export function Collapse(
   },
 ) {
   let current = p.defaultValue ?? []
-  const active = derived(() => p.value ?? current)
+  const active = derived(() => [...new Set(p.value ?? current)].filter((i) => !!p.items[i]))
   function toggle(i: number) {
-    current = active.includes(i)
+    if (!p.items[i] || p.items[i].disabled) return
+    const next = active.includes(i)
       ? active.filter((n) => n !== i)
       : p.accordion
         ? [i]
         : [...active, i]
-    p.onUpdateValue?.(current)
+    if (p.value === undefined) current = next
+    p.onUpdateValue?.(next)
   }
   return (
     <div class="bx-collapse" data-plain={p.plain ? '' : undefined}>
@@ -107,7 +118,7 @@ export function Collapse(
             onClick={() => toggle(i)}
           >
             {o.title}
-            <Icon name={active.includes(i) ? 'up' : 'down'} size={15} />
+            {active.includes(i) ? <UpIcon size={15} /> : <DownIcon size={15} />}
           </button>
           <div hidden={!active.includes(i)}>{o.content}</div>
         </section>
@@ -191,7 +202,7 @@ export function Carousel(
         onClick={() => go(index - 1)}
         disabled={p.items.length < 2 || (p.loop === false && index === 0)}
       >
-        <Icon name="left" />
+        <LeftIcon />
       </button>
       <div aria-live={p.autoplay && !hovering && !focused ? 'off' : 'polite'}>{p.items[index]}</div>
       <button
@@ -200,7 +211,7 @@ export function Carousel(
         onClick={() => go(index + 1)}
         disabled={p.items.length < 2 || (p.loop === false && index === p.items.length - 1)}
       >
-        <Icon name="right" />
+        <RightIcon />
       </button>
       {p.dots !== false && (
         <span>
@@ -241,7 +252,7 @@ export function AvatarGroup(p: {
   )
 }
 export function List(p: {
-  items: { title: string; detail?: string; icon?: IconName; extra?: Child }[]
+  items: { title: string; detail?: string; icon?: IconSource; extra?: Child }[]
   bordered?: boolean
   compact?: boolean
   onSelect?: (index: number) => void
@@ -256,7 +267,7 @@ export function List(p: {
     >
       {p.items.map((o, i) => (
         <li>
-          {o.icon && <Icon name={o.icon} />}
+          {o.icon && <IconSlot source={o.icon} />}
           <div>
             {p.onSelect ? (
               <button type="button" onClick={() => p.onSelect?.(i)}>
@@ -313,7 +324,7 @@ export function Image(p: {
           aria-label={local('预览 ', 'Preview ') + p.alt}
           onClick={() => (open = true)}
         >
-          <Icon name="expand" size={15} />
+          <ExpandIcon size={15} />
         </button>
       )}
       {p.preview && (
@@ -397,7 +408,7 @@ export function Countdown(p: {
 export function FileCard(p: {
   name: string
   bytes?: number
-  icon?: IconName
+  icon?: IconSource
   onRemove?: () => void
   href?: string
 }) {
@@ -411,19 +422,19 @@ export function FileCard(p: {
   }
   return (
     <div class="bx-file">
-      <Icon name={p.icon ?? 'file'} size={22} />
+      <IconSlot source={p.icon ?? FileIcon} size={22} />
       <div>
         <strong>{p.name}</strong>
         {p.bytes != null && <small>{size(p.bytes)}</small>}
       </div>
       {p.href && (
         <a download={p.name} href={p.href} aria-label={local('下载', 'Download')}>
-          <Icon name="download" size={16} />
+          <DownloadIcon size={16} />
         </a>
       )}
       {p.onRemove && (
         <button type="button" onClick={p.onRemove} aria-label={local('移除', 'Remove')}>
-          <Icon name="close" size={16} />
+          <CloseIcon size={16} />
         </button>
       )}
     </div>

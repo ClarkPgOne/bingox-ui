@@ -1,7 +1,6 @@
 import { t } from '../state'
 import {
   Space,
-  Icon,
   Button,
   Collapse,
   Dialog,
@@ -20,6 +19,7 @@ import {
   Empty,
   Timeline,
 } from '../../ui'
+import { ArrowIcon, LayersIcon, MailIcon, SearchIcon } from '@bingox/ui/icons'
 
 export function HeroBlockExample() {
   let open = false,
@@ -34,7 +34,7 @@ export function HeroBlockExample() {
     >
       <div style={{ display: 'grid', gap: '16px', minWidth: '0' }}>
         <Space>
-          <Icon name="layers" />
+          <LayersIcon />
           <strong>Studio</strong>
         </Space>
         <strong
@@ -49,7 +49,7 @@ export function HeroBlockExample() {
           )}
         </span>
         <Space>
-          <Button icon="arrow" iconPosition="end" onClick={() => (trial = true)}>
+          <Button icon={ArrowIcon} iconPosition="end" onClick={() => (trial = true)}>
             {t('体验工作区', 'Try workspace')}
           </Button>
           <Button variant="default" onClick={() => (open = !open)}>
@@ -181,7 +181,7 @@ export function NewsletterBlockExample() {
               type="email"
               name="email"
               required
-              icon="mail"
+              icon={MailIcon}
               label={t('订阅邮箱', 'Email')}
               bind:value={email}
               placeholder="you@example.com"
@@ -279,7 +279,7 @@ export function FaqBlockExample() {
   return (
     <div style={{ display: 'grid', gap: '16px', minWidth: '0' }}>
       <Input
-        icon="search"
+        icon={SearchIcon}
         clearable
         label={t('搜索问题', 'Search questions')}
         placeholder={t('搜索问题或答案', 'Search questions or answers')}

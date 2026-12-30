@@ -31,6 +31,24 @@ import {
   Upload,
   VirtualList,
 } from '../../ui'
+import {
+  BoxIcon,
+  CheckIcon,
+  CloseIcon,
+  CompassIcon,
+  CopyIcon,
+  FileIcon,
+  FolderIcon,
+  HomeIcon,
+  MailIcon,
+  MessageIcon,
+  MinusIcon,
+  PlusIcon,
+  ResetIcon,
+  SettingsIcon,
+  StarIcon,
+  UserIcon,
+} from '@bingox/ui/icons'
 import { t } from '../state'
 
 export function TreeSelectExample() {
@@ -151,7 +169,7 @@ export function VirtualListExample() {
       height={212}
       renderItem={(i) => (
         <Space>
-          <Icon name="file" size={15} />
+          <FileIcon size={15} />
           {t('订单', 'Order')} #{String(i + 1).padStart(5, '0')}
         </Space>
       )}
@@ -274,12 +292,12 @@ export function ContextMenuExample() {
     <Space vertical>
       <ContextMenu
         items={[
-          { label: t('打开', 'Open'), value: 'open', icon: 'folder' },
-          { label: t('复制', 'Copy'), value: 'copy', icon: 'copy' },
+          { label: t('打开', 'Open'), value: 'open', icon: FolderIcon },
+          { label: t('复制', 'Copy'), value: 'copy', icon: CopyIcon },
           {
             label: t('移除', 'Remove'),
             value: 'remove',
-            icon: 'close',
+            icon: CloseIcon,
             separator: true,
             danger: true,
           },
@@ -317,7 +335,7 @@ export function ContextMenuKeysExample() {
       }}
     >
       <Space>
-        <Icon name="file" />
+        <FileIcon />
         {item}
       </Space>
     </ContextMenu>
@@ -328,7 +346,7 @@ export function ContextMenuStateExample() {
   return (
     <ContextMenu
       items={[
-        { label: saved ? t('取消收藏', 'Unsave') : t('收藏', 'Save'), value: 'star', icon: 'star' },
+        { label: saved ? t('取消收藏', 'Unsave') : t('收藏', 'Save'), value: 'star', icon: StarIcon },
       ]}
       onSelect={() => {
         saved = !saved
@@ -347,15 +365,15 @@ export function MenubarExample() {
           {
             label: t('文件', 'File'),
             items: [
-              { label: t('新建', 'New'), value: 'new', icon: 'plus' },
-              { label: t('打开', 'Open'), value: 'open', icon: 'folder' },
+              { label: t('新建', 'New'), value: 'new', icon: PlusIcon },
+              { label: t('打开', 'Open'), value: 'open', icon: FolderIcon },
             ],
           },
           {
             label: t('编辑', 'Edit'),
             items: [
-              { label: t('复制', 'Copy'), value: 'copy', icon: 'copy' },
-              { label: t('撤销', 'Undo'), value: 'undo', icon: 'reset' },
+              { label: t('复制', 'Copy'), value: 'copy', icon: CopyIcon },
+              { label: t('撤销', 'Undo'), value: 'undo', icon: ResetIcon },
             ],
           },
         ]}
@@ -417,9 +435,9 @@ export function SidebarExample() {
     <Sidebar
       label={t('工作区', 'Workspace')}
       items={[
-        { label: t('概览', 'Overview'), value: 'home', icon: 'home' },
-        { label: t('项目', 'Projects'), value: 'projects', icon: 'folder' },
-        { label: t('设置', 'Settings'), value: 'settings', icon: 'settings' },
+        { label: t('概览', 'Overview'), value: 'home', icon: HomeIcon },
+        { label: t('项目', 'Projects'), value: 'projects', icon: FolderIcon },
+        { label: t('设置', 'Settings'), value: 'settings', icon: SettingsIcon },
       ]}
       defaultValue="projects"
     />
@@ -432,9 +450,9 @@ export function SidebarRailExample() {
     <Space>
       <Sidebar
         items={[
-          { label: t('概览', 'Overview'), value: 'home', icon: 'home' },
-          { label: t('项目', 'Projects'), value: 'projects', icon: 'folder' },
-          { label: t('设置', 'Settings'), value: 'settings', icon: 'settings' },
+          { label: t('概览', 'Overview'), value: 'home', icon: HomeIcon },
+          { label: t('项目', 'Projects'), value: 'projects', icon: FolderIcon },
+          { label: t('设置', 'Settings'), value: 'settings', icon: SettingsIcon },
         ]}
         breakpoint={0}
         bind:collapsed={mini}
@@ -461,9 +479,9 @@ export function SidebarMobileExample() {
     <Space>
       <Sidebar
         items={[
-          { label: t('概览', 'Overview'), value: 'home', icon: 'home' },
-          { label: t('项目', 'Projects'), value: 'projects', icon: 'folder' },
-          { label: t('设置', 'Settings'), value: 'settings', icon: 'settings' },
+          { label: t('概览', 'Overview'), value: 'home', icon: HomeIcon },
+          { label: t('项目', 'Projects'), value: 'projects', icon: FolderIcon },
+          { label: t('设置', 'Settings'), value: 'settings', icon: SettingsIcon },
         ]}
         breakpoint={9999}
         bind:value={page}
@@ -513,7 +531,7 @@ export function HoverCardDelayExample() {
   return (
     <HoverCard trigger="BingoX UI" placement="top" width={210} openDelay={500}>
       <Space>
-        <Icon name="box" />
+        <BoxIcon />
         @bingox/ui
       </Space>
     </HoverCard>
@@ -536,8 +554,8 @@ export function FloatButtonGroupExample() {
         inline
         label={t('新建', 'Create')}
         actions={[
-          { label: t('文件', 'File'), value: 'file', icon: 'file' },
-          { label: t('文件夹', 'Folder'), value: 'folder', icon: 'folder' },
+          { label: t('文件', 'File'), value: 'file', icon: FileIcon },
+          { label: t('文件夹', 'Folder'), value: 'folder', icon: FolderIcon },
         ]}
         onSelect={(v) => {
           action = v
@@ -559,7 +577,7 @@ export function FloatButtonStateExample() {
           enabled = !enabled
         }}
       />
-      <FloatButton inline disabled icon="message" label={t('消息', 'Messages')} />
+      <FloatButton inline disabled icon={MessageIcon} label={t('消息', 'Messages')} />
     </Space>
   )
 }
@@ -572,7 +590,7 @@ export function TourExample() {
         <span data-invite="">
           <Button
             variant="default"
-            icon="user"
+            icon={UserIcon}
             onClick={() => {
               inviting = !inviting
             }}
@@ -601,7 +619,7 @@ export function TourExample() {
             label={t('成员邮箱', 'Member email')}
             type="email"
             placeholder={t('输入成员邮箱', 'Enter a member email')}
-            icon="mail"
+            icon={MailIcon}
           />
         </div>
       )}
@@ -629,7 +647,7 @@ export function TourWelcomeExample() {
     <div>
       <span data-invite="">
         <Button
-          icon="compass"
+          icon={CompassIcon}
           onClick={() => {
             open = true
           }}
@@ -786,7 +804,7 @@ export function ConfigProviderExample() {
       <Space vertical>
         <Space>
           <Button
-            icon="check"
+            icon={CheckIcon}
             onClick={() => {
               saved = true
             }}
@@ -1088,7 +1106,7 @@ export function FormDynamicExample() {
             }}
           />
           <Button
-            icon="minus"
+            icon={MinusIcon}
             label={t('删除', 'Remove')}
             variant="text"
             disabled={names.length === 1}

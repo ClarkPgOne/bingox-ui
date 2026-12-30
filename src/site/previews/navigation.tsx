@@ -2,7 +2,6 @@ import {
   Anchor,
   Command,
   Dropdown,
-  Icon,
   Link,
   Menu,
   PageHeader,
@@ -12,7 +11,9 @@ import {
   Steps,
   Tabs,
 } from '../../ui'
-import { t } from '../state'
+import { ArrowIcon, FileIcon, FolderIcon, GridIcon, ListIcon, SettingsIcon, UserIcon } from '@bingox/ui/icons'
+import { pageUrl, t } from '../state'
+import { navigate } from '../navigation'
 
 export function SegmentedPreview() {
   let view = 'list'
@@ -22,8 +23,8 @@ export function SegmentedPreview() {
         label={t('视图', 'View')}
         bind:value={view}
         options={[
-          { label: t('列表', 'List'), value: 'list', icon: 'list' },
-          { label: t('网格', 'Grid'), value: 'grid', icon: 'grid' },
+          { label: t('列表', 'List'), value: 'list', icon: ListIcon },
+          { label: t('网格', 'Grid'), value: 'grid', icon: GridIcon },
         ]}
       />
       <div class="preview-view" data-view={view} aria-hidden="true">
@@ -73,10 +74,13 @@ export function MenuPreview() {
     <div class="preview-workspace">
       <Menu label={t('工作区', 'Workspace')} items={items} bind:value={current} />
       <div>
-        <Icon
-          name={current === items[0] ? 'folder' : current === items[1] ? 'user' : 'settings'}
-          size={22}
-        />
+        {current === items[0] ? (
+          <FolderIcon size={22} />
+        ) : current === items[1] ? (
+          <UserIcon size={22} />
+        ) : (
+          <SettingsIcon size={22} />
+        )}
         {current}
       </div>
     </div>
@@ -108,7 +112,7 @@ export function DropdownPreview() {
   return (
     <div class="preview-stack">
       <Space gap={8}>
-        <Icon name="file" />
+        <FileIcon />
         <output>report.{format.toLowerCase()}</output>
       </Space>
       <Dropdown
@@ -121,22 +125,22 @@ export function DropdownPreview() {
 }
 export function CommandPreview() {
   const targets = [
-    { name: t('快速开始', 'Quick start'), href: '#/guide' },
-    { name: t('设计规范', 'Design tokens'), href: '#/design' },
-    { name: t('主题定制', 'Theme editor'), href: '#/theme' },
+    { name: t('快速开始', 'Quick start'), href: pageUrl('guide') },
+    { name: t('设计规范', 'Design tokens'), href: pageUrl('design') },
+    { name: t('主题定制', 'Theme editor'), href: pageUrl('theme') },
   ]
   return (
     <div class="preview-command">
       <Command
         label={t('查找页面', 'Find a page')}
         items={targets.map((o) => o.name)}
-        onSelect={(name) => (location.hash = targets.find((o) => o.name === name)!.href)}
+        onSelect={(name) => navigate(targets.find((o) => o.name === name)!.href)}
       />
       <div>
         {targets.slice(0, 2).map((target) => (
           <a href={target.href}>
             {target.name}
-            <Icon name="arrow" size={13} />
+            <ArrowIcon size={13} />
           </a>
         ))}
       </div>
@@ -146,7 +150,7 @@ export function CommandPreview() {
 export function PageHeaderPreview() {
   return (
     <PageHeader title={t('设计规范', 'Design')} subtitle="BingoX UI">
-      <Link href="#/design" icon="arrow">
+      <Link href={pageUrl('design')} icon={ArrowIcon}>
         {t('查看', 'Open')}
       </Link>
     </PageHeader>

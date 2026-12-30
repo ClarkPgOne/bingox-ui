@@ -29,11 +29,23 @@ import {
   AspectRatioGallery,
   Chart,
 } from '../../ui'
+import {
+  BellIcon,
+  BookIcon,
+  EditIcon,
+  HeartIcon,
+  MinusIcon,
+  PaletteIcon,
+  PinIcon,
+  PlusIcon,
+  SearchIcon,
+  StarIcon,
+} from '@bingox/ui/icons'
 import { t } from '../state'
 export function InputGroupExample() {
   return (
     <InputGroup label="URL" start="https://">
-      <Input label="Host" defaultValue="bingox.dev" />
+      <Input label="Host" defaultValue="bingox.tech" />
     </InputGroup>
   )
 }
@@ -58,7 +70,7 @@ export function InputGroupSearchActionExample() {
     <Space vertical>
       <InputGroup label={t('搜索', 'Search')}>
         <Input label={t('项目', 'Project')} bind:value={q} clearable />
-        <Button icon="search" label={t('搜索', 'Search')} onClick={() => (result = q)} />
+        <Button icon={SearchIcon} label={t('搜索', 'Search')} onClick={() => (result = q)} />
       </InputGroup>
       <output>{result}</output>
     </Space>
@@ -101,24 +113,24 @@ export function InputGroupValidationExample() {
   )
 }
 export function ToggleExample() {
-  return <Toggle icon="heart">{t('收藏', 'Favorite')}</Toggle>
+  return <Toggle icon={HeartIcon}>{t('收藏', 'Favorite')}</Toggle>
 }
 export function TogglePressedExample() {
   return (
-    <Toggle icon="pin" defaultValue>
+    <Toggle icon={PinIcon} defaultValue>
       {t('置顶', 'Pin')}
     </Toggle>
   )
 }
 export function ToggleOutlineExample() {
   return (
-    <Toggle outline icon="star">
+    <Toggle outline icon={StarIcon}>
       {t('星标', 'Star')}
     </Toggle>
   )
 }
 export function ToggleIconOnlyExample() {
-  return <Toggle outline label={t('关注', 'Watch')} icon="bell" />
+  return <Toggle outline label={t('关注', 'Watch')} icon={BellIcon} />
 }
 export function ToggleSizesExample() {
   return (
@@ -256,9 +268,9 @@ export function ToggleGroupSubmitExample() {
 export function ToolbarExample() {
   return (
     <Toolbar label="Actions">
-      <Toggle icon="heart" label="Favorite" />
-      <Toggle icon="star" label="Star" />
-      <Toggle icon="pin" label="Pin" />
+      <Toggle icon={HeartIcon} label="Favorite" />
+      <Toggle icon={StarIcon} label="Star" />
+      <Toggle icon={PinIcon} label="Pin" />
     </Toolbar>
   )
 }
@@ -274,8 +286,8 @@ export function ToolbarFormattingExample() {
 export function ToolbarVerticalExample() {
   return (
     <Toolbar vertical label="Tools">
-      <Toggle icon="edit" label="Edit" />
-      <Toggle icon="palette" label="Colors" />
+      <Toggle icon={EditIcon} label="Edit" />
+      <Toggle icon={PaletteIcon} label="Colors" />
     </Toolbar>
   )
 }
@@ -324,11 +336,11 @@ export function ToolbarZoomExample() {
   let v = 100
   return (
     <Toolbar label="Zoom">
-      <Button icon="minus" label="−" variant="text" disabled={v <= 50} onClick={() => (v -= 10)} />
+      <Button icon={MinusIcon} label="−" variant="text" disabled={v <= 50} onClick={() => (v -= 10)} />
       <Button variant="soft" onClick={() => (v = 100)}>
         {v}%
       </Button>
-      <Button icon="plus" label="+" variant="text" disabled={v >= 150} onClick={() => (v += 10)} />
+      <Button icon={PlusIcon} label="+" variant="text" disabled={v >= 150} onClick={() => (v += 10)} />
     </Toolbar>
   )
 }
@@ -521,8 +533,8 @@ export function NavigationMenuTwoColumnsExample() {
 }
 export function NavigationMenuWithIconsExample() {
   const links = [
-    { label: t('指南', 'Guide'), href: '#/guide', icon: 'book' as const },
-    { label: t('设计', 'Design'), href: '#/design', icon: 'palette' as const },
+    { label: t('指南', 'Guide'), href: '#/guide', icon: BookIcon },
+    { label: t('设计', 'Design'), href: '#/design', icon: PaletteIcon },
   ]
   return (
     <NavigationMenu
@@ -1002,7 +1014,7 @@ export function VisuallyHiddenExample() {
   let visible = false
   return (
     <Space vertical>
-      <Button icon="search" onClick={() => (visible = !visible)}>
+      <Button icon={SearchIcon} onClick={() => (visible = !visible)}>
         <VisuallyHidden>{t('搜索', 'Search')}</VisuallyHidden>
       </Button>
       {visible && <Input placeholder="BingoX" />}
@@ -1057,7 +1069,7 @@ export function VisuallyHiddenLinkContextExample() {
 }
 export function VisuallyHiddenToggleNameExample() {
   return (
-    <Toggle outline icon="heart">
+    <Toggle outline icon={HeartIcon}>
       <VisuallyHidden>{t('收藏', 'Favorite')}</VisuallyHidden>
     </Toggle>
   )

@@ -3,7 +3,6 @@ import {
   Segmented,
   Input,
   Space,
-  Icon,
   EditableText,
   Empty,
   Tag,
@@ -15,6 +14,7 @@ import {
   Form,
   Table,
 } from '../../ui'
+import { FileIcon, SearchIcon, StarIcon } from '@bingox/ui/icons'
 
 export function FilesBlockExample() {
   let folder = '1',
@@ -51,7 +51,7 @@ export function FilesBlockExample() {
         />
         <Input
           label={t('搜索文件', 'Find file')}
-          icon="search"
+          icon={SearchIcon}
           placeholder={t('查找文件名', 'Filename')}
           bind:value={query}
           clearable
@@ -59,7 +59,7 @@ export function FilesBlockExample() {
       </div>
       {visible().map((f) => (
         <Space>
-          <Icon name="file" />
+          <FileIcon />
           <EditableText
             label={t('重命名', 'Rename') + f.name}
             value={f.name}
@@ -201,7 +201,7 @@ export function ArticlesBlockExample() {
         }}
       >
         <Input
-          icon="search"
+          icon={SearchIcon}
           clearable
           label={t('搜索知识库', 'Find article')}
           placeholder={t('搜索标题或正文', 'Search articles')}
@@ -228,7 +228,7 @@ export function ArticlesBlockExample() {
               {d.title}
             </Button>
             <Button
-              icon="star"
+              icon={StarIcon}
               size="sm"
               variant={saved.includes(d.title) ? 'soft' : 'default'}
               onClick={() =>
@@ -255,10 +255,22 @@ export function CommentsBlockExample() {
       replies: [] as string[],
     },
   ]
-  let parent = -1,
-    draft = ''
+  let parent = -1
+  let drafts: Record<number, string> = {}
+  const draft = () => drafts[parent] ?? ''
+  const edit = (text: string) => (drafts = { ...drafts, [parent]: text })
+  const refs = {} as { root: HTMLDivElement }
+  function compose(index: number) {
+    parent = index
+    queueMicrotask(() => refs.root.querySelector('textarea')?.focus())
+  }
   return (
-    <div style={{ display: 'grid', gap: '16px', minWidth: '0' }}>
+    <div
+      ref={(el) => {
+        refs.root = el
+      }}
+      style={{ display: 'grid', gap: '16px', minWidth: '0' }}
+    >
       {threads.map((r, i) => (
         <Card>
           <div style={{ display: 'grid', gap: '16px', minWidth: '0' }}>
@@ -275,7 +287,7 @@ export function CommentsBlockExample() {
                 <Avatar name={r.name} />
                 <strong>{r.name}</strong>
               </Space>
-              <Button variant="text" size="sm" onClick={() => (parent = i)}>
+              <Button variant="text" size="sm" onClick={() => compose(i)}>
                 {t('回复', 'Reply')}
               </Button>
             </div>
@@ -290,19 +302,18 @@ export function CommentsBlockExample() {
       ))}
       <Form
         onSubmit={() => {
-          if (!draft.trim()) return
+          const text = draft().trim()
+          if (!text) return
           threads =
             parent < 0
-              ? [...threads, { name: t('我', 'Me'), body: draft.trim(), replies: [] }]
-              : threads.map((r, i) =>
-                  i === parent ? { ...r, replies: [...r.replies, draft.trim()] } : r,
-                )
-          parent = -1
-          draft = ''
+              ? [...threads, { name: t('我', 'Me'), body: text, replies: [] }]
+              : threads.map((r, i) => (i === parent ? { ...r, replies: [...r.replies, text] } : r))
+          edit('')
+          compose(-1)
         }}
       >
         {parent >= 0 && (
-          <Tag onClose={() => (parent = -1)}>
+          <Tag onClose={() => compose(-1)}>
             {t('回复 ', 'Reply to ') + (threads[parent]?.name ?? '')}
           </Tag>
         )}
@@ -310,9 +321,10 @@ export function CommentsBlockExample() {
           label={t('评论', 'Comment')}
           placeholder={t('写下你的想法', 'Write a comment')}
           rows={2}
-          bind:value={draft}
+          value={draft()}
+          onUpdateValue={edit}
         />
-        <Button type="submit" disabled={!draft.trim()}>
+        <Button type="submit" disabled={!draft().trim()}>
           {parent < 0 ? t('发表评论', 'Post comment') : t('发送回复', 'Post reply')}
         </Button>
       </Form>

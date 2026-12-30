@@ -1,4 +1,4 @@
-import { ChoiceList } from './choice-list'
+import { ChoiceList, useButtonChoices } from './choice-list'
 import {
   bindInputReset,
   registerField,
@@ -6,6 +6,7 @@ import {
   bindModelReset,
   compositeEdit,
   internalEdit,
+  formEdits,
   groupRequirements,
   notifyFieldChange,
   onFormReset,
@@ -17,7 +18,17 @@ import { useConfig } from './config'
 import { derived, effect, nextTick, onCleanup, signal, type Child } from 'bingox'
 import { Checkbox, type FieldProps, type Model, type Option } from './forms'
 import { Select } from './select'
-import { Icon } from './icon'
+import HeartIcon from '@bingox/ui/icons/heart'
+import StarIcon from '@bingox/ui/icons/star'
+import CheckIcon from '@bingox/ui/icons/check'
+import CloseIcon from '@bingox/ui/icons/close'
+import FileIcon from '@bingox/ui/icons/file'
+import LeftIcon from '@bingox/ui/icons/left'
+import MinusIcon from '@bingox/ui/icons/minus'
+import PlusIcon from '@bingox/ui/icons/plus'
+import RightIcon from '@bingox/ui/icons/right'
+import SearchIcon from '@bingox/ui/icons/search'
+import UploadIcon from '@bingox/ui/icons/upload'
 import { attachMenu } from './popup'
 
 type Control<T> = FieldProps & Model<T>
@@ -184,7 +195,7 @@ export function InputNumber(
           disabled={p.disabled || value <= min}
           onClick={() => adjust(-1)}
         >
-          <Icon name="minus" size={15} />
+          <MinusIcon size={15} />
         </button>
       )}
       <input
@@ -229,7 +240,7 @@ export function InputNumber(
           disabled={p.disabled || value >= max}
           onClick={() => adjust(1)}
         >
-          <Icon name="plus" size={15} />
+          <PlusIcon size={15} />
         </button>
       )}
     </span>
@@ -242,7 +253,14 @@ export function Slider(
   const model = useValueModel(p, p.defaultValue ?? p.min ?? 0)
   const min = derived(() => p.min ?? 0),
     max = derived(() => p.max ?? 100)
-  const value = derived(() => clamp(model.value, min, max))
+  const step = derived(() => (p.step && p.step > 0 ? p.step : 1))
+  // Match the range input's step base and round ties towards the larger value.
+  function snap(n: number) {
+    const last = Math.max(0, Math.floor(Number(((max - min) / step).toPrecision(15))))
+    const ticks = Math.round(Number(((n - min) / step).toPrecision(15)))
+    return Number((min + clamp(ticks, 0, last) * step).toPrecision(15))
+  }
+  const value = derived(() => snap(model.value))
   return (
     <label
       class="bx-slider"
@@ -251,11 +269,11 @@ export function Slider(
     >
       <input
         type="range"
-        ref={(el) => bindInputReset(el, model, (n) => String(clamp(n, min, max)))}
+        ref={(el) => bindInputReset(el, model, (n) => String(snap(n)))}
         aria-orientation={p.vertical ? 'vertical' : 'horizontal'}
         min={min}
         max={max}
-        step={p.step ?? 1}
+        step={step}
         name={p.name}
         value={value}
         aria-label={p.label ?? local('数值', 'Value')}
@@ -290,13 +308,18 @@ export function Rate(p: Control<number> & { count?: number; heart?: boolean; rea
   const name = 'bx-rating-' + ++scoreSeq
   const model = useValueModel(p, p.defaultValue ?? 0)
   let preview = 0
-  const value = derived(() => model.value)
+  const max = derived(() => clamp(Math.floor(p.count ?? 5), 1, 20))
+  const value = derived(() =>
+    Number.isInteger(model.value) && model.value > 0 && model.value <= max ? model.value : 0,
+  )
+  effect(() => {
+    if (p.disabled || p.readOnly || preview > max) preview = 0
+  })
   function update(event: Event) {
     const input = event.currentTarget as HTMLInputElement
     preview = 0
     updateRadio(input, model, Number(input.value))
   }
-  const max = derived(() => clamp(Math.floor(p.count ?? 5), 1, 20))
   return (
     <span
       class="bx-rate"
@@ -335,9 +358,12 @@ export function Rate(p: Control<number> & { count?: number; heart?: boolean; rea
             onInput={update}
             onChange={update}
           />
-          <Icon name={p.heart ? 'heart' : 'star'} size={21} />
+          {p.heart ? <HeartIcon size={21} /> : <StarIcon size={21} />}
         </label>
       ))}
+      {p.readOnly && !p.disabled && p.name && value > 0 && (
+        <input type="hidden" name={p.name} value={String(value)} />
+      )}
     </span>
   )
 }
@@ -469,9 +495,23 @@ export function Upload(
       refs.notifying = false
     }
   }
+  // File pickers treat "accept" as a hint. Apply the same policy to all
+  // entry points, including a drop or a paste with a mix of file types.
+  function matches(file: File, types: string[]) {
+    if (!types.length) return true
+    return types.some((type) => {
+      if (type === '*/*') return true
+      if (type.startsWith('.')) return file.name.toLowerCase().endsWith(type)
+      if (type.endsWith('/*')) return file.type.startsWith(type.slice(0, -1))
+      return file.type === type
+    })
+  }
   async function accept(next: File[]) {
     const id = ++refs.attempt
     reflect(files)
+    if (p.disabled) return invalidate()
+    const types = (p.accept ?? '').toLowerCase().split(',').map((s) => s.trim()).filter(Boolean)
+    const limit = Math.min(p.maxCount ?? Infinity, p.multiple ? Infinity : 1)
     if (p.beforeUpload && next.length) {
       refs.input.setAttribute('aria-busy', 'true')
       refs.input.setCustomValidity(
@@ -479,21 +519,24 @@ export function Upload(
       )
     }
     const valid: File[] = []
+    const rejected: File[] = []
     for (const f of next) {
-      let allow = valid.length < (p.maxCount ?? Infinity)
+      let allow = valid.length < limit && matches(f, types)
       try {
         if (allow && p.beforeUpload) allow = await p.beforeUpload(f)
       } catch {
         allow = false
       }
       if (id !== refs.attempt || !refs.input.isConnected) return
+      if (p.disabled) return invalidate()
       if (allow) valid.push(f)
-      else p.onReject?.(f)
+      else rejected.push(f)
     }
-    if (id !== refs.attempt) return
-    // Rejecting a new selection must not delete the previously accepted files.
-    if (next.length && !valid.length) return invalidate()
-    publish(valid)
+    // Preserve the prior files on a fully rejected batch. Report rejections
+    // after publication so an accepted sibling cannot clear the warning.
+    if (next.length && !valid.length) invalidate()
+    else publish(valid)
+    for (const file of rejected) p.onReject?.(file)
   }
   onCleanup(() => {
     refs.attempt++
@@ -502,25 +545,7 @@ export function Upload(
     e.preventDefault()
     dragging = false
     if (p.disabled || !e.dataTransfer) return
-    receive(e.dataTransfer.files)
-  }
-  function receive(incoming: FileList) {
-    const allowed = p.accept
-      ?.toLowerCase()
-      .split(',')
-      .map((s) => s.trim())
-    const list = Array.from(incoming).filter(
-      (f) =>
-        !allowed?.length ||
-        allowed.some((s) =>
-          s.startsWith('.')
-            ? f.name.toLowerCase().endsWith(s)
-            : s.endsWith('/*')
-              ? f.type.startsWith(s.slice(0, -1))
-              : f.type === s,
-        ),
-    )
-    if (list.length) void accept(p.multiple ? list : list.slice(0, 1))
+    if (e.dataTransfer.files.length) void accept(Array.from(e.dataTransfer.files))
   }
   return (
     <div
@@ -528,7 +553,7 @@ export function Upload(
       onPaste={(e: ClipboardEvent) => {
         if (!p.disabled && p.paste && e.clipboardData?.files.length) {
           e.preventDefault()
-          receive(e.clipboardData.files)
+          void accept(Array.from(e.clipboardData.files))
         }
       }}
     >
@@ -545,6 +570,12 @@ export function Upload(
         <input
           ref={(el) => {
             refs.input = el
+            effect(() => {
+              if (p.disabled) {
+                dragging = false
+                invalidate()
+              }
+            })
             effect(() => {
               if (p.fileList !== undefined) {
                 invalidate()
@@ -578,12 +609,12 @@ export function Upload(
             void accept(Array.from(e.currentTarget.files ?? []))
           }}
         />
-        <Icon name="upload" size={17} />
+        <UploadIcon size={17} />
         {p.label ?? local('选择文件', 'Choose files')}
       </label>
       {entries.map(({ file: f, job }, i) => (
         <div class="bx-upload-item">
-          {job.url ? <img src={job.url} alt={f.name} /> : <Icon name="file" size={16} />}
+          {job.url ? <img src={job.url} alt={f.name} /> : <FileIcon size={16} />}
           <div>
             <span>{f.name}</span>
             {job.state !== 'idle' && (
@@ -619,7 +650,7 @@ export function Upload(
             aria-label={local('移除 ', 'Remove ') + f.name}
             onClick={() => publish(files.filter((_, j) => j !== i))}
           >
-            <Icon name="close" size={14} />
+            <CloseIcon size={14} />
           </button>
         </div>
       ))}
@@ -655,6 +686,10 @@ export function CheckboxGroup(
       aria-label={p.label}
       data-vertical={p.vertical ? '' : undefined}
     >
+      {/* Empty groups have no enabled checkbox to enforce native validity. */}
+      {!keys.length && (p.required || inherited.value) && !p.disabled && (
+        <select class="bx-visually-hidden" tabindex="-1" aria-label={p.label} required />
+      )}
       {p.selectAll && (
         <Checkbox
           disabled={p.disabled || !keys.length}
@@ -761,12 +796,12 @@ export function ColorPicker(
           aria-pressed={c.toLowerCase() === hex.toLowerCase()}
           onClick={() => pick(c)}
         >
-          {c.toLowerCase() === hex.toLowerCase() && <Icon name="check" size={16} />}
+          {c.toLowerCase() === hex.toLowerCase() && <CheckIcon size={16} />}
         </button>
       ))}
       {p.custom !== false && (
         <label>
-          <Icon name="plus" size={15} />
+          <PlusIcon size={15} />
           <input
             type="color"
             ref={(el) => bindInputReset(el, model, (v) => v.slice(0, 7))}
@@ -901,29 +936,33 @@ export function Cascader(
         />
       </span>
     )
-  const levels = derived(() => {
-    const lists: Branch[][] = []
-    let options: Branch[] | undefined = p.options
-    for (let i = 0; options?.length; i++) {
-      lists.push(options)
-      options =
-        options.find((o) => o.value === values[i])?.children ??
-        cache[JSON.stringify(values.slice(0, i + 1))]
+  // Resolve a restored path one parent at a time. A cached descendant is
+  // usable only while every ancestor still exists and is enabled.
+  const path = derived(() => {
+    const levels: Branch[][] = [p.options]
+    for (let i = 0; i < values.length; i++) {
+      const node = levels[i].find((o) => o.value === values[i] && !o.disabled)
+      if (!node) break
+      const id = JSON.stringify(values.slice(0, i + 1))
+      const children = node.children ?? cache[id]
+      if (!children) return { levels, missing: { node, id } }
+      if (!children.length) break
+      levels.push(children)
     }
-    return lists
+    return { levels, missing: undefined }
   })
   effect(() => {
     void retry
     const load = p.loadChildren
-    const id = JSON.stringify(values)
-    const n = levels[values.length - 1]?.find((b) => b.value === values.at(-1))
+    const missing = path.missing
     pending = false
     failure = false
-    if (!load || !n || n.children || cache[id]) return
+    if (p.disabled || !load || !missing) return
+    const { node, id } = missing
     const request = new AbortController()
     pending = true
     onCleanup(() => request.abort())
-    load(n, request.signal)
+    load(node, request.signal)
       .then((list) => {
         if (!request.signal.aborted) cache = { ...cache, [id]: list }
       })
@@ -942,7 +981,23 @@ export function Cascader(
           {local('重试', 'Retry')}
         </button>
       )}
-      {levels.map((options, i) => (
+      {(pending || failure) && !p.disabled && (
+        <select
+          class="bx-visually-hidden"
+          tabindex="-1"
+          aria-label={p.label}
+          ref={(el) =>
+            effect(() =>
+              el.setCustomValidity(
+                pending
+                  ? local('请等待选项加载完成', 'Wait for options to load.')
+                  : local('请重试加载选项', 'Retry loading options.'),
+              ),
+            )
+          }
+        />
+      )}
+      {path.levels.map((options, i) => (
         <Select
           label={(p.label ?? local('层级', 'Level')) + ' ' + (i + 1)}
           name={p.name}
@@ -964,21 +1019,15 @@ export function Cascader(
 }
 export function Transfer(p: Control<string[]> & { options: Option[]; titles?: [string, string] }) {
   const local = useText()
-  const model = useValueModel<string[]>(p, p.defaultValue ?? [])
-  const selected = derived(() => model.value)
-  const refs = {} as { root: HTMLDivElement }
+  const group = useButtonChoices(p, () => true)
+  const selected = derived(() => group.selected.value)
   function move(key: string) {
-    const previous = model.value
-    model.value = selected.includes(key) ? selected.filter((v) => v !== key) : [...selected, key]
-    notifyFieldChange(refs.root, model, previous)
+    group.update(selected.includes(key) ? selected.filter((v) => v !== key) : [...selected, key])
   }
   return (
     <div
       class="bx-transfer"
-      ref={(el) => {
-        refs.root = el
-        bindModelReset(el, model)
-      }}
+      ref={group.connect}
       role="group"
       aria-label={p.label}
     >
@@ -996,16 +1045,14 @@ export function Transfer(p: Control<string[]> & { options: Option[]; titles?: [s
                 disabled={p.disabled || o.disabled}
                 onClick={() => move(o.value)}
               >
-                {right && <Icon name="left" size={14} />}
+                {right && <LeftIcon size={14} />}
                 {o.label}
-                {!right && <Icon name="right" size={14} />}
+                {!right && <RightIcon size={14} />}
               </button>
             ))}
         </div>
       ))}
-      {selected.map((key) => (
-        <input type="hidden" name={p.name} disabled={p.disabled} value={key} />
-      ))}
+      {group.field()}
     </div>
   )
 }
@@ -1022,13 +1069,20 @@ export function AutoComplete(
     p.items.filter((s) => s.toLowerCase().includes(text.toLowerCase())).slice(0, p.limit ?? 6),
   )
   const refs = {} as { input: HTMLInputElement }
+  effect(() => {
+    if (p.disabled) {
+      open = false
+      index = 0
+    }
+  })
   function choose(s: string) {
+    if (p.disabled || !open) return
     refs.input.value = s
     refs.input.dispatchEvent(new Event('input', { bubbles: true }))
     open = false
   }
   function key(e: KeyboardEvent) {
-    if (e.isComposing) return
+    if (p.disabled || e.isComposing) return
     if (e.key === 'Escape' || e.key === 'Tab') {
       if (open && e.key === 'Escape') {
         e.preventDefault()
@@ -1053,14 +1107,14 @@ export function AutoComplete(
   }
   return (
     <span class="bx-input bx-suggest">
-      <Icon name="search" size={16} />
+      <SearchIcon size={16} />
       <input
         ref={(el) => {
           refs.input = el
           bindText(el, model, {
             onCommit: () => {
               index = 0
-              open = true
+              open = !p.disabled
             },
             onReset: () => {
               index = 0
@@ -1079,8 +1133,8 @@ export function AutoComplete(
         disabled={p.disabled}
         placeholder={p.placeholder}
         autocomplete="off"
-        onClick={() => (open = true)}
-        onFocus={() => (open = true)}
+        onClick={() => (open = !p.disabled)}
+        onFocus={() => (open = !p.disabled)}
         onKeyDown={key}
       />
       {open && list.length > 0 && (
@@ -1115,6 +1169,32 @@ export function PinInput(
   const model = useValueModel(p, p.defaultValue ?? '')
   const length = derived(() => clamp(p.length ?? 4, 1, 12))
   const code = derived(() => model.value)
+  // The native input keeps keyboard, paste and autofill behaviour. Mirror its
+  // selection in the visible cells because the input itself is transparent.
+  let start = -1
+  let end = -1
+  const position = derived(() => (start < 0 ? code.length : Math.min(start, code.length)))
+  const active = derived(() => Math.min(position, length - 1))
+  const side = derived(() => (position >= length ? 'after' : position < code.length ? 'before' : ''))
+  function readSelection(input: HTMLInputElement) {
+    if (!input.matches(':focus')) return
+    start = input.selectionStart ?? input.value.length
+    end = input.selectionEnd ?? start
+  }
+  function place(input: HTMLInputElement, event: MouseEvent) {
+    // Native text is packed together, whereas the cells can stretch across a form.
+    if (event.detail !== 1 || event.shiftKey || input.selectionStart !== input.selectionEnd) return
+    const rtl = getComputedStyle(input.parentElement!).direction === 'rtl'
+    let pos = 0
+    for (let cell = input.nextElementSibling; cell && pos < input.value.length; cell = cell.nextElementSibling) {
+      const rect = cell.getBoundingClientRect()
+      const offset = event.clientX - (rect.left + rect.width / 2)
+      if (rtl ? offset > 0 : offset < 0) break
+      pos++
+    }
+    input.setSelectionRange(pos, pos)
+    readSelection(input)
+  }
   function accept(input: HTMLInputElement) {
     const next = input.value.replace(/[^0-9]/g, '').slice(0, length)
     const before = model.value
@@ -1122,6 +1202,7 @@ export function PinInput(
       model.value = next
     } finally {
       if (input.value !== model.value) input.value = model.value
+      readSelection(input)
     }
     if (next !== before && next === model.value && next.length === length)
       p.onComplete?.(next)
@@ -1141,11 +1222,21 @@ export function PinInput(
         disabled={p.disabled}
         value={code}
         ref={(el) => {
-          bindInputReset(el, model, (v) => v)
+          const sync = () => readSelection(el)
+          el.addEventListener('selectionchange', sync)
+          onCleanup(() => el.removeEventListener('selectionchange', sync))
+          bindInputReset(el, model, (v) => v, sync)
           registerField(el, () => {
             if (el.value !== model.value) accept(el)
           })
         }}
+        onFocus={(e) => readSelection(e.currentTarget)}
+        onBlur={() => {
+          start = -1
+          end = -1
+        }}
+        onKeyUp={(e) => readSelection(e.currentTarget)}
+        onClick={(e) => place(e.currentTarget, e)}
         onPaste={(e: ClipboardEvent) => {
           const input = e.currentTarget as HTMLInputElement
           const source = e.clipboardData?.getData('text/plain')
@@ -1165,7 +1256,11 @@ export function PinInput(
         onChange={(e) => accept(e.currentTarget)}
       />
       {Array.from({ length }, (_, i) => i).map((i) => (
-        <span aria-hidden="true" data-active={i === code.length ? '' : undefined}>
+        <span
+          aria-hidden="true"
+          data-active={i === active ? side : undefined}
+          data-selected={i >= start && i < end ? '' : undefined}
+        >
           {code[i] ? (p.mask ? '•' : code[i]) : ''}
         </span>
       ))}
@@ -1215,7 +1310,7 @@ export function TagInput(
             disabled={p.disabled}
             onClick={() => update(tags.filter((t) => t !== tag))}
           >
-            <Icon name="close" size={13} />
+            <CloseIcon size={13} />
           </button>
         </span>
       ))}
@@ -1241,7 +1336,10 @@ export function TagInput(
             },
           )
         }}
-        onInput={(e) => validateDraft(e.currentTarget)}
+        onInput={(e) => {
+          validateDraft(e.currentTarget)
+          if (!formEdits.has(e)) formEdits.set(e, 'draft')
+        }}
         onPaste={(e: ClipboardEvent) => {
           const input = e.currentTarget as HTMLInputElement
           const text = e.clipboardData?.getData('text/plain')
@@ -1295,7 +1393,13 @@ export function Mentions(
   const config = useConfig()
   const local = useText()
   const id = 'bx-mentions-' + ++mentionIndex
-  const refs = {} as { input: HTMLTextAreaElement; start: number; end: number }
+  const refs = {} as {
+    input: HTMLTextAreaElement
+    start: number
+    end: number
+    source: string
+    prefix: string
+  }
   const model = useValueModel(p, p.defaultValue ?? '')
   const text = derived(() => model.value)
   const prefix = derived(() => p.prefix || '@')
@@ -1343,6 +1447,15 @@ export function Mentions(
               (o.label + ' ' + o.value).toLocaleLowerCase().includes(search!.toLocaleLowerCase()),
           ),
   )
+  function stale() {
+    return p.readOnly || p.disabled || text !== refs.source || prefix !== refs.prefix
+  }
+  effect(() => {
+    if (search != null && stale()) search = undefined
+  })
+  effect(() => {
+    if (index >= choices.length) index = 0
+  })
   function detect() {
     if (p.readOnly || p.disabled) {
       search = undefined
@@ -1364,6 +1477,8 @@ export function Mentions(
     }
     refs.start = start
     refs.end = end
+    refs.source = el.value
+    refs.prefix = prefix
     search = token
     index = 0
   }
@@ -1372,7 +1487,8 @@ export function Mentions(
     refs.input.dispatchEvent(new Event('input', { bubbles: true }))
     return model.value === v
   }
-  function insert(opt: Option) {
+  function insert(opt?: Option) {
+    if (!opt || search == null || stale() || !choices.includes(opt)) return
     const el = refs.input
     const before = el.value.slice(0, refs.start) + prefix + opt.value + ' '
     const next = before + el.value.slice(refs.end)
@@ -1387,7 +1503,7 @@ export function Mentions(
     })
   }
   function handle(e: KeyboardEvent) {
-    if (e.isComposing || search == null) return
+    if (e.isComposing || search == null || stale()) return
     if (e.key === 'Escape' || e.key === 'Tab') {
       search = undefined
       if (e.key === 'Escape') {
@@ -1405,7 +1521,7 @@ export function Mentions(
       )
     } else if (e.key === 'Enter') {
       e.preventDefault()
-      insert(choices[index])
+      insert(choices[index] ?? choices[0])
     }
   }
   return (

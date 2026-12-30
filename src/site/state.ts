@@ -1,18 +1,29 @@
+import {
+  BoxIcon,
+  CompassIcon,
+  EditIcon,
+  LayersIcon,
+  MessageIcon,
+  TableIcon,
+} from '@bingox/ui/icons'
 import { effect, signal } from 'bingox'
-import { findBlock, findCategory } from './block-data'
+import { blockGroups } from './block-data'
+import { directoryIndex, docHead, type Language } from './seo'
+import { href, readLocation } from './navigation'
+import { useHead } from '../../vendor/head/index.js'
 import meta from '../../generated/catalog.json'
-import type { IconName } from '../ui'
+import type { IconComponent } from '../ui'
 
 export const { components, version } = meta
 export type Entry = (typeof components)[number]
 export const byId = new Map(components.map((entry) => [entry.name.toLowerCase(), entry]))
-export const groups: [string, string, string, IconName][] = [
-  ['basic', '基础', 'Basic', 'box'],
-  ['layout', '布局', 'Layout', 'layers'],
-  ['form', '表单', 'Form', 'edit'],
-  ['data', '数据展示', 'Data display', 'table'],
-  ['feedback', '反馈', 'Feedback', 'message'],
-  ['navigation', '导航', 'Navigation', 'compass'],
+export const groups: [string, string, string, IconComponent][] = [
+  ['basic', '基础', 'Basic', BoxIcon],
+  ['layout', '布局', 'Layout', LayersIcon],
+  ['form', '表单', 'Form', EditIcon],
+  ['data', '数据展示', 'Data display', TableIcon],
+  ['feedback', '反馈', 'Feedback', MessageIcon],
+  ['navigation', '导航', 'Navigation', CompassIcon],
 ]
 export const links = [
   ['guide', '指南', 'Guide'],
@@ -36,15 +47,15 @@ export function save(name: string, value: string) {
     /* session only */
   }
 }
-export const locale = signal(saved('lang') === 'en' ? ('en' as const) : ('zh' as const))
+const initial = readLocation(saved('lang') === 'en' ? 'en' : 'zh')
+export const locale = signal<Language>(initial.lang)
 export const t = (zh: string, en: string) => (locale.value === 'zh' ? zh : en)
 export const label = (entry: Entry) => t(entry.name + ' ' + entry.zh, entry.name)
+export const pageUrl = (slug: string) => href(slug, locale.value)
 export const url = (entry: Entry, example?: string) =>
-  '#/components/' +
-  entry.name.toLowerCase() +
+  pageUrl('components/' + entry.name.toLowerCase()) +
   (example ? '?example=' + encodeURIComponent(example) : '')
-export const getRoute = () => location.hash.replace(/^#\/?/, '').split('?')[0].toLowerCase()
-export const route = signal(getRoute())
+export const route = signal<string>(initial.slug)
 export const drawer = signal(false)
 export const search = signal(false)
 export const pageEntry = () => byId.get(route.value.replace(/^components\//, ''))
@@ -247,19 +258,11 @@ export function syncPage() {
     }))
       save(key, String(value))
   })
-  effect(() => {
-    const item = pageEntry()
-    const block = findBlock(route.value) ?? findCategory(route.value)
-    const link = links.find(([slug]) => slug === route.value)
-    document.title =
-      (block
-        ? t(block.zh, block.en)
-        : item
-          ? label(item)
-          : link && link[0]
-            ? t(link[1], link[2])
-            : t('组件总览', 'Overview')) + ' · BingoX UI'
-  })
+  const docs = {
+    zh: directoryIndex(components, blockGroups, 'zh'),
+    en: directoryIndex(components, blockGroups, 'en'),
+  }
+  useHead(() => docHead(route.value, locale.value, docs[locale.value].get(route.value)))
 }
 
 export function themeJSON() {

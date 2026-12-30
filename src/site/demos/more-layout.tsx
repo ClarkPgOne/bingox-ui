@@ -9,7 +9,6 @@ import {
   Flex,
   Grid,
   Highlight,
-  Icon,
   Input,
   Layout,
   Link,
@@ -23,6 +22,24 @@ import {
   Typography,
   Watermark,
 } from '../../ui'
+import {
+  BoltIcon,
+  BookIcon,
+  ClockIcon,
+  CopyIcon,
+  DownloadIcon,
+  EditIcon,
+  ExpandIcon,
+  FileIcon,
+  FolderIcon,
+  LayersIcon,
+  ListIcon,
+  MailIcon,
+  PinIcon,
+  ResetIcon,
+  SearchIcon,
+  UserIcon,
+} from '@bingox/ui/icons'
 import { t } from '../state'
 
 export function GridFitExample() {
@@ -103,7 +120,7 @@ export function GridNestExample() {
           color: 'var(--bx-text)',
         }}
       >
-        <Icon name="folder" /> Core
+        <FolderIcon /> Core
       </div>
       <Grid columns={1}>
         <div
@@ -142,7 +159,7 @@ export function GridOrderExample() {
       {list.map((x) => (
         <Button
           variant={x === list[0] ? 'soft' : 'default'}
-          icon="pin"
+          icon={PinIcon}
           onClick={() => {
             list = [x, ...list.filter((n) => n !== x)]
           }}
@@ -165,7 +182,7 @@ export function GridSpanRowsExample() {
           background: 'var(--bx-low)',
         }}
       >
-        <Icon name="layers" size={32} />
+        <LayersIcon size={32} />
       </div>
       <div
         style={{
@@ -319,7 +336,7 @@ export function SpaceAxisExample() {
       <Switch bind:value={end}>{t('底部对齐', 'Align bottom')}</Switch>
       <Space align={end ? 'end' : 'center'}>
         <Avatar name="Alex" size={48} />
-        <Icon name="mail" /> Alex
+        <MailIcon /> Alex
       </Space>
     </Space>
   )
@@ -341,10 +358,10 @@ export function SpaceNestExample() {
   return (
     <Space gap={24}>
       <Space gap={4}>
-        <Icon name="user" /> Alex
+        <UserIcon /> Alex
       </Space>
       <Space gap={4}>
-        <Icon name="clock" /> 10:30
+        <ClockIcon /> 10:30
       </Space>
     </Space>
   )
@@ -418,7 +435,7 @@ export function LayoutRightExample() {
   return (
     <Layout header={<Switch bind:value={panel}>{t('属性面板', 'Inspector')}</Switch>}>
       <Flex justify="space-between">
-        <Icon name="file" size={30} />
+        <FileIcon size={30} />
         {panel && (
           <Space vertical>
             <Tag>SVG</Tag>128 px
@@ -431,13 +448,13 @@ export function LayoutRightExample() {
 
 export function LayoutInnerExample() {
   return (
-    <Layout header="BingoX" sidebar={<Icon name="folder" />}>
+    <Layout header="BingoX" sidebar={<FolderIcon />}>
       <Layout
         header={
           <Space>
-            <Icon name="edit" />
-            <Icon name="copy" />
-            <Icon name="download" />
+            <EditIcon />
+            <CopyIcon />
+            <DownloadIcon />
           </Space>
         }
       >
@@ -486,7 +503,7 @@ export function AspectRatioPortraitExample() {
   return (
     <AspectRatio ratio={2 / 3} width={112}>
       <Space vertical>
-        <Icon name="book" size={30} />
+        <BookIcon size={30} />
         <strong>Vol. 04</strong>
       </Space>
     </AspectRatio>
@@ -496,9 +513,9 @@ export function AspectRatioPortraitExample() {
 export function AspectRatioThumbnailsExample() {
   return (
     <Grid gap={8}>
-      {(['folder', 'file', 'layers'] as const).map((n) => (
+      {[FolderIcon, FileIcon, LayersIcon].map((Glyph) => (
         <AspectRatio ratio={4 / 3}>
-          <Icon name={n} size={22} />
+          <Glyph size={22} />
         </AspectRatio>
       ))}
     </Grid>
@@ -519,7 +536,7 @@ export function AspectRatioFitExample() {
     >
       <Slider min={120} max={320} step={10} bind:value={w} showValue unit="px" />
       <AspectRatio width={w}>
-        <Icon name="expand" />
+        <ExpandIcon />
       </AspectRatio>
     </div>
   )
@@ -529,7 +546,7 @@ export function AspectRatioBannerExample() {
   return (
     <AspectRatio ratio={3.4}>
       <Space>
-        <Icon name="bolt" />
+        <BoltIcon />
         <strong>BingoX Motion</strong>
       </Space>
     </AspectRatio>
@@ -638,7 +655,7 @@ export function ScrollAreaFilterExample() {
         gridTemplateColumns: 'minmax(0,1fr)',
       }}
     >
-      <Input label={t('搜索文件', 'Find a file')} icon="search" clearable bind:value={q} />
+      <Input label={t('搜索文件', 'Find a file')} icon={SearchIcon} clearable bind:value={q} />
       <ScrollArea label={t('结果', 'Results')} height={106}>
         {list
           .filter((n) => n.includes(q))
@@ -719,7 +736,7 @@ export function SplitterResetExample() {
       <Button
         variant="default"
         size="sm"
-        icon="reset"
+        icon={ResetIcon}
         onClick={() => {
           part = 50
         }}
@@ -743,7 +760,7 @@ export function SplitterDirectionExample() {
       }}
     >
       <Switch bind:value={v}>{t('纵向', 'Vertical')}</Switch>
-      <Splitter vertical={v} first={<Icon name="file" />} second="index.ts" />
+      <Splitter vertical={v} first={<FileIcon />} second="index.ts" />
     </div>
   )
 }
@@ -754,7 +771,7 @@ export function SplitterNestedExample() {
       height={186}
       label={t('目录宽度', 'Explorer width')}
       defaultValue={30}
-      first={<Icon name="folder" />}
+      first={<FolderIcon />}
       second={
         <Splitter
           vertical
@@ -849,7 +866,7 @@ export function AffixToggleExample() {
         )}
         <Affix bottom={bottom}>
           <Space>
-            <Icon name="pin" />
+            <PinIcon />
             BingoX
           </Space>
         </Affix>
@@ -873,7 +890,7 @@ export function AffixDelayExample() {
       </AspectRatio>
       <Affix>
         <Space>
-          <Icon name="list" />
+          <ListIcon />
           {t('目录', 'Contents')}
         </Space>
       </Affix>
@@ -899,7 +916,7 @@ export function WatermarkAngleExample() {
       <Slider min={-60} max={60} step={5} showValue unit="°" bind:value={angle} />
       <Watermark text="BingoX" angle={angle}>
         <Space vertical>
-          <Icon name="file" size={27} />
+          <FileIcon size={27} />
           BingoX UI
         </Space>
       </Watermark>
@@ -922,7 +939,7 @@ export function WatermarkGapExample() {
       <Slider min={72} max={180} showValue unit="px" bind:value={gap} />
       <Watermark gap={gap} text="DRAFT">
         <Space vertical>
-          <Icon name="file" size={27} />
+          <FileIcon size={27} />
           BingoX UI
         </Space>
       </Watermark>
@@ -945,7 +962,7 @@ export function WatermarkOpacityExample() {
       <Slider min={0} max={45} showValue unit="%" bind:value={v} />
       <Watermark text="BX-105" opacity={v / 100}>
         <Space vertical>
-          <Icon name="file" size={27} />
+          <FileIcon size={27} />
           BingoX UI
         </Space>
       </Watermark>

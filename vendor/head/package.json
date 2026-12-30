@@ -1,0 +1,13 @@
+{
+  "name": "@bingox/head",
+  "license": "MIT",
+  "version": "1.9.0-rc.3",
+  "type": "module",
+  "private": true,
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "sideEffects": false,
+  "peerDependencies": {
+    "bingox": "1.9.0-rc.3"
+  }
+}

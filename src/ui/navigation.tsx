@@ -2,7 +2,17 @@ import { Select } from './select'
 import { useConfig, useText } from './config'
 import { derived, effect, nextTick, onCleanup, type Child } from 'bingox'
 import type { Model } from './forms'
-import { Icon, type IconName } from './icon'
+import type { IconSource } from './icon'
+import ChevronsLeftIcon from '@bingox/ui/icons/chevronsLeft'
+import ChevronsRightIcon from '@bingox/ui/icons/chevronsRight'
+import UpIcon from '@bingox/ui/icons/up'
+import CheckIcon from '@bingox/ui/icons/check'
+import CloseIcon from '@bingox/ui/icons/close'
+import DownIcon from '@bingox/ui/icons/down'
+import LeftIcon from '@bingox/ui/icons/left'
+import MoreIcon from '@bingox/ui/icons/more'
+import RightIcon from '@bingox/ui/icons/right'
+import { IconSlot } from './icon-slot'
 import { attachMenu } from './popup'
 
 export type NavProps = Model<string> & { items: string[]; label?: string; disabledItems?: string[] }
@@ -31,7 +41,7 @@ function neighbor(e: KeyboardEvent, items: HTMLButtonElement[], vertical: boolea
 export function Menu(
   p: NavProps & {
     horizontal?: boolean
-    icons?: IconName[]
+    icons?: IconSource[]
     collapsed?: boolean
     submenus?: Record<string, string[]>
   },
@@ -39,7 +49,15 @@ export function Menu(
   let current = p.defaultValue ?? ''
   let open: string[] = []
   const selected = derived(() => availableItem(p, current, p.submenus))
-  function choose(item: string) {
+  effect(() => {
+    const enabled = open.filter(
+      (item) => p.items.includes(item) && p.submenus?.[item] && !p.disabledItems?.includes(item),
+    )
+    if (enabled.length !== open.length) open = enabled
+  })
+  function choose(item: string, parent?: string) {
+    if (p.disabledItems?.includes(item)) return
+    if (parent !== undefined && p.disabledItems?.includes(parent)) return
     if (p.value === undefined) current = item
     p.onUpdateValue?.(item)
   }
@@ -66,6 +84,7 @@ export function Menu(
             disabled={p.disabledItems?.includes(item)}
             aria-current={selected === item ? 'page' : undefined}
             onClick={(e) => {
+              if (p.disabledItems?.includes(item)) return
               e.currentTarget.focus({ preventScroll: true })
               if (p.submenus?.[item]) {
                 open = open.includes(item) ? open.filter((v) => v !== item) : [...open, item]
@@ -74,10 +93,10 @@ export function Menu(
               choose(item)
             }}
           >
-            {p.icons?.[i] && <Icon name={p.icons[i]} size={15} />}
+            {p.icons?.[i] && <IconSlot source={p.icons[i]} size={15} />}
             {!p.collapsed || !p.icons?.[i] ? item : null}
             {p.submenus?.[item] && !p.collapsed && (
-              <Icon name={open.includes(item) ? 'up' : 'down'} size={14} />
+              open.includes(item) ? <UpIcon size={14} /> : <DownIcon size={14} />
             )}
           </button>
           {open.includes(item) &&
@@ -86,8 +105,8 @@ export function Menu(
                 class="bx-submenu"
                 type="button"
                 aria-current={selected === sub ? 'page' : undefined}
-                disabled={p.disabledItems?.includes(sub)}
-                onClick={() => choose(sub)}
+                disabled={p.disabledItems?.includes(item) || p.disabledItems?.includes(sub)}
+                onClick={() => choose(sub, item)}
               >
                 {sub}
               </button>
@@ -218,7 +237,7 @@ export function Tabs(
             disabled={atStart}
             onClick={() => scrollTabs(-1)}
           >
-            <Icon name="left" size={16} />
+            <LeftIcon size={16} />
           </button>
         )}
         <div
@@ -290,7 +309,7 @@ export function Tabs(
             disabled={atEnd}
             onClick={() => scrollTabs(1)}
           >
-            <Icon name="right" size={16} />
+            <RightIcon size={16} />
           </button>
         )}
       </div>
@@ -301,7 +320,7 @@ export function Tabs(
           onClick={(e) => remove(e.currentTarget.parentElement!)}
           aria-label={local('关闭 ', 'Close ') + selected}
         >
-          <Icon name="close" size={15} />
+          <CloseIcon size={15} />
         </button>
       )}
       {p.panel && selected && (
@@ -446,7 +465,7 @@ export function Pagination(p: PaginationProps) {
           disabled={p.disabled || page <= 1}
           onClick={(e) => select(page - 1, e.currentTarget)}
         >
-          <Icon name="left" size={17} />
+          <LeftIcon size={17} />
           {p.showText && <span>{prev}</span>}
         </button>
         <div
@@ -485,8 +504,8 @@ export function Pagination(p: PaginationProps) {
                   disabled={p.disabled}
                   onClick={(e) => select(jumpTarget(item), e.currentTarget)}
                 >
-                  <Icon name="more" size={17} />
-                  <Icon name={item === 'back' ? 'chevronsLeft' : 'chevronsRight'} size={16} />
+                  <MoreIcon size={17} />
+                  {item === 'back' ? <ChevronsLeftIcon size={16} /> : <ChevronsRightIcon size={16} />}
                 </button>
               ),
             )
@@ -500,7 +519,7 @@ export function Pagination(p: PaginationProps) {
           onClick={(e) => select(page + 1, e.currentTarget)}
         >
           {p.showText && <span>{next}</span>}
-          <Icon name="right" size={17} />
+          <RightIcon size={17} />
         </button>
       </div>
       {p.pageSizes?.length && (
@@ -556,7 +575,7 @@ export function Breadcrumb(p: {
             (p.separator != null ? (
               <span aria-hidden="true">{p.separator}</span>
             ) : (
-              <Icon name="right" size={14} />
+              <RightIcon size={14} />
             ))}
           {item.href && i < p.items.length - 1 ? (
             <a href={item.href}>{item.label}</a>
@@ -635,7 +654,7 @@ export function Dropdown(p: {
         }}
       >
         <span>{p.label}</span>
-        <Icon name="down" size={16} />
+        <DownIcon size={16} />
       </button>
       {open && (
         <div
@@ -668,7 +687,7 @@ export function Dropdown(p: {
               }}
             >
               {item}
-              {p.selected === item && <Icon name="check" size={15} />}
+              {p.selected === item && <CheckIcon size={15} />}
             </button>
           ))}
         </div>

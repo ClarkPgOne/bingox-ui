@@ -20,6 +20,7 @@ import {
   Timeline,
   Select,
 } from '../../ui'
+import { HeartIcon, PlusIcon } from '@bingox/ui/icons'
 
 export function ProductsBlockExample() {
   const products = [
@@ -84,7 +85,7 @@ export function ProductsBlockExample() {
                   <span>{'¥ ' + p.price}</span>
                   <Button
                     size="sm"
-                    icon="heart"
+                    icon={HeartIcon}
                     color={liked.includes(p.name) ? 'red' : 'gray'}
                     variant="soft"
                     onClick={() =>
@@ -110,6 +111,7 @@ export function ProductBlockExample() {
   let format = 'A5',
     qty = 1,
     added = ''
+  let valid = true
   const price = () => (format === 'A5' ? 49 : 69)
   const stock = () => (format === 'A5' ? 8 : 3)
   return (
@@ -157,6 +159,7 @@ export function ProductBlockExample() {
           value={format}
           onUpdateValue={(v) => {
             format = v
+            valid = true
             qty = 1
             added = ''
           }}
@@ -165,18 +168,26 @@ export function ProductBlockExample() {
             { label: 'A4', value: 'A4' },
           ]}
         />
-        <InputNumber
-          label={t('数量', 'Quantity')}
-          min={1}
-          max={stock()}
-          value={qty}
-          onUpdateValue={(v) => {
-            qty = v
-            added = ''
-          }}
-        />
-        <Button icon="plus" onClick={() => (added = format + ' × ' + qty)}>
-          {t('加入购物车', 'Add to cart') + ' · ¥' + price() * qty}
+        <For each={[format]} by={(size) => size}>
+          {() => (
+            <InputNumber
+              precision={0}
+              label={t('数量', 'Quantity')}
+              min={1}
+              max={stock()}
+              value={qty}
+              onDraftChange={({ state }) => {
+                valid = state === 'valid'
+                added = ''
+              }}
+              onUpdateValue={(v) => (qty = v)}
+            />
+          )}
+        </For>
+        <Button icon={PlusIcon} disabled={!valid} onClick={() => (added = format + ' × ' + qty)}>
+          {valid
+            ? t('加入购物车', 'Add to cart') + ' · ¥' + price() * qty
+            : t('请输入有效数量', 'Enter a valid quantity')}
         </Button>
         {added && <Message tone="success">{t('已加入 ', 'Added ') + added}</Message>}
       </div>
@@ -184,6 +195,7 @@ export function ProductBlockExample() {
   )
 }
 export function CartBlockExample() {
+  let invalid: Record<string, boolean> = {}
   let rows = [
     { title: 'Note A5', price: 49, qty: 2, checked: true },
     { title: 'Dot Pen', price: 28, qty: 1, checked: true },
@@ -211,10 +223,14 @@ export function CartBlockExample() {
             </Checkbox>
             <Space>
               <InputNumber
+                precision={0}
                 label={read().title}
                 min={1}
                 max={10}
                 value={read().qty}
+                onDraftChange={({ state }) =>
+                  (invalid = { ...invalid, [read().title]: state !== 'valid' })
+                }
                 onUpdateValue={(qty) =>
                   (rows = rows.map((x) => (x === read() ? { ...x, qty } : x)))
                 }
@@ -247,11 +263,17 @@ export function CartBlockExample() {
           >
             {t('全选', 'Select all')}
           </Checkbox>
-          <Statistic
-            title={t('已选小计', 'Subtotal')}
-            prefix="¥"
-            value={rows.reduce((n, r) => n + (r.checked ? r.price * r.qty : 0), 0)}
-          />
+          {rows.some((r) => r.checked && invalid[r.title]) ? (
+            <Message tone="warning">
+              {t('请检查所选商品的数量', 'Check quantities for the selected items')}
+            </Message>
+          ) : (
+            <Statistic
+              title={t('已选小计', 'Subtotal')}
+              prefix="¥"
+              value={rows.reduce((n, r) => n + (r.checked ? r.price * r.qty : 0), 0)}
+            />
+          )}
         </div>
       ) : (
         <Empty title={t('购物车为空', 'Your cart is empty')} />
@@ -369,6 +391,7 @@ export function TrackingBlockExample() {
   )
 }
 export function ReturnsBlockExample() {
+  let valid = true
   let qty = 1,
     reason = '',
     sent = false
@@ -383,7 +406,13 @@ export function ReturnsBlockExample() {
         <div style={{ display: 'grid', gap: '16px', minWidth: '0' }}>
           <Grid minWidth={185}>
             <Field label={t('退货数量', 'Return quantity')}>
-              <InputNumber min={1} max={2} bind:value={qty} />
+              <InputNumber
+                precision={0}
+                min={1}
+                max={2}
+                bind:value={qty}
+                onDraftChange={({ state }) => (valid = state === 'valid')}
+              />
             </Field>
             <Field label={t('退货原因', 'Reason')}>
               <Select
@@ -407,8 +436,12 @@ export function ReturnsBlockExample() {
               gap: '12px',
             }}
           >
-            <Statistic prefix="¥" value={qty * 49} title={t('预计退款', 'Estimated refund')} />
-            <Button disabled={!reason} onClick={() => (sent = true)}>
+            {valid ? (
+              <Statistic prefix="¥" value={qty * 49} title={t('预计退款', 'Estimated refund')} />
+            ) : (
+              <span role="status">{t('请填写 1 或 2', 'Enter 1 or 2')}</span>
+            )}
+            <Button disabled={!reason || !valid} onClick={() => (sent = true)}>
               {t('提交申请', 'Request return')}
             </Button>
           </div>

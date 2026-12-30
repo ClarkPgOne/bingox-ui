@@ -1,7 +1,9 @@
-import { ConfigProvider, Button, Select, Switch, Icon } from '../ui'
+import { ConfigProvider, Button, Select, Switch } from '../ui'
+import { CodeIcon, DownIcon, ResetIcon, UpIcon } from '@bingox/ui/icons'
 import { loaded, Example, samplesFor } from './gallery'
 import { Code } from './code'
 import { snippet } from './snippet'
+import { iconComponentName, iconImportLine } from './icon-import'
 import { locale, t, dark, themeTokens, type Entry } from './state'
 
 export function Playground(p: { entry: Entry }) {
@@ -9,10 +11,10 @@ export function Playground(p: { entry: Entry }) {
   return (
     <div class="lab">
       <button class="lab-open" aria-expanded={open} onClick={() => (open = !open)}>
-        <Icon name="code" size={17} />
+        <CodeIcon size={17} />
         <strong>{t('交互调试', 'Playground')}</strong>
         <span>{t('调整属性并生成代码', 'Adjust props and copy TSX')}</span>
-        <Icon size={15} name={open ? 'up' : 'down'} />
+        {open ? <UpIcon size={15} /> : <DownIcon size={15} />}
       </button>
       {open && <Editor entry={p.entry} />}
     </div>
@@ -39,8 +41,17 @@ function Editor(p: { entry: Entry }) {
   }
   function code() {
     const tag = '<' + name
-    const props = Object.entries(chosen === name ? values : {})
-      .map(([k, v]) => ' ' + k + '=' + (typeof v === 'string' ? JSON.stringify(v) : '{' + v + '}'))
+    const settings = chosen === name ? values : {}
+    const glyph =
+      typeof settings.icon === 'string' &&
+      p.entry.params.some((x) => x.name === 'icon' && x.type === 'IconSource')
+        ? settings.icon
+        : undefined
+    const props = Object.entries(settings)
+      .map(([k, v]) => {
+        if (k === 'icon' && glyph) return ' icon={' + iconComponentName(glyph) + '}'
+        return ' ' + k + '=' + (typeof v === 'string' ? JSON.stringify(v) : '{' + v + '}')
+      })
       .join('')
     let source = snippet(sources[chosen], locale.value).replace(
       new RegExp(tag + '(?=\\s|/|>)'),
@@ -48,6 +59,9 @@ function Editor(p: { entry: Entry }) {
     )
     if (!source.split('\n')[0].includes('ConfigProvider'))
       source = source.replace('import { ', 'import { ConfigProvider, ')
+    const style = "import '@bingox/ui/style.css'"
+    if (glyph && !source.split(style)[0].includes(iconComponentName(glyph)))
+      source = source.replace(style, iconImportLine(glyph) + '\n' + style)
     const config =
       'theme="' +
       (night ? 'dark' : 'light') +
@@ -132,7 +146,7 @@ function Editor(p: { entry: Entry }) {
         </div>
       </div>
       <div class="lab-foot">
-        <Button size="sm" variant="text" icon="reset" onClick={reset}>
+        <Button size="sm" variant="text" icon={ResetIcon} onClick={reset}>
           {t('重置', 'Reset')}
         </Button>
         <Button size="sm" variant="soft" onClick={() => (show = !show)}>

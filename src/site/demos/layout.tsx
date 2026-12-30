@@ -6,7 +6,6 @@ import {
   Card,
   Flex,
   Grid,
-  Icon,
   Input,
   Layout,
   List,
@@ -20,6 +19,7 @@ import {
   Typography,
   Watermark,
 } from '../../ui'
+import { BoxIcon, DownloadIcon, FileIcon, MenuIcon } from '@bingox/ui/icons'
 import { t } from '../state'
 
 export function GridDemo1Example() {
@@ -154,7 +154,7 @@ export function LayoutDemo2Example() {
   return (
     <Layout
       header={
-        <Button size="sm" variant="ghost" icon="menu" onClick={() => (shown = !shown)}>
+        <Button size="sm" variant="ghost" icon={MenuIcon} onClick={() => (shown = !shown)}>
           {t('菜单', 'Menu')}
         </Button>
       }
@@ -180,7 +180,7 @@ export function AspectRatioExample() {
 export function AspectRatioDemo2Example() {
   return (
     <AspectRatio ratio={1} width={150}>
-      <Icon name="box" size={44} />
+      <BoxIcon size={44} />
     </AspectRatio>
   )
 }
@@ -202,7 +202,7 @@ export function ScrollAreaExample() {
     <ScrollArea height={88} label={t('模块列表', 'Modules')}>
       <List
         compact
-        items={Array.from({ length: 12 }, (_, i) => ({ title: 'Module ' + (i + 1), icon: 'file' }))}
+        items={Array.from({ length: 12 }, (_, i) => ({ title: 'Module ' + (i + 1), icon: FileIcon }))}
       />
     </ScrollArea>
   )
@@ -224,7 +224,7 @@ export function ScrollAreaDemo3Example() {
       <Affix>BingoX UI</Affix>
       <List
         compact
-        items={Array.from({ length: 12 }, (_, i) => ({ title: 'Module ' + (i + 1), icon: 'file' }))}
+        items={Array.from({ length: 12 }, (_, i) => ({ title: 'Module ' + (i + 1), icon: FileIcon }))}
       />
     </ScrollArea>
   )
@@ -263,7 +263,7 @@ export function AffixExample() {
       <Affix>{t('项目', 'Projects')}</Affix>
       <List
         compact
-        items={Array.from({ length: 12 }, (_, i) => ({ title: 'Module ' + (i + 1), icon: 'file' }))}
+        items={Array.from({ length: 12 }, (_, i) => ({ title: 'Module ' + (i + 1), icon: FileIcon }))}
       />
     </ScrollArea>
   )
@@ -279,13 +279,13 @@ export function AffixDemo2Example() {
   }
   return (
     <ScrollArea height={172} label={t('文件', 'Files')}>
-      <List compact items={files.map((title) => ({ title, icon: 'file' }))} />
+      <List compact items={files.map((title) => ({ title, icon: FileIcon }))} />
       <Affix bottom>
         <Flex justify="space-between">
           <Typography variant="muted">
             {files.length} {t('个文件', 'files')}
           </Typography>
-          <Button icon="download" size="sm" onClick={download}>
+          <Button icon={DownloadIcon} size="sm" onClick={download}>
             {t('导出清单', 'Export list')}
           </Button>
         </Flex>
@@ -302,7 +302,7 @@ export function AffixDemo3Example() {
       </Affix>
       <List
         compact
-        items={Array.from({ length: 12 }, (_, i) => ({ title: 'Module ' + (i + 1), icon: 'file' }))}
+        items={Array.from({ length: 12 }, (_, i) => ({ title: 'Module ' + (i + 1), icon: FileIcon }))}
       />
     </ScrollArea>
   )
@@ -311,7 +311,7 @@ export function AffixDemo3Example() {
 export function WatermarkExample() {
   return (
     <Watermark text="BingoX">
-      <Icon name="file" size={24} />
+      <FileIcon size={24} />
     </Watermark>
   )
 }

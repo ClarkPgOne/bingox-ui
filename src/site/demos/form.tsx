@@ -10,7 +10,6 @@ import {
   DatePicker,
   Divider,
   Form,
-  Icon,
   Input,
   InputNumber,
   Message,
@@ -29,6 +28,7 @@ import {
   Typography,
   Upload,
 } from '../../ui'
+import { BellIcon, CheckIcon, MailIcon, PlusIcon, SearchIcon } from '@bingox/ui/icons'
 import { t } from '../state'
 
 export function InputDemo1Example() {
@@ -57,7 +57,7 @@ export function InputDemo3Example() {
   return (
     <Space vertical>
       <Input
-        icon="search"
+        icon={SearchIcon}
         clearable
         bind:value={query}
         placeholder={t('搜索项目', 'Search projects')}
@@ -238,10 +238,10 @@ export function CheckboxDemo2Example() {
   return (
     <Space>
       <Checkbox card defaultValue>
-        <Icon name="mail" /> {t('邮件', 'Mail')}
+        <MailIcon /> {t('邮件', 'Mail')}
       </Checkbox>
       <Checkbox card>
-        <Icon name="bell" /> {t('推送', 'Push')}
+        <BellIcon /> {t('推送', 'Push')}
       </Checkbox>
     </Space>
   )
@@ -325,7 +325,7 @@ export function SwitchDemo2Example() {
         label={t('声音', 'Audio')}
         defaultValue
       />
-      <Switch icon="check">{t('自动更新', 'Auto update')}</Switch>
+      <Switch icon={CheckIcon}>{t('自动更新', 'Auto update')}</Switch>
     </Space>
   )
 }
@@ -377,7 +377,7 @@ export function FormDemo1Example() {
         name="email"
         type="email"
         required
-        icon="mail"
+        icon={MailIcon}
         placeholder={t('邮箱', 'Email')}
         onUpdateValue={() => (ready = false)}
       />
@@ -996,7 +996,7 @@ export function TransferFilterExample() {
         clearable
         placeholder={t('筛选可选组件', 'Filter available components')}
         bind:value={query}
-        icon="search"
+        icon={SearchIcon}
       />
       <Transfer
         bind:value={selected}
@@ -1065,7 +1065,7 @@ export function TagInputPresetsExample() {
         {all.map((item) => (
           <Button
             size="sm"
-            icon="plus"
+            icon={PlusIcon}
             variant="soft"
             disabled={selected.includes(item)}
             onClick={() => (selected = [...selected, item])}

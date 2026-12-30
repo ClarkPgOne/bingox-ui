@@ -20,15 +20,18 @@ import {
   Select,
   Checkbox,
 } from '../../ui'
+import PlusIcon from '@bingox/ui/icons/plus'
 
 export function ExpenseBlockExample() {
   let nextId = 2
+  let invalid: Record<number, boolean> = {}
   let items = [
-    { id: 1, name: t('高铁', 'Train'), amount: 320 },
-    { id: 2, name: t('住宿', 'Hotel'), amount: 480 },
+    { id: 1, name: t('高铁', 'Train'), cents: 32000 },
+    { id: 2, name: t('住宿', 'Hotel'), cents: 48000 },
   ]
   let sent = false
-  const total = () => items.reduce((sum, r) => sum + r.amount, 0)
+  const valid = () => !items.some((r) => invalid[r.id])
+  const total = () => items.reduce((sum, r) => sum + r.cents, 0) / 100
   return (
     <div style={{ display: 'grid', gap: '16px', minWidth: '0' }}>
       <For each={items} by={(item) => item.id}>
@@ -54,13 +57,19 @@ export function ExpenseBlockExample() {
             <Space>
               <InputNumber
                 label={t('金额', 'Amount') + (index() + 1)}
-                min={1}
+                min={0.01}
                 max={50000}
+                step={0.01}
                 suffix="¥"
                 disabled={sent}
-                value={read().amount}
+                value={read().cents / 100}
+                onDraftChange={({ state }) =>
+                  (invalid = { ...invalid, [read().id]: state !== 'valid' })
+                }
                 onUpdateValue={(amount) =>
-                  (items = items.map((x, j) => (index() === j ? { ...x, amount } : x)))
+                  (items = items.map((x, j) =>
+                    index() === j ? { ...x, cents: Math.round(amount * 100) } : x,
+                  ))
                 }
               />
               <Button
@@ -83,18 +92,32 @@ export function ExpenseBlockExample() {
           gap: '12px',
         }}
       >
-        <Statistic title={t('报销总额', 'Claim total')} value={total()} prefix="¥" />
+        {valid() ? (
+          <Statistic
+            title={t('报销总额', 'Claim total')}
+            value={total()}
+            precision={2}
+            prefix="¥"
+          />
+        ) : (
+          <Message tone="warning">
+            {t(
+              '请检查报销金额，最多保留两位小数',
+              'Check amounts and use up to two decimal places',
+            )}
+          </Message>
+        )}
         <Space>
           <Button
-            icon="plus"
+            icon={PlusIcon}
             variant="default"
             disabled={sent || items.length >= 6}
-            onClick={() => (items = [...items, { id: ++nextId, name: '', amount: 1 }])}
+            onClick={() => (items = [...items, { id: ++nextId, name: '', cents: 100 }])}
           >
             {t('添加明细', 'Add item')}
           </Button>
           <Button
-            disabled={items.some((r) => !r.name.trim() || !r.amount)}
+            disabled={!valid() || items.some((r) => !r.name.trim() || !r.cents)}
             onClick={() => (sent = !sent)}
           >
             {sent ? t('继续编辑', 'Edit claim') : t('确认报销', 'Confirm claim')}
@@ -249,6 +272,7 @@ export function SurveyBlockExample() {
   )
 }
 export function QuoteBlockExample() {
+  let valid = true
   let plan = '800',
     days = 4,
     extra = true
@@ -266,19 +290,33 @@ export function QuoteBlockExample() {
           />
         </Field>
         <Field label={t('工作日', 'Days')}>
-          <InputNumber min={1} max={60} bind:value={days} />
+          <InputNumber
+            precision={0}
+            min={1}
+            max={60}
+            bind:value={days}
+            onDraftChange={({ state }) => (valid = state === 'valid')}
+          />
         </Field>
         <Checkbox bind:value={extra}>{t('附加交付文档', 'Handoff docs')} + ¥500</Checkbox>
       </div>
       <Card variant="flat">
         <div style={{ display: 'grid', gap: '16px', minWidth: '0' }}>
-          <Tag>{t('估算', 'Estimate')}</Tag>
-          <strong>{'¥' + plan + ' × ' + days + (extra ? ' + ¥500' : '')}</strong>
-          <Statistic
-            title={t('含税报价', 'Total incl. tax')}
-            value={Number(plan) * days + (extra ? 500 : 0)}
-            prefix="¥"
-          />
+          {valid ? (
+            <>
+              <Tag>{t('估算', 'Estimate')}</Tag>
+              <strong>{'¥' + plan + ' × ' + days + (extra ? ' + ¥500' : '')}</strong>
+              <Statistic
+                title={t('含税报价', 'Total incl. tax')}
+                value={Number(plan) * days + (extra ? 500 : 0)}
+                prefix="¥"
+              />
+            </>
+          ) : (
+            <span role="status">
+              {t('请输入 1 到 60 之间的整数天数', 'Enter 1 to 60 whole days')}
+            </span>
+          )}
         </div>
       </Card>
     </Grid>

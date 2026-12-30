@@ -12,8 +12,8 @@
     "name": "Icon",
     "zh": "图标",
     "category": "basic",
-    "desc": "用同一套线性图标表达操作和状态。",
-    "en": "Use a consistent set of line icons for actions and states.",
+    "desc": "在 30 个分类中搜索 1,054 个图标，可单独浏览本次新增的 500 个。固定图标按需引入，动态切换时使用 Icon 的 name 属性。",
+    "en": "Search 1,054 icons in 30 categories or browse the 500 latest additions. Import fixed icons directly or use the name prop on Icon to switch at runtime.",
     "a11y": "装饰图标默认对读屏隐藏，独立传达含义时传入 label。",
     "keyboard": "Decorative icons are hidden from screen readers. Provide a label for meaningful icons."
   },

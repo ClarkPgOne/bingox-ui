@@ -91,6 +91,73 @@ export async function testInteractions(page) {
       }
 
       {
+        const current = signal(1)
+        const changes = []
+        await render(() =>
+          kit.Table({
+            caption: 'Orders',
+            columns: [{ key: 'title', title: 'Title', sortable: true }],
+            dataSource: [{ title: 'First' }, { title: 'Second' }],
+            pageSize: 1,
+            get page() {
+              return current.value
+            },
+            onUpdatePage: (next) => changes.push(next),
+          }),
+        )
+        all('button')
+          .find((b) => b.textContent.trim() === '2')
+          .click()
+        await tick()
+        check(
+          'Table refused page',
+          [changes, selected(), find('tbody').textContent.trim()],
+          [[2], ['1'], 'First'],
+        )
+        current.value = 2
+        await tick()
+        check(
+          'Table applies external page without notifying',
+          [changes, selected(), find('tbody').textContent.trim()],
+          [[2], ['2'], 'Second'],
+        )
+        find('thead button').click()
+        await tick()
+        check('Table sort requests first page once', [changes, selected()], [[2, 1], ['2']])
+      }
+      {
+        const highlight = signal(0)
+        const changes = []
+        await render(() =>
+          kit.Chart({
+            label: 'Channels',
+            data: [
+              { label: 'A', value: 5 },
+              { label: 'B', value: 9 },
+            ],
+            get activeIndex() {
+              return highlight.value
+            },
+            onSelect: (point, i) => changes.push([point.label, i]),
+          }),
+        )
+        find('svg g:last-of-type').dispatchEvent(new Event('pointerenter'))
+        all('button')[1].click()
+        await tick()
+        check(
+          'Chart ignores hover and refused selection when controlled',
+          [changes, find('[aria-pressed=true]').textContent.trim()],
+          [[['B', 1]], 'A'],
+        )
+        highlight.value = 1
+        await tick()
+        check(
+          'Chart reflects external selection without notifying',
+          [changes, find('[aria-pressed=true]').textContent.trim()],
+          [[['B', 1]], 'B'],
+        )
+      }
+      {
         const changes = []
         await render(() =>
           kit.Menu({

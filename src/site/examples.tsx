@@ -12,7 +12,6 @@ import {
   Flex,
   Form,
   Grid,
-  Icon,
   Input,
   Layout,
   Loading,
@@ -30,13 +29,25 @@ import {
   Tree,
   Typography,
 } from '../ui'
+import {
+  BellIcon,
+  HomeIcon,
+  MailIcon,
+  PinIcon,
+  PlusIcon,
+  SearchIcon,
+  SettingsIcon,
+  ShoppingCartIcon,
+  StarIcon,
+  UserIcon,
+} from '@bingox/ui/icons'
 import { t } from './state'
 
 export function ButtonExample() {
   let count = 0
   return (
     <Space gap={12}>
-      <Button icon="plus" onClick={() => count++}>
+      <Button icon={PlusIcon} onClick={() => count++}>
         {t('添加', 'Add')} {count}
       </Button>
       <Button variant="default" onClick={() => (count = 0)}>
@@ -50,11 +61,11 @@ export function ButtonExample() {
 export function IconExample() {
   return (
     <Space gap={20}>
-      <Icon name="home" size={24} />
-      <Icon name="star" size={24} />
-      <Icon name="heart" size={24} />
-      <Icon name="bell" size={24} />
-      <Icon name="settings" size={24} />
+      <HomeIcon size={24} />
+      <StarIcon size={24} />
+      <ShoppingCartIcon size={24} />
+      <BellIcon size={24} />
+      <SettingsIcon size={24} />
     </Space>
   )
 }
@@ -122,7 +133,7 @@ export function InputExample() {
   return (
     <Space vertical>
       <Input
-        icon="user"
+        icon={UserIcon}
         label={t('姓名', 'Name')}
         placeholder={t('输入姓名', 'Your name')}
         bind:value={text}
@@ -150,7 +161,7 @@ export function SelectExample() {
           <Typography variant="code">{city}</Typography>
         </output>
       </Flex>
-      <Select label={t('城市', 'City')} icon="pin" options={options} bind:value={city} />
+      <Select label={t('城市', 'City')} icon={PinIcon} options={options} bind:value={city} />
     </div>
   )
 }
@@ -268,10 +279,10 @@ export function BadgeExample() {
   return (
     <Space gap={32}>
       <Badge count={5}>
-        <Icon name="bell" size={26} />
+        <BellIcon size={26} />
       </Badge>
       <Badge count={108}>
-        <Icon name="mail" size={26} />
+        <MailIcon size={26} />
       </Badge>
       <Badge label={t('未读', 'Unread')}>
         <Avatar name="BX" size={36} />
@@ -406,7 +417,7 @@ export function SelectSearchExample() {
       <Select
         searchable
         clearable
-        icon="search"
+        icon={SearchIcon}
         options={options}
         bind:value={city}
         label={t('搜索城市', 'Search cities')}
@@ -468,7 +479,7 @@ export function SelectRemoteExample() {
     <div style={{ width: 'min(304px,100%)' }}>
       <Select
         clearable
-        icon="search"
+        icon={SearchIcon}
         label={t('搜索项目', 'Search projects')}
         placeholder={t('搜索项目', 'Search projects')}
         loadOptions={load}

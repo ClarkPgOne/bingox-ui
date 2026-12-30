@@ -19,6 +19,7 @@ import {
   Typography,
   VirtualList,
 } from '../../ui'
+import { CheckIcon, CloseIcon, DownIcon, FolderIcon, PlusIcon, SearchIcon } from '@bingox/ui/icons'
 import { t } from '../state'
 
 export function VirtualListFilterExample() {
@@ -35,7 +36,7 @@ export function VirtualListFilterExample() {
       }}
     >
       <Input
-        icon="search"
+        icon={SearchIcon}
         clearable
         placeholder={t('搜索编号', 'Find an ID')}
         onUpdateValue={(v) => {
@@ -193,7 +194,7 @@ export function VirtualListCenterExample() {
       <Button
         variant="default"
         size="sm"
-        icon="down"
+        icon={DownIcon}
         onClick={() => {
           hit = hit === 948 ? 48 : hit + 100
         }}
@@ -336,7 +337,7 @@ export function MasonryAddExample() {
       <Space>
         <Button
           size="sm"
-          icon="plus"
+          icon={PlusIcon}
           disabled={ids.length >= 16}
           onClick={() => {
             ids = [...ids, next++]
@@ -364,7 +365,7 @@ export function MasonryAddExample() {
           >
             <strong>#{id}</strong>
             <Button
-              icon="close"
+              icon={CloseIcon}
               variant="text"
               size="sm"
               label={t('移除', 'Remove')}
@@ -593,7 +594,7 @@ export function ConfigProviderRadiusExample() {
         <Flex>
           <Input bind:value={name} label={t('名称', 'Name')} />
           <Button
-            icon="check"
+            icon={CheckIcon}
             label={t('保存', 'Save')}
             disabled={!name.trim() || saved === name}
             onClick={() => {
@@ -665,7 +666,7 @@ export function ConfigProviderDirectionExample() {
       <ConfigProvider direction={rtl ? 'rtl' : 'ltr'}>
         <Flex wrap>
           <Button
-            icon="plus"
+            icon={PlusIcon}
             onClick={() => {
               files++
               visible = true
@@ -675,7 +676,7 @@ export function ConfigProviderDirectionExample() {
           </Button>
           <Button
             variant="default"
-            icon="folder"
+            icon={FolderIcon}
             onClick={() => {
               visible = !visible
             }}

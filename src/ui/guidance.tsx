@@ -1,5 +1,5 @@
+import CloseIcon from '@bingox/ui/icons/close'
 import { derived, effect, onCleanup, type Child } from 'bingox'
-import { Icon } from './icon'
 import { attachMenu } from './popup'
 import { useConfig } from './config'
 
@@ -283,7 +283,7 @@ export function Tour(p: {
         <header>
           <strong>{active?.title}</strong>
           <button type="button" aria-label={zh ? '关闭' : 'Close'} onClick={() => end()}>
-            <Icon name="close" size={16} />
+            <CloseIcon size={16} />
           </button>
         </header>
         {active?.cover != null && <aside>{active.cover}</aside>}

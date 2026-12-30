@@ -23,6 +23,7 @@ import {
   Tabs,
   Menu,
 } from '../../ui'
+import { BoxIcon, SettingsIcon, TableIcon, UploadIcon } from '@bingox/ui/icons'
 import { t } from '../state'
 export function TableRecordColumnsExample() {
   let rows = [
@@ -217,7 +218,7 @@ export function ButtonDelayedSpinnerExample() {
   return (
     <Button
       loading={busy}
-      loadingIcon="upload"
+      loadingIcon={UploadIcon}
       loadingDelay={300}
       onClick={() => {
         busy = true
@@ -401,8 +402,8 @@ export function UploadPasteAndValidateExample() {
         maxCount={3}
         accept="image/*"
         label={t('选择或粘贴图片', 'Choose or paste images')}
-        beforeUpload={(f) => f.size < 2097152 && f.type.startsWith('image/')}
-        onFiles={() => {}}
+        beforeUpload={(f) => f.size < 2097152}
+        onFiles={() => (error = '')}
         onReject={(f) => (error = f.name + t(' 未通过检查', ' rejected'))}
       />
       <output>{error}</output>
@@ -560,7 +561,7 @@ export function MenuCollapsedMenuExample() {
       <Switch bind:value={small}>{t('收起菜单', 'Collapse')}</Switch>
       <Menu
         collapsed={small}
-        icons={['box', 'table', 'settings']}
+        icons={[BoxIcon, TableIcon, SettingsIcon]}
         items={['Core', 'UI', 'Settings']}
       />
     </Space>

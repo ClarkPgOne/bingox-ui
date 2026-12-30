@@ -1,10 +1,10 @@
 import { derived, nextTick } from 'bingox'
-import { Icon } from '../ui'
+import { ArrowIcon, DownIcon, GridIcon, ListIcon, SettingsIcon, UpIcon } from '@bingox/ui/icons'
 import * as demos from '../../generated/basics'
 import { Assembly } from './assembly'
 import { previews, captions } from './previews'
 import './previews/overview.css'
-import { components, groups, label, saved, save, t, url, type Entry } from './state'
+import { components, groups, label, saved, save, t, url, type Entry, pageUrl } from './state'
 
 const demoCount = components.reduce((sum, item) => sum + 1 + item.variants.length, 0)
 
@@ -89,7 +89,7 @@ function Tile(p: { entry: Entry }) {
         <small>
           {count}
           {t(' 个示例', ' examples')}
-          <Icon name="arrow" size={15} />
+          <ArrowIcon size={15} />
         </small>
         <p id={id + '-hint'}>{t(...(captions[entry.name] ?? [entry.desc, entry.en]))}</p>
       </a>
@@ -101,7 +101,7 @@ function Tile(p: { entry: Entry }) {
         onClick={() => (expanded = !expanded)}
       >
         {expanded ? t('收起', 'Hide') : t('预览', 'Preview')}
-        <Icon name={expanded ? 'up' : 'down'} size={14} />
+        {expanded ? <UpIcon size={14} /> : <DownIcon size={14} />}
       </button>
       <div class={'mini mini-' + entry.name} id={id}>
         <div>{Demo ? <Demo /> : <Example name={entry.name} />}</div>
@@ -149,12 +149,12 @@ export function Overview() {
             </span>
           </p>
           <div class="hero-actions">
-            <a class="bx-btn bx-btn-primary" href="#/guide">
+            <a class="bx-btn bx-btn-primary" href={pageUrl('guide')}>
               {t('快速开始', 'Get started')}
-              <Icon name="arrow" size={16} />
+              <ArrowIcon size={16} />
             </a>
-            <a class="bx-btn bx-btn-default" href="#/theme">
-              <Icon name="settings" size={16} />
+            <a class="bx-btn bx-btn-default" href={pageUrl('theme')}>
+              <SettingsIcon size={16} />
               {t('定制主题', 'Themes')}
             </a>
           </div>
@@ -188,7 +188,7 @@ export function Overview() {
             aria-pressed={!list}
             onClick={() => view(false)}
           >
-            <Icon name="grid" size={16} />
+            <GridIcon size={16} />
           </button>
           <button
             title={t('列表视图', 'List view')}
@@ -196,7 +196,7 @@ export function Overview() {
             aria-pressed={list}
             onClick={() => view(true)}
           >
-            <Icon name="list" size={17} />
+            <ListIcon size={17} />
           </button>
         </div>
       </div>

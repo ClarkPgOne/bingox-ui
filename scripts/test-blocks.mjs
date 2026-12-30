@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { testBlockActions } from './test-block-actions.mjs'
 import { snippet } from '../src/site/snippet.ts'
+import { paths } from '../lib/icon-paths.js'
+import { iconComponentName } from '../src/site/icon-import.ts'
 
 const { groups } = JSON.parse(readFileSync('dist/blocks.json', 'utf8'))
 const sources = JSON.parse(readFileSync('generated/blocks.json', 'utf8'))
@@ -31,7 +34,7 @@ export async function testBlocks(page, visit) {
   await search.fill('购物车')
   await section('cart').locator('h2 a').click()
   await section('cart').locator('.block-notes').waitFor()
-  assert.ok(page.url().endsWith('#/blocks/cart'))
+  assert.ok(page.url().endsWith('/blocks/cart/'))
   const qty = demo('cart').locator('input[type=number]').first()
   await qty.fill('')
   await qty.pressSequentially('10')
@@ -50,6 +53,24 @@ export async function testBlocks(page, visit) {
   const description = expense.locator('input[type=text]').last()
   await description.pressSequentially('taxi')
   assert.equal(await description.inputValue(), 'taxi')
+  const amount = expense.locator('input[type=number]').last()
+  await amount.fill('')
+  await amount.pressSequentially('34.25')
+  await amount.press('Tab')
+  assert.equal(await amount.inputValue(), '34.25')
+  assert.match(await expense.locator('.bx-stat').innerText(), /834\.25/)
+
+  await open('members')
+  const members = demo('members')
+  await members.getByText('添加一行', { exact: true }).click()
+  const address = members.locator('input[name="members[]"]').last()
+  await address.pressSequentially('test@example.com')
+  assert.equal(await address.inputValue(), 'test@example.com')
+  await members.getByText('预览邀请', { exact: true }).click()
+  await address.selectText()
+  await page.keyboard.type('edited@example.com')
+  assert.equal(await address.inputValue(), 'edited@example.com')
+  assert.equal(await members.getByText(/alex@example.com, test@example.com/).count(), 0)
   await open('comments')
   const comments = demo('comments')
   await comments.getByText('回复', { exact: true }).click()
@@ -87,6 +108,29 @@ export async function testBlocks(page, visit) {
           group.items.map((b) => [b.slug, b[lang], true, true]),
         )
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+        // The visible source, import notes and preview share the same block data.
+        for (const item of group.items.filter((b) => b.icons.length)) {
+          const block = section(item.slug)
+          const show = block.locator('.block-actions button').first()
+          await show.evaluate((button) => button.click())
+          const source = snippet(sources[item.name + 'Block'], lang)
+          assert.equal(await block.locator('.code pre').textContent(), source)
+          const names = item.icons.map(iconComponentName)
+          const note = await block.locator('.block-notes code').textContent()
+          assert.equal(note, names.join(', '))
+          for (const name of names) assert.ok(source.includes(name), name)
+          await show.evaluate((button) => button.click())
+        }
+        if (group.items.some((b) => b.slug === 'articles')) {
+          const article = demo('articles')
+          const glyph = (name) => article.locator('svg path[d="' + paths[name] + '"]').first()
+          await glyph('search').waitFor()
+          await glyph('star').waitFor()
+          await glyph('down').locator('xpath=ancestor::button').click()
+          await glyph('up').waitFor()
+          await section('articles').locator('.block-actions button').last().click()
+        }
+        if (lang === 'zh') await testBlockActions(page, group)
       }
       await open('kanban')
       const board = section('kanban')

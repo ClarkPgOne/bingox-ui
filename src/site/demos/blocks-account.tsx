@@ -11,6 +11,7 @@ import {
   Space,
   PinInput,
 } from '../../ui'
+import MailIcon from '@bingox/ui/icons/mail'
 
 export function RegisterBlockExample() {
   let name = '',
@@ -69,7 +70,7 @@ export function RecoveryBlockExample() {
                 type="email"
                 name="email"
                 required
-                icon="mail"
+                icon={MailIcon}
                 bind:value={email}
                 placeholder="alex@example.com"
               />

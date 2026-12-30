@@ -29,6 +29,19 @@ import {
   Tooltip,
   Typography,
 } from '../../ui'
+import {
+  BookIcon,
+  BoxIcon,
+  DownloadIcon,
+  EditIcon,
+  ExpandIcon,
+  FolderIcon,
+  MenuIcon,
+  PlusIcon,
+  ResetIcon,
+  SearchIcon,
+  SettingsIcon,
+} from '@bingox/ui/icons'
 import { t } from '../state'
 
 export function DialogDemo1Example() {
@@ -70,7 +83,7 @@ export function DialogDemo2Example() {
   let name = 'BingoX'
   return (
     <Space>
-      <Button onClick={() => (open = true)} variant="outline" icon="edit">
+      <Button onClick={() => (open = true)} variant="outline" icon={EditIcon}>
         {t('改名', 'Rename')}
       </Button>
       <output>{name}</output>
@@ -93,7 +106,7 @@ export function DialogDemo3Example() {
   let open = false
   return (
     <div>
-      <Button variant="soft" icon="expand" onClick={() => (open = true)}>
+      <Button variant="soft" icon={ExpandIcon} onClick={() => (open = true)}>
         {t('查看详情', 'Details')}
       </Button>
       <Dialog title={t('最近访问', 'Recents')} bind:open={open} size="lg">
@@ -116,7 +129,7 @@ export function DrawerDemo1Example() {
   let current = 'UI'
   return (
     <div>
-      <Button icon="menu" onClick={() => (open = true)}>
+      <Button icon={MenuIcon} onClick={() => (open = true)}>
         {current}
       </Button>
       <Drawer title={t('切换工作区', 'Workspace')} placement="left" size="sm" bind:open={open}>
@@ -138,7 +151,7 @@ export function DrawerDemo2Example() {
   let format = 'SVG'
   return (
     <div>
-      <Button icon="download" onClick={() => (open = true)}>
+      <Button icon={DownloadIcon} onClick={() => (open = true)}>
         {format}
       </Button>
       <Drawer placement="bottom" title={t('导出格式', 'Export format')} bind:open={open}>
@@ -165,7 +178,7 @@ export function DrawerDemo3Example() {
   let filters = ['UI']
   return (
     <div>
-      <Button variant="outline" icon="settings" onClick={() => (open = true)}>
+      <Button variant="outline" icon={SettingsIcon} onClick={() => (open = true)}>
         {t('筛选', 'Filter')} ({filters.length})
       </Button>
       <Drawer title={t('项目', 'Projects')} bind:open={open}>
@@ -263,7 +276,7 @@ export function LoadingDemo2Example() {
   }
   return (
     <Space vertical>
-      <Button variant="default" onClick={reload} disabled={busy} icon="reset">
+      <Button variant="default" onClick={reload} disabled={busy} icon={ResetIcon}>
         {t('刷新', 'Refresh')}
       </Button>
       {busy ? (
@@ -420,7 +433,7 @@ export function ResultDemo3Example() {
   return (
     <Result
       tone="info"
-      icon="book"
+      icon={BookIcon}
       title={t('项目已创建', 'Project created')}
       detail={t('可继续配置主题', 'Continue to theme settings')}
     >
@@ -486,7 +499,7 @@ export function EmptyExample() {
 export function EmptyDemo2Example() {
   return (
     <Empty
-      icon="search"
+      icon={SearchIcon}
       title={t('没有匹配的内容', 'No matches')}
       detail={t('试试其他关键词', 'Try another keyword')}
     />
@@ -498,8 +511,8 @@ export function EmptyDemo3Example() {
   return created ? (
     <Tag>New Project</Tag>
   ) : (
-    <Empty icon="folder" title={t('暂无项目', 'No projects')}>
-      <Button icon="plus" onClick={() => (created = true)}>
+    <Empty icon={FolderIcon} title={t('暂无项目', 'No projects')}>
+      <Button icon={PlusIcon} onClick={() => (created = true)}>
         {t('创建项目', 'Create project')}
       </Button>
     </Empty>
@@ -568,7 +581,7 @@ export function DrawerCartExample() {
   let qty = 2
   return (
     <div>
-      <Button icon="box" onClick={() => (open = true)}>
+      <Button icon={BoxIcon} onClick={() => (open = true)}>
         {t('购物车', 'Cart')} ({qty})
       </Button>
       <Drawer placement="right" title={t('购物车', 'Cart')} bind:open={open}>

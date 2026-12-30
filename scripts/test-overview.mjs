@@ -4,7 +4,7 @@ export async function testOverview(page, components) {
   const find = (s) => page.locator(s)
   const click = (s) => find(s).first().click()
   const key = (key) => page.keyboard.press(key)
-  const checkCards = async () => {
+  const checkCards = async (prefix = '') => {
     const cards = await find('.tile').evaluateAll((nodes) =>
       nodes.map((tile) => {
         const demo = tile.querySelector('.mini')
@@ -13,7 +13,7 @@ export async function testOverview(page, components) {
         const preview = demo.firstElementChild.getBoundingClientRect()
         return [
           demo.id.slice(8),
-          link.hash,
+          link.pathname,
           parseInt(link.querySelector('small').textContent),
           !!link.querySelector('p').textContent.trim(),
           demo.firstElementChild.childElementCount > 0,
@@ -31,7 +31,7 @@ export async function testOverview(page, components) {
     for (const item of components)
       assert.deepEqual(
         map.get(item.name),
-        ['#/components/' + item.name.toLowerCase(), item.variants.length + 1, true, true, true],
+        [prefix + '/components/' + item.name.toLowerCase() + '/', item.variants.length + 1, true, true, true],
         item.name,
       )
   }
@@ -130,7 +130,7 @@ export async function testOverview(page, components) {
   await click('.views button:first-child')
   await click('.tools [aria-label="切换到英文"]')
   await page.waitForSelector('html[lang="en"]')
-  await checkCards()
+  await checkCards('/en')
   assert.match(await find('.tile:has(.mini-Grid) p').innerText(), /six items/)
   await click('.tools [aria-label="Switch to Chinese"]')
   await page.setViewportSize({ width: 1366, height: 900 })

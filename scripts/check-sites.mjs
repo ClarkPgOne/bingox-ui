@@ -13,11 +13,17 @@ const version = json('package.json').version
 const siteVersion = version.includes('-') ? '0.5.1' : version
 const archive = (v) => 'bingox-ui-' + v + '.tgz'
 const catalogs = ['components.json', 'blocks.json']
+const lockfile = json('package-lock.json')
+assert.equal(lockfile.version, version, 'Stale UI lockfile')
+assert.equal(lockfile.packages[''].version, version, 'Stale UI lockfile entry')
+for (const file of [archive(version), ...catalogs])
+  assert.ok(existsSync('public/' + file), 'Missing public/' + file + '. Run npm run build first.')
+for (const file of catalogs)
+  assert.equal(json('public/' + file).version, version, 'Stale public/' + file)
 const current = Object.fromEntries(
   [archive(version), ...catalogs].map((file) => [file, integrity('public/' + file)]),
 )
 if (releases[version]) assert.deepEqual(current, releases[version], 'Rebuild under a new version')
-assert.equal(json('public/components.json').version, version)
 
 function check(folder, expected, hasCatalog = false, local = false) {
   const hashes = expected === version ? current : releases[expected]
@@ -65,6 +71,23 @@ for (const [site, folder, expected] of [
       'lib/components.json',
       'lib/style.css',
       'lib/model.d.ts',
+      ...(expected === version
+        ? [
+            'lib/icon-paths.js',
+            'lib/icon-chunks.js',
+            ...readdirSync('lib/icon-chunks').map((file) => 'lib/icon-chunks/' + file),
+            'lib/components/Button.js',
+            'lib/components/Input.js',
+            'lib/icon-catalog.js',
+            'lib/icon-shape.js',
+            'lib/icons.js',
+            'lib/icons.d.ts',
+            'lib/icons/shoppingCart.js',
+            'lib/icons/shoppingCart.d.ts',
+            'lib/vite.js',
+            'lib/vite.d.ts',
+          ]
+        : []),
     ]) {
       const contents = execFileSync('tar', ['-xOf', dir + file, 'package/' + path], {
         maxBuffer: 8 * 1024 * 1024,

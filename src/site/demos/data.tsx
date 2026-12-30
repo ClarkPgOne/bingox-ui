@@ -13,7 +13,6 @@ import {
   Countdown,
   Descriptions,
   FileCard,
-  Icon,
   Image,
   Input,
   List,
@@ -27,6 +26,17 @@ import {
   Tree,
   Typography,
 } from '../../ui'
+import {
+  BookIcon,
+  CheckIcon,
+  ClockIcon,
+  CodeIcon,
+  FileIcon,
+  MailIcon,
+  MinusIcon,
+  PlusIcon,
+  SearchIcon,
+} from '@bingox/ui/icons'
 import { t } from '../state'
 
 export function TableDemo1Example() {
@@ -72,7 +82,7 @@ export function TableDemo2Example() {
   return (
     <div style={{ display: 'grid', gap: '12px', width: '100%' }}>
       <Input
-        icon="search"
+        icon={SearchIcon}
         clearable
         placeholder={t('按组件筛选', 'Filter components')}
         bind:value={query}
@@ -312,15 +322,15 @@ export function TagDemo5Example() {
   return (
     <Space>
       <Tag tone="success">
-        <Icon name="check" size={14} />
+        <CheckIcon size={14} />
         {t('通过', 'Passed')}
       </Tag>
       <Tag variant="outline">
-        <Icon name="code" size={14} />
+        <CodeIcon size={14} />
         BingoX
       </Tag>
       <Tag tone="neutral">
-        <Icon name="clock" size={14} />
+        <ClockIcon size={14} />
         30 min
       </Tag>
     </Space>
@@ -368,15 +378,15 @@ export function BadgeDemo1Example() {
     <Space gap={24}>
       <Button
         variant="default"
-        icon="minus"
+        icon={MinusIcon}
         label={t('减少', 'Decrease')}
         disabled={!count}
         onClick={() => count--}
       />
       <Badge count={count} max={9}>
-        <Icon name="mail" size={26} />
+        <MailIcon size={26} />
       </Badge>
-      <Button icon="plus" label={t('增加', 'Increase')} onClick={() => count++} />
+      <Button icon={PlusIcon} label={t('增加', 'Increase')} onClick={() => count++} />
     </Space>
   )
 }
@@ -419,7 +429,7 @@ export function TreeDemo2Example() {
     <Space vertical>
       <Input
         clearable
-        icon="search"
+        icon={SearchIcon}
         placeholder={t('搜索文件', 'Search files')}
         bind:value={query}
       />
@@ -517,8 +527,8 @@ export function TimelineDemo3Example() {
   return (
     <Timeline
       items={[
-        { icon: 'file', title: t('提交文档', 'Document'), detail: 'README.md' },
-        { title: t('等待确认', 'Pending'), tone: 'warning', icon: 'clock' },
+        { icon: FileIcon, title: t('提交文档', 'Document'), detail: 'README.md' },
+        { title: t('等待确认', 'Pending'), tone: 'warning', icon: ClockIcon },
       ]}
     />
   )
@@ -665,8 +675,8 @@ export function ListExample() {
     <List
       compact
       items={[
-        { title: 'main.tsx', icon: 'file' },
-        { title: 'style.css', icon: 'file' },
+        { title: 'main.tsx', icon: FileIcon },
+        { title: 'style.css', icon: FileIcon },
       ]}
     />
   )
@@ -796,7 +806,7 @@ export function FileCardDemo2Example() {
 }
 
 export function FileCardDemo3Example() {
-  return <FileCard name="hello.txt" bytes={6} href="data:text/plain,BingoX" icon="book" />
+  return <FileCard name="hello.txt" bytes={6} href="data:text/plain,BingoX" icon={BookIcon} />
 }
 
 export function TableEditExample() {

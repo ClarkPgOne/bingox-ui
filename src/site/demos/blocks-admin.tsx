@@ -19,6 +19,7 @@ import {
   Drawer,
   Descriptions,
 } from '../../ui'
+import { PlusIcon, SearchIcon } from '@bingox/ui/icons'
 
 export function WorkspaceBlockExample() {
   const teams = ['Studio', 'BingoX UI']
@@ -118,11 +119,11 @@ export function CustomersBlockExample() {
         <Input
           label={t('查找客户', 'Find customer')}
           placeholder={t('姓名或公司', 'Name or company')}
-          icon="search"
+          icon={SearchIcon}
           clearable
           bind:value={search}
         />
-        <Button icon="plus" onClick={() => edit(0)}>
+        <Button icon={PlusIcon} onClick={() => edit(0)}>
           {t('新增客户', 'Add customer')}
         </Button>
       </div>

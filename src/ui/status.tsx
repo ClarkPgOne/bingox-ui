@@ -1,7 +1,13 @@
 import { useText } from './config'
 import { effect, nextTick, type Child } from 'bingox'
 import { attachMenu } from './popup'
-import { Icon, type IconName } from './icon'
+import type { IconSource } from './icon'
+import InfoIcon from '@bingox/ui/icons/info'
+import SuccessIcon from '@bingox/ui/icons/success'
+import WarningIcon from '@bingox/ui/icons/warning'
+import CloseIcon from '@bingox/ui/icons/close'
+import EmptyIcon from '@bingox/ui/icons/empty'
+import { IconSlot } from './icon-slot'
 import { Button } from './basic'
 import type { Tone } from './data'
 
@@ -12,7 +18,7 @@ type Trigger = {
   align?: 'start' | 'center' | 'end'
   offset?: number
   width?: number
-  icon?: IconName
+  icon?: IconSource
 }
 let balloonSeq = 0
 function Balloon(
@@ -82,7 +88,7 @@ function Balloon(
           else show()
         }}
       >
-        {p.icon && <Icon name={p.icon} size={16} />}
+        {p.icon && <IconSlot source={p.icon} size={16} />}
         {p.label}
       </button>
       {open && (
@@ -139,7 +145,7 @@ function Balloon(
                 aria-label={local('关闭', 'Close')}
                 onClick={close}
               >
-                <Icon name="close" size={15} />
+                <CloseIcon size={15} />
               </button>
             )
           )}
@@ -206,8 +212,8 @@ export function Popconfirm(
     />
   )
 }
-const toneIcon = (tone: Tone): IconName =>
-  tone === 'success' ? 'success' : tone === 'warning' || tone === 'danger' ? 'warning' : 'info'
+const toneIcon = (tone: Tone) =>
+  tone === 'success' ? SuccessIcon : tone === 'warning' || tone === 'danger' ? WarningIcon : InfoIcon
 export function Alert(p: {
   title: string
   tone?: Tone
@@ -215,7 +221,7 @@ export function Alert(p: {
   onClose?: () => void
   variant?: 'soft' | 'outline' | 'plain'
   banner?: boolean
-  icon?: IconName
+  icon?: IconSource
 }) {
   const local = useText()
   return (
@@ -225,14 +231,14 @@ export function Alert(p: {
       data-variant={p.variant}
       data-banner={p.banner ? '' : undefined}
     >
-      <Icon name={p.icon ?? toneIcon(p.tone ?? 'info')} size={18} />
+      <IconSlot source={p.icon ?? toneIcon(p.tone ?? 'info')} size={18} />
       <div>
         <strong>{p.title}</strong>
         {p.children}
       </div>
       {p.onClose && (
         <button type="button" aria-label={local('关闭', 'Close')} onClick={p.onClose}>
-          <Icon name="close" size={16} />
+          <CloseIcon size={16} />
         </button>
       )}
     </div>
@@ -242,12 +248,12 @@ export function Result(p: {
   title: string
   detail?: string
   tone?: Tone
-  icon?: IconName
+  icon?: IconSource
   children?: Child
 }) {
   return (
     <div role="status" class={'bx-result bx-tone-' + (p.tone ?? 'success')}>
-      <Icon name={p.icon ?? toneIcon(p.tone ?? 'success')} size={32} />
+      <IconSlot source={p.icon ?? toneIcon(p.tone ?? 'success')} size={32} />
       <strong>{p.title}</strong>
       {p.detail && <span>{p.detail}</span>}
       {p.children}
@@ -332,11 +338,11 @@ export function Skeleton(p: {
     </div>
   )
 }
-export function Empty(p: { title?: string; detail?: string; icon?: IconName; children?: Child }) {
+export function Empty(p: { title?: string; detail?: string; icon?: IconSource; children?: Child }) {
   const local = useText()
   return (
     <div class="bx-empty">
-      <Icon name={p.icon ?? 'empty'} size={30} />
+      <IconSlot source={p.icon ?? EmptyIcon} size={30} />
       <strong>{p.title ?? local('暂无数据', 'No data')}</strong>
       {p.detail && <span>{p.detail}</span>}
       {p.children}

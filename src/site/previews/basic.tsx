@@ -9,7 +9,6 @@ import {
   Flex,
   Grid,
   Highlight,
-  Icon,
   Kbd,
   Layout,
   Link,
@@ -22,7 +21,22 @@ import {
   Typography,
   Watermark,
 } from '../../ui'
-import { t } from '../state'
+import {
+  BoxIcon,
+  CodeIcon,
+  EditIcon,
+  EyeIcon,
+  FileIcon,
+  FolderIcon,
+  GridIcon,
+  HeartIcon,
+  LayersIcon,
+  PaletteIcon,
+  PinIcon,
+  PlusIcon,
+  SearchIcon,
+} from '@bingox/ui/icons'
+import { pageUrl, t } from '../state'
 
 export function ButtonPreview() {
   let notice = ''
@@ -36,7 +50,7 @@ export function ButtonPreview() {
   onCleanup(() => clearTimeout(timer))
   return (
     <div class="button-preview">
-      <Button icon="plus" onClick={() => notify(t('已点击新建', 'Create clicked'))}>
+      <Button icon={PlusIcon} onClick={() => notify(t('已点击新建', 'Create clicked'))}>
         {t('新建', 'Create')}
       </Button>
       <Button variant="default" onClick={() => notify(t('已点击取消', 'Cancel clicked'))}>
@@ -56,7 +70,7 @@ export function ButtonPreview() {
           )
         }}
       >
-        <Icon name="heart" size={18} />
+        <HeartIcon size={18} />
       </button>
       <output>{notice}</output>
     </div>
@@ -89,7 +103,7 @@ export function ButtonGroupPreview() {
       <Button
         variant={mode === 'edit' ? 'primary' : 'default'}
         size="sm"
-        icon="edit"
+        icon={EditIcon}
         onClick={() => (mode = 'edit')}
       >
         {t('编辑', 'Edit')}
@@ -97,7 +111,7 @@ export function ButtonGroupPreview() {
       <Button
         variant={mode === 'view' ? 'primary' : 'default'}
         size="sm"
-        icon="eye"
+        icon={EyeIcon}
         onClick={() => (mode = 'view')}
       >
         {t('预览', 'View')}
@@ -105,7 +119,7 @@ export function ButtonGroupPreview() {
       <Button
         variant={mode === 'code' ? 'primary' : 'default'}
         size="sm"
-        icon="code"
+        icon={CodeIcon}
         onClick={() => (mode = 'code')}
       >
         {t('源码', 'Code')}
@@ -116,11 +130,11 @@ export function ButtonGroupPreview() {
 export function LinkPreview() {
   return (
     <Space gap={14}>
-      <Link href="#/guide" underline>
+      <Link href={pageUrl('guide')} underline>
         {t('快速开始', 'Guide')}
       </Link>
       <Divider vertical />
-      <Link href="#/theme" icon="palette">
+      <Link href={pageUrl('theme')} icon={PaletteIcon}>
         {t('定制主题', 'Themes')}
       </Link>
     </Space>
@@ -134,7 +148,7 @@ export function HighlightPreview() {
 export function KbdPreview() {
   return (
     <Space gap={10}>
-      <Icon name="search" />
+      <SearchIcon />
       {t('搜索组件', 'Search')}
       <Kbd keys={['⌘', 'K']} />
     </Space>
@@ -197,9 +211,9 @@ export function SpacePreview() {
   return (
     <div class="preview-stack">
       <Space gap={gap}>
-        <Icon name="box" size={22} />
-        <Icon name="layers" size={22} />
-        <Icon name="grid" size={22} />
+        <BoxIcon size={22} />
+        <LayersIcon size={22} />
+        <GridIcon size={22} />
       </Space>
       <Slider
         label={t('图标间距', 'Icon spacing')}
@@ -246,7 +260,7 @@ const files = [
 export function ScrollAreaPreview() {
   return (
     <ScrollArea label={t('文件列表', 'Files')} height={96}>
-      <List compact items={files.map((title) => ({ title, icon: 'file' }))} />
+      <List compact items={files.map((title) => ({ title, icon: FileIcon }))} />
     </ScrollArea>
   )
 }
@@ -254,9 +268,9 @@ export function AffixPreview() {
   return (
     <ScrollArea label={t('项目文件', 'Project files')} height={102}>
       <Affix>
-        <Icon name="pin" size={14} /> {t('项目文件', 'Project files')}
+        <PinIcon size={14} /> {t('项目文件', 'Project files')}
       </Affix>
-      <List compact items={files.map((title) => ({ title, icon: 'file' }))} />
+      <List compact items={files.map((title) => ({ title, icon: FileIcon }))} />
     </ScrollArea>
   )
 }
@@ -266,8 +280,8 @@ export function SplitterPreview() {
       height={84}
       min={26}
       label={t('面板宽度', 'Panel width')}
-      first={<Icon name="folder" size={23} />}
-      second={<Icon name="file" size={23} />}
+      first={<FolderIcon size={23} />}
+      second={<FileIcon size={23} />}
     />
   )
 }
@@ -275,7 +289,7 @@ export function WatermarkPreview() {
   return (
     <Watermark text="BingoX" gap={78} opacity={0.18}>
       <span>
-        <Icon name="file" size={30} />
+        <FileIcon size={30} />
       </span>
     </Watermark>
   )

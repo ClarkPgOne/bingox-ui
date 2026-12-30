@@ -1,6 +1,9 @@
+import DownloadIcon from '@bingox/ui/icons/download'
+import ResetIcon from '@bingox/ui/icons/reset'
+import SuccessIcon from '@bingox/ui/icons/success'
 import { derived, effect, nextTick, type Child } from 'bingox'
 import { visibleRange } from './window'
-import { Icon, paths } from './icon'
+import { qrPaths } from './icon-paths'
 import { useConfig } from './config'
 import type QRFactory from 'qrcode-generator'
 
@@ -252,7 +255,7 @@ export function QRCode(p: {
                   stroke-width="2"
                   fill="none"
                 >
-                  <path d={paths[p.icon]} />
+                  <path d={qrPaths[p.icon]} />
                 </g>
               </svg>
             )}
@@ -283,7 +286,7 @@ export function QRCode(p: {
               </>
             ) : p.status === 'scanned' ? (
               <>
-                <Icon name="success" />
+                <SuccessIcon />
                 {zh ? '已扫码' : 'Scanned'}
               </>
             ) : (
@@ -295,7 +298,7 @@ export function QRCode(p: {
                     type="button"
                     onClick={() => p.onRefresh?.()}
                   >
-                    <Icon name="reset" size={14} />
+                    <ResetIcon size={14} />
                     {zh ? '刷新' : 'Refresh'}
                   </button>
                 )}
@@ -311,7 +314,7 @@ export function QRCode(p: {
           onClick={download}
           disabled={!active || !qr}
         >
-          <Icon name="download" size={15} />
+          <DownloadIcon size={15} />
           {zh ? '下载 SVG' : 'Download SVG'}
         </button>
       )}

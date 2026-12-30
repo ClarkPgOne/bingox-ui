@@ -1,7 +1,7 @@
 {
   "name": "@bingox/ui",
   "homepage": "https://ui.bingox.tech/",
-  "version": "0.5.2-dev.0.7",
+  "version": "0.5.2-dev.8.9",
   "private": true,
   "type": "module",
   "description": "BingoX UI · Native interface components and documentation",
@@ -17,13 +17,29 @@
       "types": "./lib/index.d.ts",
       "import": "./lib/index.js"
     },
+    "./components/*": {
+      "types": "./lib/components/*.d.ts",
+      "import": "./lib/components/*.js"
+    },
+    "./icons": {
+      "types": "./lib/icons.d.ts",
+      "import": "./lib/icons.js"
+    },
+    "./icons/*": {
+      "types": "./lib/icons/*.d.ts",
+      "import": "./lib/icons/*.js"
+    },
+    "./vite": {
+      "types": "./lib/vite.d.ts",
+      "import": "./lib/vite.js"
+    },
     "./style.css": "./lib/style.css",
     "./components.json": "./lib/components.json"
   },
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5186",
     "typecheck": "tsc --noEmit",
-    "build:lib": "tsc -p tsconfig.lib.json && vite build --mode library && node scripts/catalog.mjs && node scripts/pack-ui.mjs",
+    "build:lib": "tsc -p tsconfig.lib.json && vite build --mode library && node scripts/build-icons.mjs && node scripts/catalog.mjs && node scripts/pack-ui.mjs",
     "build": "npm run build:lib && npm run typecheck && vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4186",
     "test": "node scripts/test.mjs",
@@ -36,7 +52,7 @@
     "node": ">=22.18.0"
   },
   "peerDependencies": {
-    "bingox": "^1.7.0 || 1.9.0-dev.0 || 1.9.0-dev.1 || 1.9.0-dev.2 || 1.9.0-rc.1 || 1.9.0-rc.2 || 1.9.0-rc.3"
+    "bingox": "^1.7.0 || 1.9.0-dev.0 || 1.9.0-dev.1 || 1.9.0-dev.2 || 1.9.0-rc.1 || 1.9.0-rc.2 || 1.9.0-rc.3 || 2.0.0-dev.0"
   },
   "devDependencies": {
     "@bingox/vite-plugin": "file:vendor/vite-plugin",

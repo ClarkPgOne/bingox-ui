@@ -80,7 +80,7 @@ export async function testReview(page, visit) {
   const sidebar = page.locator('.sidebar')
   const firstGroup = sidebar.locator('.group button').first()
   await firstGroup.click()
-  const formList = sidebar.locator('a[href="#/components/formlist"]')
+  const formList = sidebar.locator('a[href="/components/formlist/"]')
   await formList.evaluate((link) => link.scrollIntoView({ block: 'center', behavior: 'instant' }))
   const scrollTop = await sidebar.evaluate((el) => el.scrollTop)
   assert.ok(scrollTop > 0)

@@ -1,5 +1,6 @@
 import { effect, onCleanup, type Child } from 'bingox'
-import { Icon, type IconName } from './icon'
+import type { IconSource } from './icon'
+import { IconSlot } from './icon-slot'
 
 export interface Content {
   children?: Child
@@ -23,9 +24,9 @@ export interface ButtonProps extends Content {
   color?: 'blue' | 'green' | 'red' | 'orange' | 'purple' | 'gray'
   highContrast?: boolean
   loadingDelay?: number
-  loadingIcon?: IconName
+  loadingIcon?: IconSource
   type?: 'button' | 'submit' | 'reset'
-  icon?: IconName
+  icon?: IconSource
   disabled?: boolean
   /** Keep an unavailable action in the tab order, for example during a countdown. */
   ariaDisabled?: boolean
@@ -83,12 +84,12 @@ export function Button(p: ButtonProps) {
     >
       {spinning ? (
         p.loadingIcon ? (
-          <Icon name={p.loadingIcon} size={16} />
+          <IconSlot source={p.loadingIcon} size={16} />
         ) : (
           <span class="bx-spinner" />
         )
       ) : (
-        p.icon && <Icon name={p.icon} size={16} />
+        p.icon && <IconSlot source={p.icon} size={16} />
       )}
       {p.children}
     </button>

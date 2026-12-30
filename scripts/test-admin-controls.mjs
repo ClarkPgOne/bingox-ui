@@ -2,6 +2,9 @@ import assert from 'node:assert/strict'
 import { build } from 'esbuild'
 import { testSettledForms } from './test-settled-forms.mjs'
 import { testAccount } from './test-account.mjs'
+import { testPickerLayout } from './test-picker-layout.mjs'
+import { testLiveState } from './test-live-state.mjs'
+import { testPickerUpdates } from './test-picker-updates.mjs'
 
 // Exercise compiled exports, not the documentation site's own controls.
 export async function testAdminControls(page) {
@@ -10,7 +13,7 @@ export async function testAdminControls(page) {
       contents: `
    export {createForm as createState} from 'bingox/forms'
    export { mount,signal,nextTick } from 'bingox'
-   export { ConfigProvider,Field,Form,Input,InputNumber,Select,Radio,CheckboxGroup,Segmented,ToggleGroup,Tree,Sidebar,ResponsiveTable,createForm,Checkbox,RegisterForm,PasswordInput,VerificationCode,PermissionTree,RolePicker,UserPicker } from './lib/index.js'
+   export { ConfigProvider,Field,Form,Input,InputNumber,Select,Radio,CheckboxGroup,Segmented,ToggleGroup,Tree,Sidebar,ResponsiveTable,createForm,Checkbox,RegisterForm,PasswordInput,VerificationCode,PermissionTree,RolePicker,UserPicker,Dialog,TreeSelect,AutoComplete,Space,DatePicker,DateTimePicker,DateRangePicker,Dropdown,Menu,ContextMenu,Menubar,Calendar,Transfer,Slider,Rate,Upload,Mentions,TagInput,Cascader,FormList,EditableText,Collapse,TimePicker } from './lib/index.js'
  `,
       resolveDir: process.cwd(),
     },
@@ -22,6 +25,10 @@ export async function testAdminControls(page) {
   await page.setContent('<!doctype html><main></main>')
   await page.addStyleTag({ path: 'lib/style.css' })
   await page.addScriptTag({ content: outputFiles[0].text })
+  await testPickerLayout(page)
+  await testPickerUpdates(page)
+  const checks = await testLiveState(page)
+  console.log(checks, 'live state and form assertions OK')
   await testAccount(page)
   await testSettledForms(page)
   await checkChoiceFocus(page)

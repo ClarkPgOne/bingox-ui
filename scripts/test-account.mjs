@@ -109,6 +109,7 @@ export async function testAccount(page) {
               options: [
                 { label: 'A long account label', value: 'password' },
                 { label: 'Code', value: 'code' },
+                { label: 'Locked', value: 'locked', disabled: true },
               ],
             }),
           ],
@@ -190,6 +191,30 @@ export async function testAccount(page) {
   await page.waitForFunction(
     () => !document.querySelector('.bx-verification button').hasAttribute('aria-disabled'),
   )
+  const pin = get('otp')
+  const cells = page.locator('.bx-verification .bx-pin-input > span')
+  const caret = (index) => cells.evaluateAll((items, i) => {
+    const cell = items[i]
+    return cell.hasAttribute('data-active') && getComputedStyle(cell, '::after').content !== 'none'
+  }, index)
+  await pin.focus()
+  assert.ok(await caret(0))
+  await pin.pressSequentially('012')
+  assert.ok(await caret(3))
+  await pin.press('ArrowLeft')
+  assert.ok(await caret(2))
+  await pin.press('Backspace')
+  assert.equal(await pin.inputValue(), '02')
+  assert.ok(await caret(1))
+  await pin.fill('012345')
+  assert.ok(await caret(5))
+  assert.equal(await cells.last().getAttribute('data-active'), 'after')
+  await pin.selectText()
+  await page.locator('.bx-pin-input > span[data-selected]').last().waitFor()
+  assert.equal(await caret(5), false)
+  await pin.fill('')
+  await pin.blur()
+  assert.equal(await caret(0), false)
   await silent('otp', '023455')
   await page.evaluate(() => document.querySelector('form').requestSubmit())
   assert.deepEqual(await page.evaluate(() => [probe.code.value, probe.entries]), [
@@ -212,8 +237,18 @@ export async function testAccount(page) {
   await page.locator('.bx-segmented').evaluate((el) => {
     el.style.width = '170px'
   })
-  await page.getByText('Code', { exact: true }).click()
-  assert.ok(await page.locator('.bx-segmented input').last().isChecked())
+  // Truncated text sits above the transparent radio and receives the pointer itself.
+  const method = page.getByRole('radiogroup', { name: 'Method' })
+  for (const label of await method.locator('label').all()) {
+    const radio = label.locator('input')
+    const cursor = (await radio.isDisabled()) ? 'not-allowed' : 'pointer'
+    const text = label.locator('span')
+    await text.hover()
+    assert.equal(await text.evaluate((el) => getComputedStyle(el).cursor), cursor)
+    assert.equal(await radio.evaluate((el) => getComputedStyle(el).cursor), cursor)
+  }
+  await method.getByText('Code', { exact: true }).click()
+  assert.ok(await method.getByRole('radio', { name: 'Code' }).isChecked())
   const panel = page.locator('.bx-responsive-table')
   // Check the resize itself, before the observer can recalculate column widths.
   const stickyWidth = await panel.evaluate((el) => {

@@ -12,6 +12,7 @@ import {
   Textarea,
   TreeSelect,
 } from '../../ui'
+import { MailIcon, ResetIcon } from '@bingox/ui/icons'
 import { t } from '../state'
 
 export function TreeSelectLooksExample() {
@@ -601,7 +602,7 @@ export function FieldResponsiveExample() {
           label={t('联系人', 'Contact')}
           help={t('自动适配容器宽度', 'Adapts to the container')}
         >
-          <Input icon="mail" placeholder="team@example.com" />
+          <Input icon={MailIcon} placeholder="team@example.com" />
         </Field>
       </div>
     </div>
@@ -618,7 +619,7 @@ export function FieldExtraExample() {
         <Button
           variant="text"
           size="sm"
-          icon="reset"
+          icon={ResetIcon}
           onClick={() => {
             count++
             code = 'BX-' + String(count).padStart(3, '0')
@@ -689,7 +690,7 @@ export function FieldFormExample() {
             saved = ''
           }}
           name="mail"
-          icon="mail"
+          icon={MailIcon}
         />
       </Field>
       <Button type="submit">{t('保存', 'Save')}</Button>

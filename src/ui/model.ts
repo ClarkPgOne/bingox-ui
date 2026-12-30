@@ -54,6 +54,10 @@ export function timeValue(value: string, seconds?: boolean) {
 // state on the group instead of mutating its first native control.
 export const groupRequirements = new WeakMap<Element, { value: boolean }>()
 
+// Some choices are absent from the DOM or temporarily locked by a selection limit.
+// These controls accept a whole replacement through their normal model instead.
+export const choiceWriters = new WeakMap<Element, (keys: string[], field: HTMLElement) => void>()
+
 // Composite controls can have zero named inputs or replace all of them.
 function owner(el: HTMLElement) {
   return el instanceof HTMLInputElement ||
@@ -155,7 +159,9 @@ export function notifyFieldChange(
         previous.every((v, i) => v === next[i]))
     )
       return
-    el.dispatchEvent(new Event('input', { bubbles: true }))
+    const event = new Event('input', { bubbles: true })
+    formEdits.set(event, 'commit')
+    el.dispatchEvent(event)
   })
 }
 

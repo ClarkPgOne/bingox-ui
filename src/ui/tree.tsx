@@ -1,7 +1,15 @@
 import { ChoiceList } from './choice-list'
 import { derived, effect, nextTick, onCleanup } from 'bingox'
 import { Input, type FieldProps, type Model } from './forms'
-import { Icon } from './icon'
+import CheckIcon from '@bingox/ui/icons/check'
+import FileIcon from '@bingox/ui/icons/file'
+import MinusIcon from '@bingox/ui/icons/minus'
+import RightIcon from '@bingox/ui/icons/right'
+import CloseIcon from '@bingox/ui/icons/close'
+import DownIcon from '@bingox/ui/icons/down'
+import FolderIcon from '@bingox/ui/icons/folder'
+import SearchIcon from '@bingox/ui/icons/search'
+import SortIcon from '@bingox/ui/icons/sort'
 import { attachMenu } from './popup'
 import { internalEdit, useValueModel, bindInputReset, notifyFieldChange } from './model'
 import { useConfig } from './config'
@@ -34,6 +42,27 @@ export interface TreeProps {
   onReorder?: (nodes: TreeNode[]) => void
 }
 const key = (n: TreeNode) => n.value ?? n.label
+function indexNodes(nodes: TreeNode[]) {
+  const index = new Map<string, TreeNode>()
+  function visit(list: TreeNode[]) {
+    for (const node of list) {
+      index.set(key(node), node)
+      if (node.children) visit(node.children)
+    }
+  }
+  visit(nodes)
+  return index
+}
+
+// Hidden branches still count, but removed keys cannot consume maxCount.
+// An unresolved lazy branch may contain a preselected key.
+function availableKeys(values: string[], nodes: Map<string, TreeNode>, lazy: boolean) {
+  const unresolved = lazy && [...nodes.values()].some((n) => n.lazy && !n.children)
+  return [...new Set(values)].filter((k) => {
+    const node = nodes.get(k)
+    return node ? !node.disabled : unresolved
+  })
+}
 type Branch = {
   node: TreeNode
   level: number
@@ -104,7 +133,8 @@ export function Tree(p: TreeProps) {
       pending.clear()
     })
   })
-  const selected = derived(() => p.checkedKeys ?? current)
+  const indexed = derived(() => indexNodes(local ?? p.nodes))
+  const selected = derived(() => availableKeys(p.checkedKeys ?? current, indexed, !!p.loadChildren))
   const rows = derived(() =>
     flatten(local ?? p.nodes, !!p.expanded, toggled, query.trim().toLocaleLowerCase()),
   )
@@ -245,7 +275,7 @@ export function Tree(p: TreeProps) {
     >
       {p.searchable && (
         <Input
-          icon="search"
+          icon={SearchIcon}
           clearable
           label={zh ? '搜索节点' : 'Search nodes'}
           placeholder={zh ? '搜索节点' : 'Search nodes'}
@@ -311,7 +341,7 @@ export function Tree(p: TreeProps) {
                   {busy.includes(key(row().node)) ? (
                     <span class="bx-spinner" />
                   ) : (
-                    <Icon name={row().open ? 'down' : 'right'} size={14} />
+                    row().open ? <DownIcon size={14} /> : <RightIcon size={14} />
                   )}
                 </span>
               ) : (
@@ -320,17 +350,17 @@ export function Tree(p: TreeProps) {
               {p.multiple ? (
                 <span class="bx-tick">
                   {state(row()) !== 'false' && (
-                    <Icon name={state(row()) === 'true' ? 'check' : 'minus'} size={13} />
+                    state(row()) === 'true' ? <CheckIcon size={13} /> : <MinusIcon size={13} />
                   )}
                 </span>
               ) : (
-                <Icon name={row().folder ? 'folder' : 'file'} size={15} />
+                row().folder ? <FolderIcon size={15} /> : <FileIcon size={15} />
               )}
               <span>{p.renderLabel ? p.renderLabel(row().node) : row().node.label}</span>
               {error.includes(key(row().node)) && (
                 <small role="alert">{zh ? '加载失败，点击重试' : 'Load failed. Retry'}</small>
               )}
-              {p.draggable && <Icon name="sort" size={14} />}
+              {p.draggable && <SortIcon size={14} />}
             </div>
           )}
         </ChoiceList>
@@ -359,20 +389,22 @@ export function TreeSelect(p: TreeSelectProps) {
   const model = p.multiple
     ? useValueModel(p, p.defaultValue ?? [])
     : useValueModel(p, p.defaultValue ?? '')
-  const labels = new Map<string, string>()
-  const value = derived(() => model.value)
-  const keys = derived(() => (Array.isArray(value) ? value : value ? [value] : []))
+  let loaded: Record<string, TreeNode[]> = {}
+  effect(() => {
+    void p.nodes
+    loaded = {}
+  })
+  const indexed = derived(() => indexNodes([...Object.values(loaded).flat(), ...p.nodes]))
+  function project(value: string | string[]) {
+    const requested = Array.isArray(value) ? value : value ? [value] : []
+    return availableKeys(requested, indexed, !!p.loadChildren)
+  }
+  const keys = derived(() => project(model.value))
   const title = derived(() => {
-    const register = (nodes: TreeNode[]) =>
-      nodes.forEach((n) => {
-        labels.set(key(n), n.label)
-        if (n.children) register(n.children)
-      })
-    register(p.nodes)
     const shown = keys.slice(0, Math.max(1, p.maxTagCount ?? keys.length))
     const more = keys.length - shown.length
     return (
-      shown.map((k) => labels.get(k) ?? k).join(', ') + (more ? '  +' + more : '') ||
+      shown.map((k) => indexed.get(k)?.label ?? k).join(', ') + (more ? '  +' + more : '') ||
       p.placeholder ||
       (zh ? '请选择' : 'Select')
     )
@@ -382,13 +414,18 @@ export function TreeSelect(p: TreeSelectProps) {
     open = false
     refs.button.focus({ preventScroll: true })
   }
+  effect(() => {
+    if (p.disabled) open = false
+  })
   function set(next: string[]) {
+    if (p.disabled) return
     const previous = model.value
     model.value = p.multiple ? next : (next[0] ?? '')
     if (!p.multiple) close()
     notifyFieldChange(refs.field, model, previous)
   }
   function show() {
+    if (p.disabled) return
     open = true
     nextTick().then(() =>
       refs.button.parentElement
@@ -416,7 +453,7 @@ export function TreeSelect(p: TreeSelectProps) {
           bindInputReset<string | string[]>(
             el,
             model,
-            (v) => (Array.isArray(v) ? (v[0] ?? '') : v),
+            (v) => project(v)[0] ?? '',
             () => {
               open = false
             },
@@ -452,9 +489,9 @@ export function TreeSelect(p: TreeSelectProps) {
           }
         }}
       >
-        <Icon name="folder" size={16} />
+        <FolderIcon size={16} />
         <span title={title}>{title}</span>
-        <Icon name="down" size={15} />
+        <DownIcon size={15} />
       </button>
       {p.clearable && keys.length > 0 && (
         <button
@@ -464,7 +501,7 @@ export function TreeSelect(p: TreeSelectProps) {
           aria-label={zh ? '清空' : 'Clear'}
           onClick={() => set([])}
         >
-          <Icon name="close" size={15} />
+          <CloseIcon size={15} />
         </button>
       )}
       {open && (
@@ -480,7 +517,7 @@ export function TreeSelect(p: TreeSelectProps) {
               () => {
                 open = false
               },
-              Math.max(248, refs.button.offsetWidth),
+              undefined,
               330,
               p.placement === 'top',
             )
@@ -507,7 +544,7 @@ export function TreeSelect(p: TreeSelectProps) {
               p.loadChildren
                 ? async (n, signal) => {
                     const list = await p.loadChildren!(n, signal)
-                    list.forEach((item) => labels.set(key(item), item.label))
+                    if (!signal.aborted) loaded = { ...loaded, [key(n)]: list }
                     return list
                   }
                 : undefined

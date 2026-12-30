@@ -288,7 +288,7 @@ const purpose: Record<string, [string, string]> = {
   unit: ['数值单位', 'Unit of measurement'],
   heart: ['使用心形图标', 'Use heart icons'],
   readOnly: ['只读模式', 'Read-only mode'],
-  accept: ['可选择的文件扩展名或 MIME 类型', 'Accepted file extensions or MIME types'],
+  accept: ['选择、拖入和粘贴文件时允许的扩展名或 MIME 类型', 'Allowed extensions or MIME types for picked, dropped and pasted files'],
   dropzone: ['显示文件拖放区域', 'Show a drop zone'],
   onFiles: ['添加或移除文件时返回当前列表', 'Receive the file list after a change'],
   selectAll: ['显示全选与半选控件', 'Show a select-all checkbox with mixed state'],
@@ -350,7 +350,10 @@ const purpose: Record<string, [string, string]> = {
   onBack: ['返回操作回调', 'Back action handler'],
   backLabel: ['返回按钮的无障碍名称', 'Accessible back button label'],
   variant: ['外观样式', 'Appearance'],
-  icon: ['图标名称', 'Icon name'],
+  icon: [
+    '传组件引用可同步显示和切换，如 icon={SearchIcon}。传入名称时自动按需加载并缓存。',
+    'Switch imported components synchronously, as in icon={SearchIcon}. String names load on demand and are cached.',
+  ],
   loading: ['显示加载状态', 'Show a loading state'],
   loadingText: ['等待数据时的提示', 'Loading message'],
   emptyText: ['没有数据时的提示', 'Empty state message'],
@@ -503,7 +506,11 @@ const specific: Record<string, [string, string]> = {
     '弹层宽度，受视口宽度限制，单位 px',
     'Popup width in px, constrained to the viewport',
   ],
-  'Menu.icons': ['与 items 顺序一致的图标列表', 'Icons in the same order as items'],
+  'Icon.name': ['按名称自动加载并缓存，支持动态切换。可在上方图标库搜索并复制。', 'Names load on demand and support switching. Search the icon library above to copy a name.'],
+  'Menu.icons': [
+    '按 items 的顺序传入图标组件或名称，支持混用。',
+    'An array of icon components or names in item order. Both can appear in the same array.',
+  ],
   'Breadcrumb.separator': [
     '自定义层级分隔文字，默认使用箭头',
     'Text between crumbs. Defaults to a chevron.',
@@ -614,6 +621,14 @@ const specific: Record<string, [string, string]> = {
   'Table.rows': [
     '本地数据，使用 requestPage 时传空数组。排序作用于当前页',
     'Local rows. Pass an empty array when using requestPage. Sorting applies to the current page.',
+  ],
+  'Table.page': [
+    '使用 dataSource 分页时的受控页码，从 1 开始',
+    'Controlled page for dataSource pagination, starting at 1',
+  ],
+  'Table.onUpdatePage': [
+    '翻页或排序、列筛选需要切换页码时触发',
+    'Request a page change on navigation, sorting or column filtering',
   ],
   'Table.height': [
     '滚动容器最大高度，虚拟滚动时默认 240px',
@@ -748,7 +763,10 @@ const more: Record<string, [string, string]> = {
     '等待多少毫秒后显示加载图标，操作立即禁用',
     'Delay the spinner in ms, disabling the action immediately',
   ],
-  loadingIcon: ['加载时替代旋转指示器的图标', 'Icon to show while loading'],
+  loadingIcon: [
+    '加载时替代旋转指示器，接受图标组件或动态名称。',
+    'An icon component or dynamic name that replaces the loading spinner.',
+  ],
   formatter: ['格式化输入或显示值', 'Format an input or display value'],
   renderTag: ['自定义选中标签的内容', 'Render a selected tag'],
   allowCreate: ['无完全匹配时允许添加新选项', 'Allow creating an unmatched option'],
@@ -774,7 +792,10 @@ const more: Record<string, [string, string]> = {
     '逐个检查文件，校验期间暂停提交。返回 false 或抛错时跳过该文件，全部拒绝时保留原列表',
     'Check files before submitting. A false result or error skips the file. If all are rejected, the previous list is kept.',
   ],
-  onReject: ['返回未通过校验或超出限制的文件', 'Receive rejected or excess files'],
+  onReject: [
+    '每个跳过的文件触发一次。混合批次先通过 onFiles 返回可用文件',
+    'Called once per skipped file. A mixed batch reports accepted files via onFiles first.',
+  ],
   fileList: ['外部管理文件列表，配合 onFiles 使用', 'Controlled file list paired with onFiles'],
   alpha: ['显示透明度滑块，值为八位十六进制颜色', 'Expose opacity with eight-digit hex values'],
   gradient: [
@@ -892,6 +913,10 @@ const more: Record<string, [string, string]> = {
   'Tree.onEdit': ['双击或按 F2 时请求编辑', 'Request an edit on double-click or F2'],
   'Chart.color': ['图形的默认颜色', 'Default chart color'],
   'Chart.type': ['柱状图、折线图、面积图或环形图', 'Bar, line, area or donut'],
+  'Chart.activeIndex': [
+    '受控高亮项的下标，从 0 开始。配合 onSelect 更新',
+    'Controlled zero-based highlight index. Update it in onSelect',
+  ],
   'Chart.onSelect': ['选择数据点时的回调', 'Handle selection of a data point'],
   'Cascader.multiple': [
     '从静态选项中多选完整路径，每级值编码后以 / 连接',

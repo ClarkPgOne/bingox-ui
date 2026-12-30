@@ -1,5 +1,5 @@
 import { onCleanup } from 'bingox'
-import { Icon } from '../ui'
+import { CheckIcon, CodeIcon, CopyIcon, DownIcon, UpIcon } from '@bingox/ui/icons'
 import { t } from './state'
 
 export async function copy(text: string) {
@@ -54,15 +54,15 @@ export function Code(p: { text: string; lang?: string; sampleId?: string }) {
             aria-controls={p.sampleId + '-source'}
             onClick={() => (visible = !visible)}
           >
-            <Icon name="code" size={16} />
+            <CodeIcon size={16} />
             {visible ? t('收起代码', 'Hide code') : t('查看代码', 'View code')}
-            <Icon name={visible ? 'up' : 'down'} size={13} />
+            {visible ? <UpIcon size={13} /> : <DownIcon size={13} />}
           </button>
         ) : (
           <span>{p.lang ?? 'TSX'}</span>
         )}
         <button class="copy-code" onClick={run} aria-live="polite">
-          <Icon name={status ? 'check' : 'copy'} size={15} />
+          {status ? <CheckIcon size={15} /> : <CopyIcon size={15} />}
           {status || t('复制代码', 'Copy code')}
         </button>
         {!p.sampleId && (
@@ -72,7 +72,7 @@ export function Code(p: { text: string; lang?: string; sampleId?: string }) {
             aria-expanded={visible}
             onClick={() => (visible = !visible)}
           >
-            <Icon name={visible ? 'up' : 'down'} size={16} />
+            {visible ? <UpIcon size={16} /> : <DownIcon size={16} />}
           </button>
         )}
       </div>

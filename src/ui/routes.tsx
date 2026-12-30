@@ -1,7 +1,14 @@
 import { ChoiceList } from './choice-list'
 import { useText } from './config'
 import { derived, effect, onCleanup, type Child } from 'bingox'
-import { Icon, type IconName } from './icon'
+import type { IconSource } from './icon'
+import ArrowIcon from '@bingox/ui/icons/arrow'
+import CheckIcon from '@bingox/ui/icons/check'
+import CloseIcon from '@bingox/ui/icons/close'
+import LeftIcon from '@bingox/ui/icons/left'
+import SearchIcon from '@bingox/ui/icons/search'
+import UpIcon from '@bingox/ui/icons/up'
+import { IconSlot } from './icon-slot'
 import { Button } from './basic'
 import { Dialog } from './feedback'
 import { onFormReset, updateRadio, useValueModel } from './model'
@@ -9,7 +16,7 @@ import type { Option, Model } from './forms'
 
 export function Segmented(
   p: Model<string> & {
-    options: (Option & { icon?: IconName })[]
+    options: (Option & { icon?: IconSource })[]
     label: string
     block?: boolean
     equalWidth?: boolean
@@ -63,7 +70,7 @@ export function Segmented(
                 )
               }
             />
-            {o().icon && <Icon name={o().icon!} size={15} />}
+            {o().icon && <IconSlot source={o().icon!} size={15} />}
             {p.overflow === 'truncate' ? <span title={o().label}>{o().label}</span> : o().label}
           </label>
         )}
@@ -96,9 +103,9 @@ export function Steps(
         <li data-done={i < index ? '' : undefined} aria-current={index === i ? 'step' : undefined}>
           <span>
             {p.dots ? null : i === index && p.status === 'error' ? (
-              <Icon name="close" size={14} />
+              <CloseIcon size={14} />
             ) : i < index || (i === index && p.status === 'success') ? (
-              <Icon name="check" size={14} />
+              <CheckIcon size={14} />
             ) : (
               i + 1
             )}
@@ -230,7 +237,7 @@ export function BackTop(p: {
         })
       }
     >
-      <Icon name="up" size={17} />
+      <UpIcon size={17} />
       {p.label}
     </button>
   )
@@ -285,7 +292,7 @@ export function Command(p: {
     <div class="bx-command">
       <Button
         variant="default"
-        icon="search"
+        icon={SearchIcon}
         onClick={() => {
           text = ''
           cursor = 0
@@ -299,7 +306,7 @@ export function Command(p: {
       </Button>
       <Dialog title={p.label} bind:open={open}>
         <span class="bx-input">
-          <Icon name="search" size={16} />
+          <SearchIcon size={16} />
           <input
             ref={(el) => {
               ref.input = el
@@ -330,7 +337,7 @@ export function Command(p: {
               onClick={() => choose(i)}
             >
               {s}
-              <Icon name="arrow" size={14} />
+              <ArrowIcon size={14} />
             </button>
           ))}
           {!list.length && (
@@ -353,7 +360,7 @@ export function PageHeader(p: {
     <header class="bx-page-head">
       {p.onBack && (
         <button type="button" aria-label={p.backLabel ?? local('返回', 'Back')} onClick={p.onBack}>
-          <Icon name="left" />
+          <LeftIcon />
         </button>
       )}
       <div>

@@ -12,6 +12,7 @@ import {
   Card,
   Result,
 } from '../../ui'
+import WarningIcon from '@bingox/ui/icons/warning'
 
 export function RolesBlockExample() {
   const roles = [t('管理员', 'Admin'), t('编辑', 'Editor'), t('访客', 'Guest')]
@@ -208,7 +209,7 @@ export function ExceptionBlockExample() {
           />
         )
       ) : (
-        <Result icon="warning" tone="warning" title={code + ' · ' + entry().title}>
+        <Result icon={WarningIcon} tone="warning" title={code + ' · ' + entry().title}>
           <Button onClick={() => (ok = true)}>{entry().action}</Button>
         </Result>
       )}
